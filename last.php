@@ -23,4 +23,5 @@ if (!($o = Db::query('SELECT "username" FROM "users" ORDER BY "counter" DESC', D
     die('Db error');
 }
 
-die(header('Location: /'.Utils::userLink($o->username)));
+header('Location: /'.Utils::userLink($o->username));
+exit;

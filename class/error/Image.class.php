@@ -43,6 +43,5 @@ final class Image
 
         imagettftext($image, 14, 0, 14, 30, $textcolor, __DIR__.'/fonts/DejaVuSans.ttf', $string);
         imagepng($image);
-        imagedestroy($image);
     }
 }

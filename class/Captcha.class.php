@@ -51,7 +51,6 @@ final class Captcha
             imageline($image, $x1, $y1, $x2, $y2, $color);
         }
         imagepng($image);
-        imagedestroy($image);
     }
 
     public function check($var)

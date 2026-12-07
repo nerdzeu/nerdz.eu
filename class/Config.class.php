@@ -29,7 +29,7 @@ class Config
         $config = file_get_contents($_SERVER["DOCUMENT_ROOT"]."/config.json");
 
         if (!$config) {
-            trigger_error("Can't find config.json in server document root.", E_USER_ERROR);
+            throw new \RuntimeException("Can't find config.json in server document root.");
         }
         $config = json_decode($config);
 
@@ -63,7 +63,7 @@ class Config
 
         foreach ($config as $const_key => $const_val) {
             if (!isset($CONSTANTS[$const_key])) {
-                trigger_error('Unknown constant: '.$const_key, E_USER_ERROR);
+                throw new \RuntimeException('Unknown constant: '.$const_key);
             }
 
             self::add($const_key, $const_val);
@@ -73,7 +73,7 @@ class Config
         // second (and last) iteration
         foreach ($CONSTANTS as $rkey => $rval) {
             if ($rval === -1) {
-                trigger_error('Missing constant from your config: '.$rkey, E_USER_ERROR);
+                throw new \RuntimeException('Missing constant from your config: '.$rkey);
             }
 
             self::add($rkey, $rval);

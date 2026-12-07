@@ -233,6 +233,5 @@ final class FFException extends \Exception
     public function __construct($code)
     {
         parent::__construct("FFError with code $code", $code, null);
-        $this->mCode = $code;
     }
 }

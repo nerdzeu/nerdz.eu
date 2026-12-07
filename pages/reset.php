@@ -18,7 +18,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 use NERDZ\Core\Db;
 
 if ($user->isLogged()) {
-    die(header('Location: /home.php'));
+    header('Location: /home.php');
+    exit;
 }
 $token = isset($_GET['tok']) && is_string($_GET['tok']) && strlen($_GET['tok']) == 32 ? $_GET['tok'] : '';
 $id = isset($_GET['id'])  && is_numeric($_GET['id']) && $_GET['id'] > 0 ? $_GET['id'] : false;

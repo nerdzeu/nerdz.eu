@@ -23,7 +23,8 @@ $user = new User();
 $tplcfg = $user->getTemplateCfg();
 
 if (!$user->isLogged()) {
-    die(header("Location: /"));
+    header("Location: /");
+    exit;
 }
 
 ?>

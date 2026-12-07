@@ -18,17 +18,19 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
 use NERDZ\Core\Messages;
+use NERDZ\Core\User;
 
+$user = new User();
 $messages = new Messages();
 
 if (!NERDZ\Core\Security::refererControl()) {
-    die(NERDZ\Core\Utils::JSONResponse('error', $messages->lang('ERROR').': referer'));
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': referer'));
 }
 
 $hpid = isset($_POST['hpid'])  && is_numeric($_POST['hpid'])  ? $_POST['hpid']  : false;
 
 if (!$hpid) {
-    die(NERDZ\Core\Utils::JSONResponse('error', $messages->lang('ERROR')));
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
 }
 
 $prj = isset($prj);
@@ -41,5 +43,5 @@ case 'close':
     die(NERDZ\Core\Utils::jsonDbResponse($messages->close($hpid, $prj)));
 
 default:
-    die(NERDZ\Core\Utils::JSONResponse('error', $messages->lang('ERROR')));
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
 }

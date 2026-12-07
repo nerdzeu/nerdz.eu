@@ -39,7 +39,8 @@ class User
         $this->browser = new Browser(isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '');
 
         if ($this->isFromMobileDevice() && !static::isOnMobileHost()) {
-            die(header('Location: http://'.Config\MOBILE_HOST.(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '')));
+            header('Location: http://'.Config\MOBILE_HOST.(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : ''));
+            exit;
         }
 
         $this->autoLogin(); //set template value on autologin (according to mobile or destktop version)

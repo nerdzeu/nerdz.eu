@@ -51,7 +51,6 @@ curl_setopt($ce, CURLOPT_RETURNTRANSFER, true);
 // To let this work on platforms with broken SSL CAs (do not enable in production)
 // curl_setopt ($ce, CURLOPT_SSL_VERIFYPEER, false);
 $out = curl_exec($ce);
-curl_close($ce);
 
 if (!$out) { // don't cache empty responses, may be temporary errors
     die(generate_error('N: Bad response', -3));

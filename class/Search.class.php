@@ -26,6 +26,7 @@ class Search
 {
     private $user;
     private $project;
+    private $messages;
 
     public function __construct()
     {

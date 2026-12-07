@@ -5,7 +5,7 @@ use NERDZ\Core\OAuth2;
 $scopes = [];
 foreach (OAuth2::SCOPES as $scope) {
     foreach (OAuth2::PERMISSIONS as $permission) {
-        $scopes[] = strtolower("${scope}:${permission}");
+        $scopes[] = strtolower("{$scope}:{$permission}");
     }
 }
 $scopeStr = implode(' ', $scopes);

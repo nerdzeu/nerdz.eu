@@ -17,7 +17,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 /* out.php is used for avoid tabnabbing attacks*/
 if (empty($_GET['url'])) {
-    die(header('Location: /'));
+    header('Location: /');
+    exit;
 }
 
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
@@ -36,5 +37,6 @@ if ($user->isLogged()) {
 $url = trim(html_entity_decode($_GET['url'], ENT_QUOTES, 'UTF-8'));
 $hmac = !empty($_GET['hmac']) ? Utils::getHMAC($url, Config\CAMO_KEY) === $_GET['hmac'] : false;
 if ($hmac) {
-    die(header("Location: {$url}"));
+    header("Location: {$url}");
+    exit;
 }
