@@ -38,7 +38,13 @@ final class Minification
 
     public static function minifyTemplateFile($mTimeFile, $fileToMinify, $targetMinifiedFile, $ext)
     {
-        file_put_contents($targetMinifiedFile, ($ext == 'js' ? static::minifyJs($fileToMinify) : static::minifyCss($fileToMinify)));
+        $minified = $ext == 'js' ? static::minifyJs($fileToMinify) : static::minifyCss($fileToMinify);
+        // write to a temporary file and rename it: concurrent requests never read a partial file
+        $tmp = $targetMinifiedFile.'.'.getmypid().'.tmp';
+        if (file_put_contents($tmp, $minified) === false || !rename($tmp, $targetMinifiedFile)) {
+            @unlink($tmp);
+            throw new \RuntimeException("Unable to write {$targetMinifiedFile}");
+        }
         file_put_contents($mTimeFile, filemtime($fileToMinify));
     }
 }

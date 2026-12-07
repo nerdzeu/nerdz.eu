@@ -22,19 +22,31 @@ require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
 use NERDZ\Core\Minification;
 
 $filename = $_SERVER['DOCUMENT_ROOT'].'/static/js/jclass.js';
-$tmpFile = $_SERVER['DOCUMENT_ROOT'].'/tmp/japi.js';
-$tmpFileTime = $_SERVER['DOCUMENT_ROOT'].'/tmp/japi.js.time';
+$tmpDir = $_SERVER['DOCUMENT_ROOT'].'/tmp';
+$tmpFile = $tmpDir.'/japi.js';
+$tmpFileTime = $tmpDir.'/japi.js.time';
 
-$updateTime = 0;
+$updateTime = filemtime($filename);
 
-if (!file_exists($tmpFileTime) ||
-    intval(file_get_contents($tmpFileTime)) < ($updateTime = filemtime($filename))) {
+// regenerate when the cached copy is missing or older than jclass.js
+if (!file_exists($tmpFile) || !file_exists($tmpFileTime) ||
+    intval(file_get_contents($tmpFileTime)) < $updateTime) {
     $content = Minification::minifyJs($filename);
-    file_put_contents($tmpFile, $content);
-    file_put_contents($tmpFileTime, $updateTime);
+    // tmp/ is otherwise created by the template engine: this can be the first request
+    if (!is_dir($tmpDir)) {
+        @mkdir($tmpDir, 0755, true);
+    }
+    // write and rename: concurrent requests never read a partial file.
+    // If the cache cannot be written, the fresh copy is still served.
+    $tmp = $tmpFile.'.'.getmypid().'.tmp';
+    if (@file_put_contents($tmp, $content) !== false && @rename($tmp, $tmpFile)) {
+        file_put_contents($tmpFileTime, $updateTime);
+    } else {
+        @unlink($tmp);
+    }
+} else {
+    $content = file_get_contents($tmpFile);
 }
-
-$content = file_get_contents($tmpFile);
 
 header('Content-type: application/javascript');
 header('Vary: Accept-Encoding');

@@ -205,7 +205,10 @@ final class TemplateConfig extends RainTPL
 
             $updateTime = 0;
 
-            if (!file_exists($userfiletime) || // intval won't get called if the file doesn't exist
+            // regenerate when the marker is missing or stale, or the minified file itself is gone
+            // (fresh checkout, cleaned template directory, new volume)
+            if (!file_exists($userfiletime) ||
+                !file_exists($userfile.$ext) ||
                 intval(file_get_contents($userfiletime)) < ($updateTime = filemtime($userfile))) {
                 Minification::minifyTemplateFile($userfiletime, $userfile, $userfile.$ext, $id);
                 $updateTime = time();
