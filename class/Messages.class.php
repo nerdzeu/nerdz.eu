@@ -113,17 +113,47 @@ class Messages
         }, $str);
     }
 
+    // Placeholders for the code and math blocks while the other tags are parsed.
+    // They are control characters the message can't contain (bbcode() removes them first),
+    // and they hold no '<', '>' or '"': a placeholder must never look like markup.
+    const CODE_MARK = "\x1A";
+    const MATH_MARK = "\x1B";
+
+    /**
+     * Makes a user-supplied value safe inside a double-quoted attribute that bbcode() writes:
+     * no quote or angle bracket can close it, and no '[' or ']' is left for the tags parsed
+     * later to expand inside it. Placeholders are dropped: code or math have no place there.
+     */
+    private static function attr($value)
+    {
+        $value = preg_replace('#['.static::CODE_MARK.static::MATH_MARK.']\d*['.static::CODE_MARK.static::MATH_MARK.']?#', '', $value);
+
+        return strtr(
+            htmlspecialchars(html_entity_decode($value, ENT_QUOTES, 'UTF-8'), ENT_QUOTES, 'UTF-8'),
+            ['[' => '&#91;', ']' => '&#93;']
+        );
+    }
+
     public function bbcode($str, $truncate = null, $type = null, $pid = null, $id = null)
     {
-        //evitare il parsing del bbcode nel tag code
+        $str = str_replace([static::CODE_MARK, static::MATH_MARK], '', $str);
+
+        // code blocks are not parsed: swap them for placeholders until the end
         $codes = $this->getCodes($str);
         $index = 0;
         foreach ($codes as $code) {
-            $totalcode = $code['code'];
-            $lang = $code['lang'];
-            $str = str_ireplace("[code={$lang}]{$totalcode}[/code]", ">>>{$index}<<<", $str);
+            $str = str_ireplace("[{$code['tag']}={$code['lang']}]{$code['code']}[/{$code['tag']}]", static::CODE_MARK.$index.static::CODE_MARK, $str);
             ++$index;
         }
+
+        // neither are formulas: MathJax renders them in the browser. Taking them out now,
+        // before any tag becomes HTML, means strip_tags only ever sees the user's own text.
+        $maths = [];
+        $str = preg_replace_callback('#(\[math\]|\[m\])(.+?)(\[/math\]|\[/m\])#is', function ($m) use (&$maths) {
+            $maths[] = $m[1].strip_tags($m[2]).$m[3];
+
+            return static::MATH_MARK.(count($maths) - 1).static::MATH_MARK;
+        }, $str);
 
         $domain = System::getResourceDomain();
         $str = static::hashtag($str);
@@ -149,6 +179,7 @@ class Messages
                 $url = html_entity_decode($url, ENT_QUOTES, 'UTF-8');
                 $url = '/out.php?url='.urlencode($url).'&hmac='.Utils::getHMAC($url, Config\CAMO_KEY);
             }
+            $url = static::attr($url);
 
             return isset($m[2])
                 ? '<a href="'.$url.'" onclick="window.open(this.href); return false">'.$m[2].'</a>'
@@ -188,10 +219,6 @@ class Messages
             $m[2] = static::stripTags($m[2]);
             return '<a href="https://'.$m[1].'.wikipedia.org/wiki/'.urlencode(str_replace(' ', '_', html_entity_decode($m[2], ENT_QUOTES, 'UTF-8')))."\" onclick=\"window.open(this.href); return false\">{$m[2]} @Wikipedia - {$m[1]}</a>";
         }, $str);
-        $str = preg_replace_callback("#(\[math\]|\[m\])(.+?)(\[/math\]|\[/m\])#i", function ($m) {
-            return $m[1].strip_tags($m[2]).$m[3];
-        }, $str);
-
         $str = preg_replace_callback('#\[list\](.+?)\[\/list\]#i', function ($m) {
             $arr = array_filter(explode('[*]', trim(trim($m[1]), '<br />')));
             if (empty($arr)) {
@@ -355,7 +382,7 @@ class Messages
 
                 return "<iframe src='https://www.deezer.com/plugins/player?height={$a_height}&type={$a_type}&id={$match[2]}' width='100%' height='{$a_height}' scrolling='no' frameborder='no'></iframe>";
             } elseif (filter_var($uri, FILTER_VALIDATE_URL, FILTER_FLAG_PATH_REQUIRED)) {
-                return '<audio preload="none" controls src="'.htmlspecialchars($uri, ENT_QUOTES, 'UTF-8').'"></audio>';
+                return '<audio preload="none" controls src="'.static::attr($uri).'"></audio>';
             } else {
                 return $m[0];
             }
@@ -369,7 +396,7 @@ class Messages
             }
             $m[1] = static::stripTags($m[1]);
 
-            return '<img data-id="'.htmlspecialchars($m[1], ENT_QUOTES, 'UTF-8').'" data-uuid="'.mt_rand().'" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" onload="N.loadTweet(this)"'.($truncate ? ' height="220"' : '').'>';
+            return '<img data-id="'.static::attr($m[1]).'" data-uuid="'.mt_rand().'" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" onload="N.loadTweet(this)"'.($truncate ? ' height="220"' : '').'>';
         }, $str, 10);
 
         if ($truncate) {
@@ -401,7 +428,7 @@ class Messages
             $str = preg_replace_callback('#\[youtube\]\s*(https?:\/\/[\S]+)\s*\[\/youtube\]#i', $videoCallback, $str, 10);
 
             $str = preg_replace_callback('#\[img\](.+?)\[/img\]#i', function ($m) {
-                $url = Utils::getValidImageURL($m[1]);
+                $url = static::attr(Utils::getValidImageURL($m[1]));
 
                 return '<a href="'.$url.'" target="_blank" class="img_frame" onclick="$(this).toggleClass(\'img_frame-extended\'); return false;">
                     <span>
@@ -436,16 +463,15 @@ class Messages
             $str = preg_replace_callback('#\[youtube\]\s*(https?:\/\/[\S]+)\s*\[\/youtube\]#i', $videoCallback, $str, 10);
 
             $str = preg_replace_callback('#\[img\](.+?)\[/img\]#i', function ($m) {
-                return '<img src="'.Utils::getValidImageURL($m[1]).'" alt="" style="max-width: 79%; max-height: 89%" onerror="N.imgErr(this)" />';
+                return '<img src="'.static::attr(Utils::getValidImageURL($m[1])).'" alt="" style="max-width: 79%; max-height: 89%" onerror="N.imgErr(this)" />';
             }, $str);
         }
 
-        while ($index > 0) {
-            --$index;
-            $lang = $codes[$index]['lang'];
-            $totalcode = $codes[$index]['code'];
-            $tag = $codes[$index]['tag'];
-            $str = str_ireplace(">>>{$index}<<<", "[{$tag}={$lang}]{$totalcode}[/{$tag}]", $str);
+        foreach ($maths as $i => $math) {
+            $str = str_replace(static::MATH_MARK.$i.static::MATH_MARK, $math, $str);
+        }
+        foreach ($codes as $i => $code) {
+            $str = str_replace(static::CODE_MARK.$i.static::CODE_MARK, "[{$code['tag']}={$code['lang']}]{$code['code']}[/{$code['tag']}]", $str);
         }
 
         return $this->parseCode($codes, $str, $type, $pid, $id);
