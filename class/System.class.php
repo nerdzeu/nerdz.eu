@@ -174,6 +174,8 @@ class System
     {
         try {
             Db::getDb()->beginTransaction();
+            // guests are only counted for "online now" (last 4 minutes): don't keep their address for longer than a day
+            Db::getDb()->exec("DELETE FROM guests WHERE last < timezone('utc', now()) - INTERVAL '1 day'");
             $stmt = Db::getDb()->prepare('UPDATE guests SET last = NOW() WHERE remote_addr = :ip');
             $stmt->execute([':ip' => IpUtils::getIp()]);
 
