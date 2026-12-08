@@ -27,16 +27,6 @@ if (!$vals['logged_b']) {
 $user->getTPL()->assign($vals);
 $user->getTPL()->draw('base/footer');
 
-if (in_array($_SERVER['SCRIPT_NAME'], array('/profile.php', '/project.php'))) {
-    ?>
-<script>
-(function() {
-    var po = document.createElement('script'); po.type = 'application/javascript'; po.async = true; po.src = 'https://apis.google.com/js/plusone.js';
-    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(po, s);
- })();
-</script>
-<?php
-} // end G+ js (only in profiles and projects)
 ?>
 <script>
 (function() {
@@ -46,18 +36,18 @@ if (in_array($_SERVER['SCRIPT_NAME'], array('/profile.php', '/project.php'))) {
 })();
 </script>
 <?php
-if (!isset($_COOKIE['stupid_and_useless_cookielaw'])) {
+if (!isset($_COOKIE['cookie_notice_seen'])) {
     ?>
 <div id="cookieChoiceInfo" style="position: fixed; width: 100%; border-top-width: 1px; border-top-style: solid; border-top-color: rgb(204, 204, 204); color: rgb(119, 119, 119); font-size: 12px; margin: 0px; left: 0px; bottom: 0px; padding: 10px 0px; z-index: 1000; text-align: center; background-color: rgb(230, 230, 230);">
     <span><?php echo $user->lang('COOKIE_LAW_NOTICE') ?></span>
-    <a href="/terms.php#cookiePolicy" target="_blank" style="color: rgb(119, 119, 119); text-decoration: underline; margin-left: 20px;"><?php echo $user->lang('INFORMATION') ?></a>
+    <a href="/terms.php#cookiePolicy" target="_blank" style="color: rgb(119, 119, 119); text-decoration: underline; margin-left: 20px;"><?php echo $user->lang('COOKIE_POLICY') ?></a>
     <a id="cookieChoiceDismiss" href="#" style="color: rgb(255, 255, 255); padding: 3px; margin-left: 20px; background-color: rgb(255, 102, 0);">OK</a>
 </div>
     <script>
     $("#cookieChoiceDismiss").on('click',function(e) {
         e.preventDefault();
         $("#cookieChoiceInfo").remove();
-        document.cookie = "stupid_and_useless_cookielaw=true; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; domain=<?php echo System::getSafeCookieDomainName() ?>";
+        document.cookie = "cookie_notice_seen=1; max-age=31536000; path=/; domain=<?php echo System::getSafeCookieDomainName() ?>";
     });
     </script>
 <?php

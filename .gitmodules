@@ -1,3 +1,6 @@
 [submodule "tpl/0"]
     path = tpl/0
     url = https://github.com/nerdzeu/nerdz-template-black
+[submodule "tpl/1"]
+	path = tpl/1
+	url = https://github.com/nerdzeu/nerdz-template-minimal

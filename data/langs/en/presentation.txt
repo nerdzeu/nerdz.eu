@@ -1,7 +1,3 @@
-Are you tired of visiting others boring social networks?
-This is Nerdz, a new socialnetwork for everyone who feels different and interested to the information technology world.
-In fact, here you can post your source codes and share them with others, share your personal status, put videos and you can 'meet' people with the same interests as yours...
-What are you looking for?
-
-We are waiting for you :D
-Register!
+NERDZ is a community for people who love technology: part forum, part social network.
+Post code, share what you're working on, follow people and projects, and talk with people who share your interests.
+Create an account to join in.

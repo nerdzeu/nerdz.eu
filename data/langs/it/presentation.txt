@@ -1,6 +1,3 @@
-Se sei stanco di visitare i soliti social network, questo è il posto giusto per te!
-Nerdz è un mix tra un forum ed un social network.
-Qui, potrai condividere i tuoi codici sorgenti, i tuoi programmi, i tuoi pensieri, pubblicare video, immagini, gestire il tuo profilo e molto altro!
-
-Cos'altro stai aspettando?
-Registrati!
+NERDZ è una community per chi ama la tecnologia: un po' forum, un po' social network.
+Pubblica codice, condividi ciò a cui stai lavorando, segui persone e progetti e parla con chi ha i tuoi stessi interessi.
+Crea un account per partecipare.

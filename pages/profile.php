@@ -21,7 +21,7 @@ use NERDZ\Core\Config;
 use NERDZ\Core\System;
 use NERDZ\Core\Db;
 use NERDZ\Core\Messages;
-use NERDZ\Core\Stuff;
+use NERDZ\Core\Rank;
 use NERDZ\Core\Utils;
 
 $vals = [];
@@ -97,7 +97,7 @@ if ($enter) {
     list($year, $month, $day) = explode('-', $info->birth_date);
     $vals['birthdate_n'] = $day.'/'.$month.'/'.$year;
 
-    $apcu_name = 'userstuff'.$info->counter.Config\SITE_HOST;
+    $apcu_name = 'usercomments'.$info->counter.Config\SITE_HOST;
     if (!($stuff = Utils::apcu_get($apcu_name))) {
         $stuff = Utils::apcu_set($apcu_name, function () use ($user, $ida) {
             if (!(
@@ -126,18 +126,13 @@ if ($enter) {
                 die($user->lang('ERROR'));
             }
 
-            $n += $o->cc;
-            $a = Stuff::stupid($n);
-            $a['n'] = $n;
-
-            return $a;
+            return ['n' => $n + $o->cc];
         }, 300);
     }
 
-    $vals['stupidstuffnow_n'] = $stuff['now'];
-    $vals['stupidstuffnext_n'] = $stuff['next'];
-    $vals['stupidstuffless_n'] = $stuff['less'];
     $vals['totalcomments_n'] = $stuff['n'];
+    $vals['rank_n'] = Rank::name($user, Rank::level($stuff['n']));
+    $vals['rankprogress_n'] = Rank::progress($user, $stuff['n']);
 
     if (!(
         $o = Db::query(

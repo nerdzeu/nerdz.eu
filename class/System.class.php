@@ -139,21 +139,25 @@ class System
 
     public static function getAvailableTemplates()
     {
-        $tplListK = Config\SITE_HOST.'tpl-list';
+        $root = $_SERVER['DOCUMENT_ROOT'].'/tpl/';
+        // the directory mtime changes when a template is added or removed:
+        // keying on it makes a new template show up without waiting for the TTL
+        $tplListK = Config\SITE_HOST.'tpl-list-'.(int) @filemtime($root);
 
         if (($ret = Utils::apcu_get($tplListK))) {
             return $ret;
         }
 
-        return Utils::apcu_set($tplListK, function () {
-            $root = $_SERVER['DOCUMENT_ROOT'].'/tpl/';
-            $templates = array_diff(scandir($root), ['.', '..', 'index.html']);
+        return Utils::apcu_set($tplListK, function () use ($root) {
             $ret = [];
-            $i = 0;
-            foreach ($templates as $val) {
-                $ret[$i]['number'] = $val;
-                $ret[$i]['name'] = file_get_contents($root.$val.'/NAME');
-                ++$i;
+            foreach (scandir($root) as $val) {
+                if ($val[0] === '.' || !is_file($root.$val.'/NAME')) {
+                    continue;
+                }
+                $ret[] = [
+                    'number' => $val,
+                    'name' => trim(file_get_contents($root.$val.'/NAME')),
+                ];
             }
 
             return $ret;
@@ -170,6 +174,8 @@ class System
     {
         try {
             Db::getDb()->beginTransaction();
+            // guests are only counted for "online now" (last 4 minutes): don't keep their address for longer than a day
+            Db::getDb()->exec("DELETE FROM guests WHERE last < timezone('utc', now()) - INTERVAL '1 day'");
             $stmt = Db::getDb()->prepare('UPDATE guests SET last = NOW() WHERE remote_addr = :ip');
             $stmt->execute([':ip' => IpUtils::getIp()]);
 
