@@ -18,13 +18,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
 use NERDZ\Core\Config;
 use NERDZ\Core\Utils;
-use NERDZ\Core\Stuff;
+use NERDZ\Core\Rank;
 use NERDZ\Core\Db;
 use NERDZ\Core\User;
 
 $mo = empty($_GET['top']);
 
-$path = Config\SITE_HOST.($mo ? 'r_month.json' : 'rank.json');
+$path = Config\SITE_HOST.($mo ? 'rank_all' : 'rank_month');
 
 if (!($ret = Utils::apcu_get($path))) {
     $ret = Utils::apcu_set($path, function () use ($mo) {
@@ -55,8 +55,6 @@ if (!($ret = Utils::apcu_get($path))) {
             $us = User::getUsername($o->from);
             $n = $o->cc + $gc->cc;
             $rank[$us] = $n;
-            $stupid = Stuff::stupid($n);
-            $ss[$us] = $stupid['now'];
         }
 
         asort($rank);
@@ -70,7 +68,6 @@ if (!($ret = Utils::apcu_get($path))) {
             $ret[$i]['username4link_n'] = Utils::userLink($username);
             $ret[$i]['username_n'] = $username;
             $ret[$i]['comments_n'] = $val;
-            $ret[$i]['stupidstuff_n'] = $ss[$username];
             ++$i;
         }
 
@@ -78,6 +75,10 @@ if (!($ret = Utils::apcu_get($path))) {
     }, 3600);
 }
 
+// the cache is shared by every language: level names are added here
+foreach ($ret as $i => $row) {
+    $ret[$i]['rank_n'] = Rank::name($user, Rank::level($row['comments_n']));
+}
 $vals['list_a'] = $ret;
 $vals['monthly_b'] = !$mo;
 $vals['lastupdate_n'] = $user->getDate(Utils::apcu_getLastModified($path));
