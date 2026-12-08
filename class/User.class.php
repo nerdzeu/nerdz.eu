@@ -1165,9 +1165,12 @@ class User
         return $sum->c;
     }
 
+    // template for guests (and fallback): Nerdz Minimal
+    const DEFAULT_TEMPLATE = '1';
+
     public function getMobileTemplate($id = null)
     {
-        $default_template = '0';
+        $default_template = static::DEFAULT_TEMPLATE;
         $logged = $this->isLogged();
 
         if (!$id && !$logged) {
@@ -1220,7 +1223,7 @@ class User
         $logged = $this->isLogged();
 
         if (!$id && !$logged) {
-            return '0';
+            return static::DEFAULT_TEMPLATE;
         } //default
 
         if (!$id && $logged) {
