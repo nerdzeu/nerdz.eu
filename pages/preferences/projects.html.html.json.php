@@ -37,7 +37,7 @@ if ($_SESSION['id'] != $project->getOwner($id) || !NERDZ\Core\Security::refererC
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
 }
 
-if (!NERDZ\Core\Security::csrfControl(isset($_POST['tok']) ? $_POST['tok'] : 0)) {
+if (!NERDZ\Core\Security::csrfControl($_POST['tok'] ?? 0)) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': token'));
 }
 
@@ -45,7 +45,7 @@ switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
     case 'del':
         $capt = new Captcha();
 
-        if (!($capt->check(isset($_POST['captcha']) ? $_POST['captcha'] : ''))) {
+        if (!($capt->check($_POST['captcha'] ?? ''))) {
             die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': '.$user->lang('CAPTCHA')));
         }
 
@@ -73,7 +73,7 @@ switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
          */
 
         // Members
-        $_POST['members'] = isset($_POST['members']) ? $_POST['members'] : '';
+        $_POST['members'] ??= '';
 
         $oldmem = $project->getMembers($id);
 

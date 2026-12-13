@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
-ob_start(array('NERDZ\\Core\\Utils', 'minifyHTML'));
+ob_start(\NERDZ\Core\Utils::minifyHTML(...));
 
 use NERDZ\Core\Comments;
 use NERDZ\Core\Messages;
@@ -81,7 +81,7 @@ switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
         $vals['list_a'] = $_list;
         $vals['showform_b'] = $doShowForm;
         $vals['hpid_n'] = $hpid;
-        $vals['commentcount_n'] = (new Messages())->countComments($hpid, $prj);
+        $vals['commentcount_n'] = new Messages()->countComments($hpid, $prj);
         $vals['needmorebtn_b'] = $doShowForm && $vals['commentcount_n'] > 10;
         $vals['needeverycommentbtn_b'] = $doShowForm && $vals['commentcount_n'] > 20;
 

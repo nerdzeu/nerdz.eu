@@ -23,7 +23,7 @@ use NERDZ\Core\User;
 
 $user = new User();
 $project = new Project();
-ob_start(array('NERDZ\\Core\\Utils', 'minifyHTML'));
+ob_start(\NERDZ\Core\Utils::minifyHTML(...));
 
 $id = isset($_POST['id']) && is_numeric($_POST['id']) ? $_POST['id'] : false;
 
@@ -53,7 +53,7 @@ foreach ($mem as &$uid) {
 
 $vals['members_a'] = $mem;
 
-usort($vals['members_a'], 'sortbyusername');
+usort($vals['members_a'], sortbyusername(...));
 
 $vals['id_n'] = $info->counter;
 

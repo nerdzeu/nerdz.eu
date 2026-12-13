@@ -29,10 +29,10 @@ use NERDZ\Core\IpUtils;
 $user = new User();
 $cptcka = new Captcha();
 
-$captcha = isset($_POST['captcha']) ? $_POST['captcha'] : false;
+$captcha = $_POST['captcha'] ?? false;
 $email = isset($_POST['email']) ? trim($_POST['email']) : false;
-$password = isset($_POST['password']) ? $_POST['password'] : false;
-$token = isset($_POST['token']) ? $_POST['token'] : false;
+$password = $_POST['password'] ?? false;
+$token = $_POST['token'] ?? false;
 $key = isset($_POST['key']) && is_numeric($_POST['key']) ? $_POST['key'] : false;
 
 if ($email !== false && $captcha !== false) { // 1st step
@@ -64,7 +64,7 @@ if ($email !== false && $captcha !== false) { // 1st step
     $vals['usernamelink_n'] = 'http://'.Config\SITE_HOST.'/'.\NERDZ\Core\Utils::userLink($obj->username);
     $vals['account_n'] = "{$obj->username} - ID: {$obj->counter}";
     $vals['ip_n'] = IpUtils::getIp();
-    $token = md5(openssl_random_pseudo_bytes(rand(7, 21)));
+    $token = md5(openssl_random_pseudo_bytes(random_int(7, 21)));
     if (Db::NO_ERRNO != Db::query(
         [
             'INSERT INTO reset_requests(remote_addr,token,"to") VALUES(:remote_addr,:token,:to)',

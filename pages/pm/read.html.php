@@ -21,7 +21,7 @@ require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
 use NERDZ\Core\Pms;
 use NERDZ\Core\User;
 
-ob_start(array('NERDZ\\Core\\Utils', 'minifyHTML'));
+ob_start(\NERDZ\Core\Utils::minifyHTML(...));
 
 $pms = new Pms();
 $user = new User();
@@ -35,7 +35,7 @@ switch (isset($_GET['action']) ? trim(strtolower($_GET['action'])) : '') {
         $from = isset($_POST['from']) && is_numeric($_POST['from']) ? $_POST['from'] : false;
         $to = isset($_POST['to']) && is_numeric($_POST['to']) ? $_POST['to'] : false;
 
-        if (!$from || !$to || !in_array($_SESSION['id'], array($from, $to))) {
+        if (!$from || !$to || !in_array($_SESSION['id'], [$from, $to])) {
             die($user->lang('ERROR'));
         }
 

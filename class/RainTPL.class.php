@@ -65,14 +65,14 @@ class RainTPL
      *
      * @var array
      */
-    public static $path_replace_list = array('img', 'link', 'script', 'input');
+    public static $path_replace_list = ['img', 'link', 'script', 'input'];
 
     /**
      * You can define in the black list what string are disabled into the template tags.
      *
      * @var list<string>
      */
-    public static $black_list = array('\$this', 'raintpl::', 'static::', '_SESSION', '_SERVER', '_ENV',  'unlink', 'rmdir', 'system', 'apache_child_terminate', 'apache_setenv', 'putenv', 'getenv', 'define_syslog_variables', 'escapeshellarg', 'escapeshellcmd', 'eval', 'exec', 'fp', 'fput', 'ftp_connect', 'ftp_exec', 'ftp_get', 'ftp_login', 'ftp_nb_fput', 'ftp_put', 'ftp_raw', 'ftp_rawlist', 'highlight_file', 'ini_alter', 'ini_get_all', 'ini_restore', 'inject_code', 'mysql_pconnect', 'mysql_connect', 'openlog', 'passthru', 'php_uname', 'phpAds_remoteInfo', 'phpAds_XmlRpc', 'phpAds_xmlrpcDecode', 'phpAds_xmlrpcEncode', 'popen', 'posix_getpwuid', 'posix_kill', 'posix_mkfifo', 'posix_setpgid', 'posix_setsid', 'posix_setuid', 'posix_setuid', 'posix_uname', 'proc_close', 'proc_get_status', 'proc_nice', 'proc_open', 'proc_terminate', 'shell_exec', 'syslog', 'system', 'xmlrpc_entity_decode');
+    public static $black_list = ['\$this', 'raintpl::', 'static::', '_SESSION', '_SERVER', '_ENV',  'unlink', 'rmdir', 'system', 'apache_child_terminate', 'apache_setenv', 'putenv', 'getenv', 'define_syslog_variables', 'escapeshellarg', 'escapeshellcmd', 'eval', 'exec', 'fp', 'fput', 'ftp_connect', 'ftp_exec', 'ftp_get', 'ftp_login', 'ftp_nb_fput', 'ftp_put', 'ftp_raw', 'ftp_rawlist', 'highlight_file', 'ini_alter', 'ini_get_all', 'ini_restore', 'inject_code', 'mysql_pconnect', 'mysql_connect', 'openlog', 'passthru', 'php_uname', 'phpAds_remoteInfo', 'phpAds_XmlRpc', 'phpAds_xmlrpcDecode', 'phpAds_xmlrpcEncode', 'popen', 'posix_getpwuid', 'posix_kill', 'posix_mkfifo', 'posix_setpgid', 'posix_setsid', 'posix_setuid', 'posix_setuid', 'posix_uname', 'proc_close', 'proc_get_status', 'proc_nice', 'proc_open', 'proc_terminate', 'shell_exec', 'syslog', 'system', 'xmlrpc_entity_decode'];
 
     /**
      * Check template.
@@ -101,7 +101,7 @@ class RainTPL
      */
     public $var = [];
 
-    private $tpl = array();
+    private $tpl = [];
     private $cache = true;        // static cache enabled / disabled
 
     private static $config_name_sum = null;   // takes all the config to create the md5 of the file
@@ -200,7 +200,7 @@ class RainTPL
             foreach ($setting as $key => $value) {
                 static::configure($key, $value);
             }
-        } elseif (property_exists(__CLASS__, $setting)) {
+        } elseif (property_exists(self::class, $setting)) {
             static::$$setting = $value;
             self::$config_name_sum .= $value; // take trace of all config
         }
@@ -254,10 +254,10 @@ class RainTPL
         $template_code = preg_replace("/<\?xml(.*?)\?>/s", '##XML\\1XML##', $template_code);
 
         //disable php tag
-        $template_code = str_replace(array('<?', '?>'), array('&lt;?', '?&gt;'), $template_code);
+        $template_code = str_replace(['<?', '?>'], ['&lt;?', '?&gt;'], $template_code);
 
         //xml re-substitution
-        $template_code = preg_replace_callback('/##XML(.*?)XML##/s', array($this, 'xml_reSubstitution'), $template_code);
+        $template_code = preg_replace_callback('/##XML(.*?)XML##/s', $this->xml_reSubstitution(...), $template_code);
 
         //compile template
         $template_compiled = self::$common_header."\n?>".$this->compileTemplate($template_code, $tpl_basedir);
@@ -284,7 +284,7 @@ class RainTPL
     private function compileTemplate($template_code, $tpl_basedir)
     {
         //tag list
-        $tag_regexp = array(
+        $tag_regexp = [
             'loop' => '(\{loop(?: name){0,1}="\${0,1}[^"]*"\})',
             'loop_close' => '(\{\/loop\})',
             'if' => '(\{if(?: condition){0,1}="[^"]*"\})',
@@ -298,7 +298,7 @@ class RainTPL
             'ignore_close' => '(\{\/ignore\}|\*\})',
             'include' => '(\{include="[^"]*"(?: cache="[^"]*")?\})',
             'template_info' => '(\{\$template_info\})',
-        );
+        ];
 
         $tag_regexp = '/'.implode('|', $tag_regexp).'/';
 
@@ -327,7 +327,7 @@ class RainTPL
         //read all parsed code
         while ($html = array_shift($parsed_code)) {
             //close ignore tag
-            if (!$comment_is_open && strpos($html, '{/ignore}') !== false) {
+            if (!$comment_is_open && str_contains($html, '{/ignore}')) {
                 $ignore_is_open = false;
             }
             //code between tag ignore id deleted
@@ -335,7 +335,7 @@ class RainTPL
                 continue;
             }
             //close no parse tag
-            elseif (strpos($html, '{/noparse}') !== false) {
+            elseif (str_contains($html, '{/noparse}')) {
                 $comment_is_open = false;
             }
             //code between tag noparse is not compiled
@@ -343,11 +343,11 @@ class RainTPL
                 $compiled_code .= $html;
             }
             //ignore
-            elseif (strpos($html, '{ignore}') !== false) {
+            elseif (str_contains($html, '{ignore}')) {
                 $ignore_is_open = true;
             }
             //noparse
-            elseif (strpos($html, '{noparse}') !== false) {
+            elseif (str_contains($html, '{noparse}')) {
                 $comment_is_open = true;
             }
             //include tag
@@ -393,7 +393,7 @@ class RainTPL
                 $compiled_code .=  "<?php {$counter}=-1; if( !empty({$var}) && is_array({$var}) ) foreach( {$var} as {$key} => {$value} ){ ++$counter; ?>";
             }
             //close loop tag
-            elseif (strpos($html, '{/loop}') !== false) {
+            elseif (str_contains($html, '{/loop}')) {
                 //iterator
                 $counter = "\$counter{$loop_level}";
 
@@ -438,12 +438,12 @@ class RainTPL
                 $compiled_code .=   "<?php }elseif( {$parsed_condition} ){ ?>";
             }
             //else
-            elseif (strpos($html, '{else}') !== false) {
+            elseif (str_contains($html, '{else}')) {
                 //else code
                 $compiled_code .=   '<?php }else{ ?>';
             }
             //close if tag
-            elseif (strpos($html, '{/if}') !== false) {
+            elseif (str_contains($html, '{/if}')) {
                 //decrease if counter
                 --$open_if;
 
@@ -468,7 +468,7 @@ class RainTPL
                 $compiled_code .=   "<?php echo {$function}{$parsed_param}; ?>";
             }
             // show all vars
-            elseif (strpos($html, '{$template_info}') !== false) {
+            elseif (str_contains($html, '{$template_info}')) {
                 //tag
                 $tag = '{$template_info}';
 
@@ -514,28 +514,28 @@ class RainTPL
             $tpld = str_replace($_SERVER['DOCUMENT_ROOT'], '', static::$tpl_dir);
 
             if (in_array('img', static::$path_replace_list)) {
-                $exp = array('/<img(.*?)src=(?:")(http|https)\:\/\/([^"]+?)(?:")/i', '/<img(.*?)src=(?:")([^"]+?)#(?:")/i', '/<img(.*?)src="(.*?)"/', '/<img(.*?)src=(?:\@)([^"]+?)(?:\@)/i');
-                $sub = array('<img$1src=@$2://$3@', '<img$1src=@$2@', '<img$1src="'.$this->base_url.$tpld.$tpl_basedir.'$2"', '<img$1src="$2"');
+                $exp = ['/<img(.*?)src=(?:")(http|https)\:\/\/([^"]+?)(?:")/i', '/<img(.*?)src=(?:")([^"]+?)#(?:")/i', '/<img(.*?)src="(.*?)"/', '/<img(.*?)src=(?:\@)([^"]+?)(?:\@)/i'];
+                $sub = ['<img$1src=@$2://$3@', '<img$1src=@$2@', '<img$1src="'.$this->base_url.$tpld.$tpl_basedir.'$2"', '<img$1src="$2"'];
             }
 
             if (in_array('script', static::$path_replace_list)) {
-                $exp = array_merge($exp, array('/<script(.*?)src=(?:")(http|https)\:\/\/([^"]+?)(?:")/i', '/<script(.*?)src=(?:")([^"]+?)#(?:")/i', '/<script(.*?)src="(.*?)"/', '/<script(.*?)src=(?:\@)([^"]+?)(?:\@)/i'));
-                $sub = array_merge($sub, array('<script$1src=@$2://$3@', '<script$1src=@$2@', '<script$1src="'.$this->base_url.static::$tpl_dir.$tpl_basedir.'$2"', '<script$1src="$2"'));
+                $exp = array_merge($exp, ['/<script(.*?)src=(?:")(http|https)\:\/\/([^"]+?)(?:")/i', '/<script(.*?)src=(?:")([^"]+?)#(?:")/i', '/<script(.*?)src="(.*?)"/', '/<script(.*?)src=(?:\@)([^"]+?)(?:\@)/i']);
+                $sub = array_merge($sub, ['<script$1src=@$2://$3@', '<script$1src=@$2@', '<script$1src="'.$this->base_url.static::$tpl_dir.$tpl_basedir.'$2"', '<script$1src="$2"']);
             }
 
             if (in_array('link', static::$path_replace_list)) {
-                $exp = array_merge($exp, array('/<link(.*?)href=(?:")(http|https)\:\/\/([^"]+?)(?:")/i', '/<link(.*?)href=(?:")([^"]+?)#(?:")/i', '/<link(.*?)href="(.*?)"/', '/<link(.*?)href=(?:\@)([^"]+?)(?:\@)/i'));
-                $sub = array_merge($sub, array('<link$1href=@$2://$3@', '<link$1href=@$2@', '<link$1href="'.$this->base_url.static::$tpl_dir.$tpl_basedir.'$2"', '<link$1href="$2"'));
+                $exp = array_merge($exp, ['/<link(.*?)href=(?:")(http|https)\:\/\/([^"]+?)(?:")/i', '/<link(.*?)href=(?:")([^"]+?)#(?:")/i', '/<link(.*?)href="(.*?)"/', '/<link(.*?)href=(?:\@)([^"]+?)(?:\@)/i']);
+                $sub = array_merge($sub, ['<link$1href=@$2://$3@', '<link$1href=@$2@', '<link$1href="'.$this->base_url.static::$tpl_dir.$tpl_basedir.'$2"', '<link$1href="$2"']);
             }
 
             if (in_array('a', static::$path_replace_list)) {
-                $exp = array_merge($exp, array('/<a(.*?)href=(?:")(http|https)\:\/\/([^"]+?)(?:")/i', '/<a(.*?)href="(.*?)"/', '/<a(.*?)href=(?:\@)([^"]+?)(?:\@)/i'));
-                $sub = array_merge($sub, array('<a$1href=@$2://$3@', '<a$1href="'.$this->base_url.'$2"', '<a$1href="$2"'));
+                $exp = array_merge($exp, ['/<a(.*?)href=(?:")(http|https)\:\/\/([^"]+?)(?:")/i', '/<a(.*?)href="(.*?)"/', '/<a(.*?)href=(?:\@)([^"]+?)(?:\@)/i']);
+                $sub = array_merge($sub, ['<a$1href=@$2://$3@', '<a$1href="'.$this->base_url.'$2"', '<a$1href="$2"']);
             }
 
             if (in_array('input', static::$path_replace_list)) {
-                $exp = array_merge($exp, array('/<input(.*?)src=(?:")(http|https)\:\/\/([^"]+?)(?:")/i', '/<input(.*?)src=(?:")([^"]+?)#(?:")/i', '/<input(.*?)src="(.*?)"/', '/<input(.*?)src=(?:\@)([^"]+?)(?:\@)/i'));
-                $sub = array_merge($sub, array('<input$1src=@$2://$3@', '<input$1src=@$2@', '<input$1src="'.$this->base_url.static::$tpl_dir.$tpl_basedir.'$2"', '<input$1src="$2"'));
+                $exp = array_merge($exp, ['/<input(.*?)src=(?:")(http|https)\:\/\/([^"]+?)(?:")/i', '/<input(.*?)src=(?:")([^"]+?)#(?:")/i', '/<input(.*?)src="(.*?)"/', '/<input(.*?)src=(?:\@)([^"]+?)(?:\@)/i']);
+                $sub = array_merge($sub, ['<input$1src=@$2://$3@', '<input$1src=@$2@', '<input$1src="'.$this->base_url.static::$tpl_dir.$tpl_basedir.'$2"', '<input$1src="$2"']);
             }
 
             return preg_replace($exp, $sub, $html);
@@ -642,8 +642,8 @@ class RainTPL
     {
         //all variables
         if (preg_match_all('/'.$tag_left_delimiter.'\$(\w+(?:\.\${0,1}[A-Za-z0-9_]+)*(?:(?:\[\${0,1}[A-Za-z0-9_]+\])|(?:\-\>\${0,1}[A-Za-z0-9_]+))*)(.*?)'.$tag_right_delimiter.'/', $html, $matches)) {
-            for ($parsed = array(), $i = 0, $n = count($matches[0]); $i < $n; ++$i) {
-                $parsed[$matches[0][$i]] = array('var' => $matches[1][$i], 'extra_var' => $matches[2][$i]);
+            for ($parsed = [], $i = 0, $n = count($matches[0]); $i < $n; ++$i) {
+                $parsed[$matches[0][$i]] = ['var' => $matches[1][$i], 'extra_var' => $matches[2][$i]];
             }
 
             foreach ($parsed as $tag => $array) {
@@ -792,7 +792,7 @@ class RainTPL
 
         $output = sprintf(
             '<h2>Exception: %s</h2><h3>%s</h3><p>template: %s</p>',
-            get_class($e),
+            $e::class,
             $e->getMessage(),
             $e->getTemplateFile()
         );

@@ -22,13 +22,13 @@ use NERDZ\Core\Db;
 use NERDZ\Core\User;
 
 $user = new User();
-ob_start(array('NERDZ\\Core\\Utils', 'minifyHTML'));
+ob_start(\NERDZ\Core\Utils::minifyHTML(...));
 
 if (!$user->isLogged()) {
     die($user->lang('REGISTER'));
 }
 
-if (!($obj = Db::query(array('SELECT * FROM "profiles" WHERE "counter" = ?', array($_SESSION['id'])), Db::FETCH_OBJ))) {
+if (!($obj = Db::query(['SELECT * FROM "profiles" WHERE "counter" = ?', [$_SESSION['id']]], Db::FETCH_OBJ))) {
     die($user->lang('ERROR'));
 }
 

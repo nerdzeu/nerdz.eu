@@ -22,7 +22,7 @@ use NERDZ\Core\OAuth2Client;
 use NERDZ\Core\User;
 
 $user = new User();
-ob_start(array('NERDZ\\Core\\Utils', 'minifyHTML'));
+ob_start(\NERDZ\Core\Utils::minifyHTML(...));
 
 $id = isset($_POST['id']) && is_numeric($_POST['id']) ? $_POST['id'] : false;
 

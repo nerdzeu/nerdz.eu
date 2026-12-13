@@ -22,7 +22,7 @@ use NERDZ\Core\User;
 
 $user = new User();
 $tplcfg = $user->getTemplateCfg();
-ob_start(array('NERDZ\\Core\\Utils', 'minifyHTML'));
+ob_start(\NERDZ\Core\Utils::minifyHTML(...));
 ?>
     <!DOCTYPE html>
     <html lang="<?php echo $user->getBoardLanguage();?>">

@@ -32,7 +32,7 @@ if (!$user->isLogged()) {
 
 $cptcka = new Captcha();
 
-$captcha = isset($_POST['captcha']) ? $_POST['captcha'] : false;
+$captcha = $_POST['captcha'] ?? false;
 
 if (!$captcha) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('MISSING')."\n".$user->lang('CAPTCHA')));

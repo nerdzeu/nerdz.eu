@@ -25,7 +25,6 @@ require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
 
 class Notification
 {
-    private $rag;
     private $cachekey;
     private $user;
 
@@ -43,11 +42,10 @@ class Notification
 
     public const PREVIEW_LENGTH = 140;
 
-    public function __construct($group = true)
+    public function __construct(private $rag = true)
     {
         $this->user = new User();
         $this->cachekey = $this->user->isLogged() ? "{$_SESSION['id']}notifystory".Config\SITE_HOST : '';
-        $this->rag = $group;
     }
 
     public function countPms()
@@ -78,46 +76,27 @@ class Notification
             $what = 'all';
         }
 
-        switch (trim(strtolower($what))) {
-            case 'users':
-                $c = $this->countUserComments();
-                break;
-            case 'posts':
-                $c = $this->countUserPosts();
-                break;
-            case 'projects':
-                $c = $this->countProjectComments();
-                break;
-            case 'projects_posts':
-                $c = $this->countProjectPosts();
-                break;
-            case 'follow':
-                $c = $this->countFollow();
-                break;
-            case 'projects_follow':
-                $c = $this->countProjectFollow();
-                break;
-            case 'projects_members':
-                $c = $this->countProjectMember();
-                break;
-            case 'projects_owner':
-                $c = $this->countProjectOwner();
-                break;
-            case 'mentions':
-                $c = $this->countMentions();
-                break;
-            case 'all':
-                $c = $this->countUserComments()   +
-                    $this->countUserPosts()       +
-                    $this->countProjectComments() +
-                    $this->countProjectPosts()    +
-                    $this->countFollow()          +
-                    $this->countProjectFollow()   +
-                    $this->countProjectMember()   +
-                    $this->countProjectOwner()    +
-                    $this->countMentions();
-                break;
-        }
+        $c = match (trim(strtolower($what))) {
+            'users' => $this->countUserComments(),
+            'posts' => $this->countUserPosts(),
+            'projects' => $this->countProjectComments(),
+            'projects_posts' => $this->countProjectPosts(),
+            'follow' => $this->countFollow(),
+            'projects_follow' => $this->countProjectFollow(),
+            'projects_members' => $this->countProjectMember(),
+            'projects_owner' => $this->countProjectOwner(),
+            'mentions' => $this->countMentions(),
+            'all' => $this->countUserComments()   +
+                $this->countUserPosts()       +
+                $this->countProjectComments() +
+                $this->countProjectPosts()    +
+                $this->countFollow()          +
+                $this->countProjectFollow()   +
+                $this->countProjectMember()   +
+                $this->countProjectOwner()    +
+                $this->countMentions(),
+            default => $c,
+        };
 
         return $c;
     }
@@ -334,14 +313,14 @@ class Notification
                 );
                 break;
         }
-        usort($ret, array(__CLASS__, 'echoSort'));
+        usort($ret, self::echoSort(...));
 
         return $ret;
     }
 
     private function isProject($type)
     {
-        return strpos($type, 'project') !== false;
+        return str_contains($type, 'project');
     }
 
     private function get($params, $type)
@@ -381,7 +360,7 @@ class Notification
             }
         }
 
-        $ret['preview_n'] = isset($row->preview) ? $row->preview : '';
+        $ret['preview_n'] = $row->preview ?? '';
         if (isset($row->previewfrom)) {
             $ret['previewfrom_n'] = $row->previewfrom;
         }
@@ -421,7 +400,7 @@ class Notification
             Db::FETCH_OBJ
         ))
         ) {
-            list($o->preview, $o->previewfrom) = $this->commentPreview('comments', $o->hpid);
+            [$o->preview, $o->previewfrom] = $this->commentPreview('comments', $o->hpid);
             $ret[$i++] = $this->get(
                 [
                     'row' => $o,
@@ -529,7 +508,7 @@ class Notification
             Db::FETCH_OBJ
         ))
         ) {
-            list($o->preview, $o->previewfrom) = $this->commentPreview('groups_comments', $o->hpid);
+            [$o->preview, $o->previewfrom] = $this->commentPreview('groups_comments', $o->hpid);
             $ret[$i++] = $this->get(
                 [
                     'row' => $o,

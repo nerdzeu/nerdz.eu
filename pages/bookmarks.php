@@ -42,15 +42,15 @@ if ($prj) {
     $orderby = 'groups_bookmarks.time';
     $query = empty($q)
         ?
-        array(
+        [
             'SELECT p.*, EXTRACT(EPOCH FROM groups_bookmarks.time) AS time FROM "groups_bookmarks" INNER JOIN "groups_posts" p ON p.hpid = groups_bookmarks.hpid WHERE groups_bookmarks.from = ? ORDER BY '.$orderby.' '.$order.' LIMIT '.$limit,
-            array($_SESSION['id']),
-        )
+            [$_SESSION['id']],
+        ]
         :
-        array(
+        [
             "SELECT p.*, EXTRACT(EPOCH FROM groups_bookmarks.time) AS time FROM groups_bookmarks INNER JOIN groups_posts p ON p.hpid = groups_bookmarks.hpid WHERE groups_bookmarks.from = ? AND CAST({$orderby} AS TEXT) LIKE ? ORDER BY {$orderby} {$order} LIMIT {$limit}",
-            array($_SESSION['id'], "%{$q}%"),
-        );
+            [$_SESSION['id'], "%{$q}%"],
+        ];
 
     $linkMethod = 'projectLink';
     $nameMethod = 'getName';
@@ -59,15 +59,15 @@ if ($prj) {
     $orderby = 'bookmarks.time';
     $query = empty($q)
         ?
-        array(
+        [
             "SELECT p.*, EXTRACT(EPOCH FROM bookmarks.time) AS time FROM bookmarks INNER JOIN posts p ON p.hpid = bookmarks.hpid WHERE bookmarks.from = ? ORDER BY {$orderby} {$order} LIMIT {$limit}",
-            array($_SESSION['id']),
-        )
+            [$_SESSION['id']],
+        ]
         :
-        array(
+        [
             "SELECT p.*, EXTRACT(EPOCH FROM bookmarks.time) AS time FROM bookmarks INNER JOIN posts p ON p.hpid = bookmarks.hpid WHERE bookmarks.from = ? AND CAST({$orderby} AS TEXT) LIKE ? ORDER BY {$orderby} {$order} LIMIT {$limit}",
-            array($_SESSION['id'], "%{$q}%"),
-        );
+            [$_SESSION['id'], "%{$q}%"],
+        ];
 
     $linkMethod = 'userLink';
     $nameMethod = 'getUsername';

@@ -129,7 +129,7 @@ class System
 
         foreach ($langpref as $lang => $val) {
             foreach ($avail as $av) {
-                if (strpos($lang, $av) !== false) {
+                if (str_contains($lang, $av)) {
                     return $av;
                 }
             }

@@ -31,9 +31,9 @@ final class Image
     {
         $this->user = new User();
         header('Content-Type: image/png');
-        $red = rand(100, 255);
-        $green = rand(100, 250);
-        $blue = rand(100, 200);
+        $red = random_int(100, 255);
+        $green = random_int(100, 250);
+        $blue = random_int(100, 200);
 
         $string = is_array($langindex) ? $this->user->lang($langindex[0]).': '.$this->user->lang($langindex[1]) : $this->user->lang($langindex);
         $string = html_entity_decode($string, ENT_QUOTES, 'UTF-8');

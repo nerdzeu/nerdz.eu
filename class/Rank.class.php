@@ -24,7 +24,7 @@ namespace NERDZ\Core;
 final class Rank
 {
     // comments needed for each level
-    public const THRESHOLDS = [0, 1000, 3000, 5000, 7000, 10000, 15000, 20000, 30000, 50000, 100000, 200000, 300000, 424242];
+    public const array THRESHOLDS = [0, 1000, 3000, 5000, 7000, 10000, 15000, 20000, 30000, 50000, 100000, 200000, 300000, 424242];
 
     public static function level($comments)
     {

@@ -52,9 +52,7 @@ $users = !($stmt = Db::query($query, Db::FETCH_STMT))
     : $stmt->fetchAll(PDO::FETCH_COLUMN);
 
 $type = 'list';
-$dateExtractor = function ($friendId, $registrationDate) {
-    return $registrationDate;
-};
+$dateExtractor = (fn ($friendId, $registrationDate) => $registrationDate);
 // Fetch total users number (from cache if present)
 require_once $_SERVER['DOCUMENT_ROOT'].'/pages/stats.php';
 

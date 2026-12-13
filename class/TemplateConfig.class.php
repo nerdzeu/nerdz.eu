@@ -33,11 +33,9 @@ final class TemplateConfig extends RainTPL
     private $tpl_no;
     private $lang;
     private $tpl;
-    private $user;
 
-    public function __construct($user)
+    public function __construct(private $user)
     {
-        $this->user = $user;
         $this->tpl = $this->user->getTPL();
         $this->lang = $this->user->getBoardLanguage();
         $this->tpl_no = $this->tpl->getActualTemplateNumber();
@@ -63,9 +61,7 @@ final class TemplateConfig extends RainTPL
         if ($control) {
             $newtime = filemtime($templatepath);
             if ($newtime != $valuestime) {
-                Utils::apcu_set($cachename, function () use ($newtime) {
-                    return $newtime;
-                }, 3600);
+                Utils::apcu_set($cachename, fn () => $newtime, 3600);
             }
         }
 
@@ -77,7 +73,7 @@ final class TemplateConfig extends RainTPL
                 // thanks for the following regexp to 1franck (http://it2.php.net/manual/en/function.json-decode.php#111551)
                 $ret = json_decode(preg_replace('#(/\*([^*]|[\r\n]|(\*+([^*/]|[\r\n])))*\*+/)|([\s\t](//).*)#', '', $txt), true);
                 if (!is_array($ret)) {
-                    $ret = array('js' => [], 'css' => [], 'langs' => []);
+                    $ret = ['js' => [], 'css' => [], 'langs' => []];
                 }
 
                 return $ret;

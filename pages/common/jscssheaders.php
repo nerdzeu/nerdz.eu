@@ -38,7 +38,7 @@ use NERDZ\Core\User;
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <?php
 $logged = $user->isLogged();
-$uagdata = (new Browser(isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : ''))->getArray();
+$uagdata = new Browser($_SERVER['HTTP_USER_AGENT'] ?? '')->getArray();
 $tno = $user->getTemplate();
 /* BEGIN MOBILE_META_TAGS */
 if (User::isOnMobileHost()) {
@@ -121,7 +121,7 @@ echo $tracking;
 /* BEGIN NERDZ_STATIC_DATA */
 ?>
 <script>
-N.static = <?=json_encode(isset($headers['js']['staticData']) ? $headers['js']['staticData'] : [], JSON_HEX_TAG)?>;
+N.static = <?=json_encode($headers['js']['staticData'] ?? [], JSON_HEX_TAG)?>;
 <?php
 /* END NERDZ_STATIC_DATA */
 /* BEGIN BLACKLIST_STUFF */
@@ -145,6 +145,6 @@ if ($logged && isset($blistcss)) {
     echo substr($blistcss, 0, -1), '{border:1px solid #FF0000}</style>';
 }
 /* END BLACKLIST_STUFF */
-if ($logged && (($o = Db::query(array('SELECT "userscript" FROM "profiles" WHERE "counter" = ?', array($_SESSION['id'])), Db::FETCH_OBJ))) && !empty($o->userscript)) {
+if ($logged && (($o = Db::query(['SELECT "userscript" FROM "profiles" WHERE "counter" = ?', [$_SESSION['id']]], Db::FETCH_OBJ))) && !empty($o->userscript)) {
     echo '<script src="',html_entity_decode($o->userscript, ENT_QUOTES, 'UTF-8'),'"></script>';
 }

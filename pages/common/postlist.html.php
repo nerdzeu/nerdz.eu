@@ -25,7 +25,7 @@ if (!isset($prj, $path)) {
 
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
 
-ob_start(array('NERDZ\\Core\\Utils', 'minifyHTML'));
+ob_start(\NERDZ\Core\Utils::minifyHTML(...));
 
 $user = new NERDZ\Core\User();
 $messages = new NERDZ\Core\Messages();
@@ -42,7 +42,7 @@ if (isset($_POST['onlyfollowed'])) {
     $lang = false;
     $onlyfollowed = true;
 } else {
-    $lang = isset($_POST['lang']) ? $_POST['lang'] : false;
+    $lang = $_POST['lang'] ?? false;
     $onlyfollowed = false;
 }
 

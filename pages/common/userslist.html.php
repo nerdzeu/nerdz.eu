@@ -40,7 +40,7 @@ foreach ($users as $fid) {
     ++$i;
 }
 
-usort($ret, 'NERDZ\\Core\\Utils::sortByUsername');
+usort($ret, \NERDZ\Core\Utils::sortByUsername(...));
 
 $myvals = [];
 $myvals['list_a'] = $ret;

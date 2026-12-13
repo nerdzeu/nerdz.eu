@@ -38,7 +38,7 @@ final class Banners
                 if (file_exists($path) && ($arr = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES))) {
                     foreach ($arr as $line) {
                         $elms = explode('.', $line, 3);
-                        $banners[] = array($elms[0], $elms[1], $elms[2]);
+                        $banners[] = [$elms[0], $elms[1], $elms[2]];
                     }
                 }
 

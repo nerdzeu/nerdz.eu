@@ -33,7 +33,7 @@ if (!$user->isLogged()) {
 
 $id = $_POST['id'] = isset($_POST['id']) && is_numeric($_POST['id']) ? trim($_POST['id']) : false;
 
-if (!NERDZ\Core\Security::csrfControl(isset($_POST['tok']) ? $_POST['tok'] : 0)) {
+if (!NERDZ\Core\Security::csrfControl($_POST['tok'] ?? 0)) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': token'));
 }
 

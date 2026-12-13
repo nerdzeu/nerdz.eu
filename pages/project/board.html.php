@@ -19,7 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
-ob_start(array('NERDZ\\Core\\Utils', 'minifyHTML'));
+ob_start(\NERDZ\Core\Utils::minifyHTML(...));
 
 use NERDZ\Core\User;
 
@@ -36,7 +36,7 @@ if (!NERDZ\Core\Security::refererControl()) {
 switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
     case 'get':
         //fa tutto lei compresa la gestione di $_POST[hpid]
-        $hpid = isset($_POST['hpid']) ? $_POST['hpid'] : -1;
+        $hpid = $_POST['hpid'] ?? -1;
         $draw = true;
         require_once $_SERVER['DOCUMENT_ROOT'].'/pages/project/singlepost.html.php';
         break;

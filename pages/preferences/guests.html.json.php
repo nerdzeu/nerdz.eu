@@ -27,7 +27,7 @@ if (!NERDZ\Core\Security::refererControl()) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': referer'));
 }
 
-if (!NERDZ\Core\Security::csrfControl(isset($_POST['tok']) ? $_POST['tok'] : 0)) {
+if (!NERDZ\Core\Security::csrfControl($_POST['tok'] ?? 0)) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': token'));
 }
 
@@ -37,21 +37,21 @@ if (!$user->isLogged()) {
 
 $id = $_SESSION['id'];
 
-if (!($obj = Db::query(array('SELECT "private" FROM "users" WHERE "counter" = ?', array($id)), Db::FETCH_OBJ))) {
+if (!($obj = Db::query(['SELECT "private" FROM "users" WHERE "counter" = ?', [$id]], Db::FETCH_OBJ))) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
 }
 
 switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
     case 'public':
         if ($obj->private == 1) {
-            if (Db::NO_ERRNO != Db::query(array('UPDATE "users" SET "private" = FALSE WHERE "counter" = ?', array($id)), Db::FETCH_ERRNO)) {
+            if (Db::NO_ERRNO != Db::query(['UPDATE "users" SET "private" = FALSE WHERE "counter" = ?', [$id]], Db::FETCH_ERRNO)) {
                 die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
             }
         }
         break;
     case 'private':
         if (!$obj->private) {
-            if (Db::NO_ERRNO != Db::query(array('UPDATE "users" SET "private" = TRUE WHERE "counter" = ?', array($id)), Db::FETCH_ERRNO)) {
+            if (Db::NO_ERRNO != Db::query(['UPDATE "users" SET "private" = TRUE WHERE "counter" = ?', [$id]], Db::FETCH_ERRNO)) {
                 die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
             }
         }

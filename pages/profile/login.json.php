@@ -30,12 +30,12 @@ if (!NERDZ\Core\Security::refererControl()) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': referer'));
 }
 
-if (!NERDZ\Core\Security::csrfControl(isset($_POST['tok']) ? $_POST['tok'] : 0)) {
+if (!NERDZ\Core\Security::csrfControl($_POST['tok'] ?? 0)) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': token'));
 }
 
 $username = isset($_POST['username']) ? htmlspecialchars(trim($_POST['username']), ENT_QUOTES, 'UTF-8') : false;
-$pass = isset($_POST['password']) ? $_POST['password'] : false;
+$pass = $_POST['password'] ?? false;
 
 if (!$username || !$pass) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('INSERT_USER_PASS')));

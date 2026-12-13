@@ -43,7 +43,7 @@ class Project
     {
         if (empty($id)) {
             if (empty($this->id)) {
-                die(__CLASS__.' invalid project ID');
+                die(self::class.' invalid project ID');
             } else {
                 $id = $this->id;
             }
@@ -83,7 +83,7 @@ class Project
 
     public function getMembersAndOwnerFromHpid($hpid)
     {
-        if (!($info = Db::query(array('SELECT "to" FROM "groups_posts" WHERE "hpid" = :hpid', array(':hpid' => $hpid)), Db::FETCH_OBJ))) {
+        if (!($info = Db::query(['SELECT "to" FROM "groups_posts" WHERE "hpid" = :hpid', [':hpid' => $hpid]], Db::FETCH_OBJ))) {
             return false;
         }
 
@@ -266,7 +266,7 @@ class Project
             $ret[$i]['time_n'] = $this->user->getTime($objs[$i]->time);
             $ret[$i]['pid_n'] = $objs[$i]->pid;
             $ret[$i]['postto_n'] = $name;
-            $ret[$i]['link_n'] = $link.($objs[$i]->pid ? $objs[$i]->pid : '');
+            $ret[$i]['link_n'] = $link.($objs[$i]->pid ?: '');
         }
 
         return $ret;
@@ -291,5 +291,5 @@ class Project
 }
 
 if (isset($_GET['gid']) && !is_numeric($_GET['gid']) && is_string($_GET['gid'])) {
-    $_GET['gid'] = (new Project(trim($_GET['gid'])))->getId();
+    $_GET['gid'] = new Project(trim($_GET['gid']))->getId();
 }

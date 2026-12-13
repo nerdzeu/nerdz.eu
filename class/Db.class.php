@@ -134,24 +134,13 @@ class Db
 
             return null;
         }
-
-        switch ($action) {
-            case static::FETCH_ERRNO:
-                return static::NO_ERRNO;
-
-            case static::FETCH_STMT:
-                return $stmt;
-
-            case static::FETCH_OBJ:
-                return ($all === false) ? $stmt->fetch(PDO::FETCH_OBJ) : $stmt->fetchAll(PDO::FETCH_OBJ);
-
-            case static::ROW_COUNT:
-                return $stmt->rowCount();
-
-            case static::NO_RETURN:
-                return true;
-        }
-
-        return false;
+        return match ($action) {
+            static::FETCH_ERRNO => static::NO_ERRNO,
+            static::FETCH_STMT => $stmt,
+            static::FETCH_OBJ => ($all === false) ? $stmt->fetch(PDO::FETCH_OBJ) : $stmt->fetchAll(PDO::FETCH_OBJ),
+            static::ROW_COUNT => $stmt->rowCount(),
+            static::NO_RETURN => true,
+            default => false,
+        };
     }
 }

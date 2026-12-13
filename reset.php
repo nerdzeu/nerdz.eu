@@ -25,7 +25,7 @@ if ($user->isLogged()) {
     header('Location: home.php');
     exit;
 }
-ob_start(array('NERDZ\\Core\\Utils', 'minifyHTML'));
+ob_start(\NERDZ\Core\Utils::minifyHTML(...));
 ?>
     <!DOCTYPE html>
     <html lang="<?php echo $user->getBoardLanguage();?>">

@@ -21,12 +21,10 @@ namespace NERDZ\Core;
 
 class Trend
 {
-    private $tag;
     private $user;
 
-    public function __construct($tag = null)
+    public function __construct(private $tag = null)
     {
-        $this->tag = $tag;
         $this->user = new User();
     }
 

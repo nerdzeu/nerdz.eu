@@ -104,7 +104,7 @@ if ($enter) {
     $vals['name_n'] = ucfirst($info->name);
     $vals['surname_n'] = ucfirst($info->surname);
 
-    list($year, $month, $day) = explode('-', $info->birth_date);
+    [$year, $month, $day] = explode('-', $info->birth_date);
     $vals['birthdate_n'] = $day.'/'.$month.'/'.$year;
 
     $apcu_name = 'usercomments'.$info->counter.Config\SITE_HOST;
@@ -172,12 +172,12 @@ if ($enter) {
         $vals['canwrite_b'] = false; // don't show textarea when in a singlepost
     }
 
-    $vals['useragent_a'] = (new Browser($info->http_user_agent))->getArray();
+    $vals['useragent_a'] = new Browser($info->http_user_agent)->getArray();
 
     $vals['karmaposts_n'] = $user->getKarma('post', $info->counter);
     $vals['karmacomments_n'] = $user->getKarma('comment', $info->counter);
 
-    $vals['biography_n'] = (new Messages())->bbcode($info->biography, 1);
+    $vals['biography_n'] = new Messages()->bbcode($info->biography, 1);
     $vals['quotes_a'] = explode("\n", trim($info->quotes));
     if (count($vals['quotes_a']) == 1 && empty($vals['quotes_a'][0])) {
         $vals['quotes_a'] = [];
@@ -215,7 +215,7 @@ if ($enter) {
         $vals['ownerof_a'][$i]['name4link_n'] = Utils::projectLink($o->name);
         ++$i;
     }
-    usort($vals['ownerof_a'], '\\NERDZ\\Core\\Utils::sortByUsername');
+    usort($vals['ownerof_a'], \NERDZ\Core\Utils::sortByUsername(...));
 
     if (!(
         $r = Db::query(
@@ -238,7 +238,7 @@ if ($enter) {
         ++$i;
     }
 
-    usort($vals['memberof_a'], '\\NERDZ\\Core\\Utils::sortByUsername');
+    usort($vals['memberof_a'], \NERDZ\Core\Utils::sortByUsername(...));
 
     if (!(
         $r = Db::query(
@@ -261,7 +261,7 @@ if ($enter) {
         ++$i;
     }
 
-    usort($vals['userof_a'], '\\NERDZ\\Core\\Utils::sortByUsername');
+    usort($vals['userof_a'], \NERDZ\Core\Utils::sortByUsername(...));
 
     $vals['github_n'] = $info->github;
     $vals['telegram_n'] = $vals['logged_b'] ? $info->telegram : '';

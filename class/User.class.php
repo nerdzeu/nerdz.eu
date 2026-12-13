@@ -24,7 +24,7 @@ use PDO;
 require_once __DIR__.'/Autoload.class.php';
 
 if (isset($_GET['id']) && !is_numeric($_GET['id']) && !is_array($_GET['id'])) {
-    $_GET['id'] = (new User())->getId(trim($_GET['id']));
+    $_GET['id'] = new User()->getId(trim($_GET['id']));
 }
 
 class User
@@ -37,10 +37,10 @@ class User
 
     public function __construct()
     {
-        $this->browser = new Browser(isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '');
+        $this->browser = new Browser($_SERVER['HTTP_USER_AGENT'] ?? '');
 
         if ($this->isFromMobileDevice() && !static::isOnMobileHost()) {
-            header('Location: http://'.Config\MOBILE_HOST.(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : ''));
+            header('Location: http://'.Config\MOBILE_HOST.($_SERVER['REQUEST_URI'] ?? ''));
             exit;
         }
 
@@ -167,11 +167,11 @@ class User
         if ($this->isLogged()) {
             $chost = System::getSafeCookieDomainName();
             if (isset($_COOKIE['nerdz_id'])) {
-                setcookie('nerdz_id', '', time() - 3600, '/', $chost, false, true);
+                setcookie('nerdz_id', '', ['expires' => time() - 3600, 'path' => '/', 'domain' => $chost, 'secure' => false, 'httponly' => true]);
                 unset($_COOKIE['nerdz_id']);
             }
             if (isset($_COOKIE['nerdz_u'])) {
-                setcookie('nerdz_u', '', time() - 3600, '/', $chost, false, true);
+                setcookie('nerdz_u', '', ['expires' => time() - 3600, 'path' => '/', 'domain' => $chost, 'secure' => false, 'httponly' => true]);
                 unset($_COOKIE['nerdz_u']);
             }
             session_destroy();
@@ -197,8 +197,8 @@ class User
         if ($cookie) {
             $exp_time = time() + 2592000;
             $chost = System::getSafeCookieDomainName();
-            setcookie('nerdz_id', $o->counter, $exp_time, '/', $chost, false, true);
-            setcookie('nerdz_u', $o->auto_login_pwd, $exp_time, '/', $chost, false, true);
+            setcookie('nerdz_id', $o->counter, ['expires' => $exp_time, 'path' => '/', 'domain' => $chost, 'secure' => false, 'httponly' => true]);
+            setcookie('nerdz_u', $o->auto_login_pwd, ['expires' => $exp_time, 'path' => '/', 'domain' => $chost, 'secure' => false, 'httponly' => true]);
         }
 
         $_SESSION['logged'] = true;
@@ -767,7 +767,7 @@ class User
             return Utils::$ERROR_DB_MESSAGE;
         }
 
-        $from = isset($from) ? $from : 0;
+        $from ??= 0;
 
         $table = ($prj ? 'groups_' : '');
         if ($from) {
@@ -816,7 +816,7 @@ class User
             return Utils::$ERROR_DB_MESSAGE;
         }
 
-        $from = isset($from) ? $from : 0;
+        $from ??= 0;
 
         $table = ($prj ? 'groups_' : '');
         if ($from) {
@@ -1409,7 +1409,7 @@ class User
             return $okRet;
         }
 
-        if (strpos($msg, '~') !== false) { // flood with time
+        if (str_contains($msg, '~')) { // flood with time
             $exp = explode('~', $msg);
 
             return ['error', $this->lang('WAIT').' '.trim($exp[1])];

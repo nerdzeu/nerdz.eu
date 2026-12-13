@@ -47,7 +47,7 @@ switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
         die(NERDZ\Core\Utils::jsonDbResponse(
             $messages->add(
                 $_POST['to'],
-                isset($_POST['message']) ? $_POST['message'] : '',
+                $_POST['message'] ?? '',
                 [
                     'news' => !empty($_POST['news']),
                     'issue' => !empty($_POST['issue']),

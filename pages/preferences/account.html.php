@@ -21,13 +21,13 @@ require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
 use NERDZ\Core\Db;
 
 $user = new NERDZ\Core\User();
-ob_start(array('NERDZ\\Core\\Utils', 'minifyHTML'));
+ob_start(\NERDZ\Core\Utils::minifyHTML(...));
 
 if (!$user->isLogged()) {
     die($user->lang('REGISTER'));
 }
 
-if (!($obj = Db::query(array('SELECT * FROM "users" WHERE "counter" = ?', array($_SESSION['id'])), Db::FETCH_OBJ))) {
+if (!($obj = Db::query(['SELECT * FROM "users" WHERE "counter" = ?', [$_SESSION['id']]], Db::FETCH_OBJ))) {
     die($user->lang('ERROR'));
 }
 

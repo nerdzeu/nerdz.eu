@@ -47,7 +47,7 @@ if ((isset($id) || isset($gid)) && isset($_GET['pid']) && is_numeric($_GET['pid'
 }
 
 if ((isset($id) || isset($gid)) && isset($pid)) {
-    $new = isset($id) ? $id : $gid;
+    $new = $id ?? $gid;
     if (!($o = Db::query(
         [
             'SELECT "message" FROM "'.(isset($id) ? '' : 'groups_').'posts" WHERE "pid" = :pid AND "to" = :new',
@@ -61,7 +61,7 @@ if ((isset($id) || isset($gid)) && isset($pid)) {
         die('Error');
     }
 } elseif (isset($pcid) || isset($gcid)) {
-    $new = isset($pcid) ? $pcid : $gcid;
+    $new = $pcid ?? $gcid;
     if (!($o = Db::query(
         [
             'SELECT "message" FROM "'.(isset($pcid) ? '' : 'groups_').'comments" WHERE "hcid" = :hcid',
@@ -78,21 +78,11 @@ if ((isset($id) || isset($gid)) && isset($pid)) {
 }
 $codes = $user->getCodes($o->message);
 if (isset($codes[$ncode]['code']) && isset($codes[$ncode]['lang'])) {
-    switch (strtolower(trim($codes[$ncode]['lang']))) {
-        case 'js':
-        case 'javascript':
-        case 'jquery':
-            header('Content-type: application/javascript; charset=utf-8');
-            break;
-
-        case 'css':
-            header('Content-Type: text/css; charset=utf-8');
-            break;
-
-        default:
-            header('Content-Type: text/plain; charset=utf-8');
-            break;
-    }
+    match (strtolower(trim($codes[$ncode]['lang']))) {
+        'js', 'javascript', 'jquery' => header('Content-type: application/javascript; charset=utf-8'),
+        'css' => header('Content-Type: text/css; charset=utf-8'),
+        default => header('Content-Type: text/plain; charset=utf-8'),
+    };
     die(html_entity_decode($codes[$ncode]['code'], ENT_QUOTES, 'UTF-8'));
 }
 header('Content-Type: text/plain; charset=utf-8');

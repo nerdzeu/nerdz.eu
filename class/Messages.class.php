@@ -110,9 +110,7 @@ class Messages
 
     private static function hashtag(&$str)
     {
-        return preg_replace_callback('/(?!\[(?:url(?:=)|c(?:ode)?=|video|yt|youtube|music|img|twitter)[^\]]*\])([\W]|^)(#(?!\d+[\W])[\w]{1,'.static::HASHTAG_MAXLEN.'})(?![^\[]*\[\/(?:url|code|c|video|yt|youtube|music|img|twitter)\])/iu', function ($m) {
-            return $m[1].'<a href="/search.php?q='.urlencode($m[2]).'">'.$m[2].'</a>';
-        }, $str);
+        return preg_replace_callback('/(?!\[(?:url(?:=)|c(?:ode)?=|video|yt|youtube|music|img|twitter)[^\]]*\])([\W]|^)(#(?!\d+[\W])[\w]{1,'.static::HASHTAG_MAXLEN.'})(?![^\[]*\[\/(?:url|code|c|video|yt|youtube|music|img|twitter)\])/iu', fn ($m) => $m[1].'<a href="/search.php?q='.urlencode($m[2]).'">'.$m[2].'</a>', $str);
     }
 
     // Placeholders for the code and math blocks while the other tags are parsed.
@@ -188,15 +186,9 @@ class Messages
                 : '<a href="'.$url.'" onclick="window.open(this.href); return false">'.$m[1].'</a>';
         };
 
-        $str = preg_replace_callback('#\[url=&quot;(.+?)&quot;\](.+?)\[/url\]#i', function ($m) use ($validURL) {
-            return $validURL($m);
-        }, $str);
-        $str = preg_replace_callback('#\[url=(.+?)\](.+?)\[/url\]#i', function ($m) use ($validURL) {
-            return $validURL($m);
-        }, $str);
-        $str = preg_replace_callback('#\[url\](.+?)\[/url\]#i', function ($m) use ($validURL) {
-            return $validURL($m);
-        }, $str);
+        $str = preg_replace_callback('#\[url=&quot;(.+?)&quot;\](.+?)\[/url\]#i', fn ($m) => $validURL($m), $str);
+        $str = preg_replace_callback('#\[url=(.+?)\](.+?)\[/url\]#i', fn ($m) => $validURL($m), $str);
+        $str = preg_replace_callback('#\[url\](.+?)\[/url\]#i', fn ($m) => $validURL($m), $str);
 
         $str = preg_replace('#\[i\](.+?)\[/i\]#i', '<span style="font-style:italic">$1</span>', $str);
         $str = preg_replace('#\[cur\](.+?)\[/cur\]#i', '<span style="font-style:italic">$1</span>', $str);
@@ -298,14 +290,11 @@ class Messages
 
         // Quote in comments, new version
         while (preg_match('#\[commentquote=(.+?)\](.+?)\[/commentquote\]#i', $str)) {
-            $str = preg_replace_callback('#\[commentquote=(.+?)\](.+?)\[/commentquote\]#i', function ($m) {
-                return '<div class="qu_main"><div class="qu_user">'.$m[1].'</div>'.$m[2].'</div>';
-            }, $str, 1);
+            $str = preg_replace_callback('#\[commentquote=(.+?)\](.+?)\[/commentquote\]#i', fn ($m) => '<div class="qu_main"><div class="qu_user">'.$m[1].'</div>'.$m[2].'</div>', $str, 1);
         }
 
         while (preg_match('#\[quote=(.+?)\](.+?)\[/quote\]#i', $str)) {
-            $str = preg_replace_callback('#\[quote=(.+?)\](.+?)\[/quote\]#i', function ($m) use ($domain) {
-                return '<div class="quote">
+            $str = preg_replace_callback('#\[quote=(.+?)\](.+?)\[/quote\]#i', fn ($m) => '<div class="quote">
                     <div style="font-weight: bold">'.$m[1].':</div>
                     <span style="float: left; margin-top: 5px">
                     <img src="'.$domain.'/static/images/oquotes.gif" alt="quote" width="20" height="11" />
@@ -316,13 +305,11 @@ class Messages
                     <span style="float: right">
                     <img src="'.$domain.'/static/images/cquotes.gif" alt="cquote" width="20" height="11" />
                     </span>
-                    </div>';
-            }, $str, 1);
+                    </div>', $str, 1);
         }
 
         while (preg_match('#\[quote\](.+?)\[/quote\]#i', $str)) {
-            $str = preg_replace_callback('#\[quote\](.+?)\[/quote\]#i', function ($m) use ($domain) {
-                return '<div class="quote">
+            $str = preg_replace_callback('#\[quote\](.+?)\[/quote\]#i', fn ($m) => '<div class="quote">
                     <span style="float: left; margin-top: 5px">
                     <img src="'.$domain.'/static/images/oquotes.gif" alt="quote" width="20" height="11" />
                     </span>
@@ -332,8 +319,7 @@ class Messages
                     <span style="float: right">
                     <img src="'.$domain.'/static/images/cquotes.gif" alt="cquote" width="20" height="11" />
                     </span>
-                    </div>';
-            }, $str, 1);
+                    </div>', $str, 1);
         }
 
         while (preg_match('#\[spoiler\](.+?)\[/spoiler\]#i', $str)) {
@@ -464,9 +450,7 @@ class Messages
             $str = preg_replace_callback('#\[yt\]\s*(https?:\/\/[\S]+)\s*\[\/yt\]#i', $videoCallback, $str, 10);
             $str = preg_replace_callback('#\[youtube\]\s*(https?:\/\/[\S]+)\s*\[\/youtube\]#i', $videoCallback, $str, 10);
 
-            $str = preg_replace_callback('#\[img\](.+?)\[/img\]#i', function ($m) {
-                return '<img src="'.self::attr(Utils::getValidImageURL($m[1])).'" alt="" style="max-width: 79%; max-height: 89%" onerror="N.imgErr(this)" />';
-            }, $str);
+            $str = preg_replace_callback('#\[img\](.+?)\[/img\]#i', fn ($m) => '<img src="'.self::attr(Utils::getValidImageURL($m[1])).'" alt="" style="max-width: 79%; max-height: 89%" onerror="N.imgErr(this)" />', $str);
         }
 
         foreach ($maths as $i => $math) {
@@ -588,7 +572,7 @@ class Messages
         }
         if ($search) {
             if (preg_match('/^#[\w]{1,44}$/iu', $search)) {
-                return (new Search())->topic($search, $limit, $hpid);
+                return new Search()->topic($search, $limit, $hpid);
             } else {
                 // TODO: replace with full text search
                 $glue .= ' AND p.message ILIKE :like ';
@@ -692,7 +676,7 @@ class Messages
 
         if ($search) {
             if (preg_match('/^#[\w]{1,44}$/iu', $search)) {
-                return (new Search())->topic($search, $limit, $hpid);
+                return new Search()->topic($search, $limit, $hpid);
             } else {
                 $glue .= ' AND p.message ILIKE :like ';
             }
@@ -975,7 +959,7 @@ class Messages
             (
                 $project
                 ? $_SESSION['id'] == $post['from']
-                : in_array($_SESSION['id'], array($post['from'], $post['to']))
+                : in_array($_SESSION['id'], [$post['from'], $post['to']])
             ) ||
             Db::query(
                 [
@@ -995,15 +979,13 @@ class Messages
         $cache = "bbcodes".Config\SITE_HOST;
 
         if (!($bbcodes = Utils::apcu_get($cache))) {
-            $bbcodes = Utils::apcu_set($cache, function () {
-                return json_decode(file_get_contents($_SERVER['DOCUMENT_ROOT'].'/data/bbcode.json'));
-            }, 3600);
+            $bbcodes = Utils::apcu_set($cache, fn () => json_decode(file_get_contents($_SERVER['DOCUMENT_ROOT'].'/data/bbcode.json')), 3600);
         }
         // bbcodes dict["name"] = [array, of, open, close, tags]
 
         foreach ($bbcodes as $tags) {
             foreach ($tags as $tag) {
-                if (strpos($tag, ']') === false) {
+                if (!str_contains($tag, ']')) {
 
                     //$message = preg_replace('/' + preg_quote($tag, '/') + '[^\]]*]/i', '', $message);
                     $message = preg_replace('/'.preg_quote($tag, '/').'[^\]]+?]/i', '', $message);
@@ -1030,7 +1012,7 @@ class Messages
             Db::FETCH_OBJ
         );
 
-        return isset($ret->sum) ? $ret->sum : 0;
+        return $ret->sum ?? 0;
     }
 
     public function getRevisionsNumber($hpid, $project = false)
@@ -1048,7 +1030,7 @@ class Messages
             Db::FETCH_OBJ
         );
 
-        return isset($ret->rev_no) ? $ret->rev_no : 0;
+        return $ret->rev_no ?? 0;
     }
 
     public function getRevision($hpid, $number, $project = false)
@@ -1088,11 +1070,7 @@ class Messages
             Db::FETCH_OBJ
         );
 
-        if (isset($ret->vote)) {
-            return $ret->vote;
-        }
-
-        return 0;
+        return $ret->vote ?? 0;
     }
 
     public function setThumbs($hpid, $vote, $project = false)
@@ -1137,7 +1115,7 @@ class Messages
                         $codeurl .= 'gc';
                     }
                     //else il nulla, id, profile
-                    $codeurl .= "id={$id}&amp;".(in_array($type, array('pc', 'gc')) ? '' : "pid={$pid}&amp;")."ncode={$i}";
+                    $codeurl .= "id={$id}&amp;".(in_array($type, ['pc', 'gc']) ? '' : "pid={$pid}&amp;")."ncode={$i}";
                 }
             } else {
                 $pid = $id = 0;

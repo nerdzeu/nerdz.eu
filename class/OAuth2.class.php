@@ -64,7 +64,7 @@ class OAuth2
             if (!in_array($name, self::SCOPES)) {
                 continue;
             }
-            $rw = array_map('strtoupper', explode(',', $parts[1]));
+            $rw = array_map(strtoupper(...), explode(',', $parts[1]));
             foreach ($rw as $permission) {
                 if (in_array($permission, self::PERMISSIONS)) {
                     $ret[] = "OAUTH2_{$name}_{$permission}";

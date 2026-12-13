@@ -15,7 +15,7 @@ foreach (OAuth2::SCOPES as $scope) {
     }
 }
 $scopeStr = implode(' ', $scopes);
-$scope_descr = array_map([$user, 'lang'], OAuth2::getScopes($scopeStr));
+$scope_descr = array_map($user->lang(...), OAuth2::getScopes($scopeStr));
 $vals['scopes_a'] = [];
 $len = count($scopes);
 for ($i = 0;$i < $len;++$i) {

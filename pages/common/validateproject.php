@@ -94,13 +94,9 @@ if (isset($create)) {
     }
 }
 
-if (!isset($_POST['goal'])) {
-    $_POST['goal'] = '';
-}
+$_POST['goal'] ??= '';
 
-if (!isset($_POST['website'])) {
-    $_POST['website'] = '';
-}
+$_POST['website'] ??= '';
 
 if (!empty($_POST['website']) && !Utils::isValidURL($_POST['website'])) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('WEBSITE').': '.$user->lang('INVALID_URL')));
@@ -115,7 +111,7 @@ if (!empty($_POST['photo'])) {
         die(NERDZ\Core\Utils::JSONResponse('error', 'Something wrong with your project image'));
     }
 
-    if (false === strpos($head['Content-Type'], 'image')) {
+    if (!str_contains($head['Content-Type'], 'image')) {
         die(NERDZ\Core\Utils::JSONResponse('error', 'Your project image, is not a photo or is protected, change it'));
     }
 } else {

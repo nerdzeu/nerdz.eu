@@ -49,7 +49,7 @@ if (!$client_id || !$redirect_uri || !$response_type || !$scopes) {
     if (!$client) {
         $vals['error_n'] = "{$user->lang('ERROR')}: client not found";
     } else {
-        $vals['scopes_a'] = array_map([$user, 'lang'], OAuth2::getScopes($scopes));
+        $vals['scopes_a'] = array_map($user->lang(...), OAuth2::getScopes($scopes));
         if (empty($vals['scopes_a'])) {
             $vals['error_n'] = "{$user->lang('MISSING')}: valid scopes";
         } else {

@@ -38,18 +38,11 @@ class IpUtils
     public static function checkIp($requestIp, $ips)
     {
         if (!is_array($ips)) {
-            $ips = array($ips);
+            $ips = [$ips];
         }
 
         $method = substr_count($requestIp, ':') > 1 ? 'checkIp6' : 'checkIp4';
-
-        foreach ($ips as $ip) {
-            if (self::$method($requestIp, $ip)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($ips, fn ($ip) => self::$method($requestIp, $ip));
     }
 
     /**
@@ -102,8 +95,8 @@ class IpUtils
      */
     public static function checkIp4($requestIp, $ip)
     {
-        if (false !== strpos($ip, '/')) {
-            list($address, $netmask) = explode('/', $ip, 2);
+        if (str_contains($ip, '/')) {
+            [$address, $netmask] = explode('/', $ip, 2);
 
             if ($netmask === '0') {
                 // Ensure IP is valid - using ip2long below implicitly validates, but we need to do it manually here
@@ -142,8 +135,8 @@ class IpUtils
             throw new \RuntimeException('Unable to check Ipv6. Check that PHP was not compiled with option "disable-ipv6".');
         }
 
-        if (false !== strpos($ip, '/')) {
-            list($address, $netmask) = explode('/', $ip, 2);
+        if (str_contains($ip, '/')) {
+            [$address, $netmask] = explode('/', $ip, 2);
 
             if ($netmask < 1 || $netmask > 128) {
                 return false;

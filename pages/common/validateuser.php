@@ -53,7 +53,7 @@ if ($user->isLogged()) {
         $updatedPassword = true;
     }
 } else {
-    $userData['password'] = isset($_POST['password']) ? $_POST['password'] : false;
+    $userData['password'] = $_POST['password'] ?? false;
     $userData['username'] = isset($_POST['username']) ? trim($_POST['username'], $l) : false;
 }
 

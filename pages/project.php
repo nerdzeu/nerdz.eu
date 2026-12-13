@@ -97,7 +97,7 @@ if (($info->private && !$vals['logged_b']) ||
             $vals['members_a'][$i]['username4link_n'] = \NERDZ\Core\Utils::userLink($uname);
             ++$i;
         }
-        usort($vals['members_a'], 'NERDZ\\Core\\Utils::sortByUsername');
+        usort($vals['members_a'], \NERDZ\Core\Utils::sortByUsername(...));
 
         $fol = $project->getFollowers($info->counter);
         $vals['users_n'] = count($fol);
@@ -111,7 +111,7 @@ if (($info->private && !$vals['logged_b']) ||
             $vals['users_a'][$i]['username4link_n'] = \NERDZ\Core\Utils::userLink($uname);
             ++$i;
         }
-        usort($vals['users_a'], 'NERDZ\\Core\\Utils::sortByUsername');
+        usort($vals['users_a'], \NERDZ\Core\Utils::sortByUsername(...));
 
         $vals['owner_n'] = User::getUsername($project->getOwner());
         $vals['owner4link_n'] = \NERDZ\Core\Utils::userLink($vals['owner_n']);

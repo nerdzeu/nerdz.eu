@@ -71,4 +71,4 @@ session_start();
 // lifetime = 0 (until the browser is closed)
 // path = /, domain = System::getSafeCookieDomainName()
 // secure = false, httponly = true
-setcookie(session_name(), session_id(), 0, '/', System::getSafeCookieDomainName(), false, true);
+setcookie(session_name(), session_id(), ['expires' => 0, 'path' => '/', 'domain' => System::getSafeCookieDomainName(), 'secure' => false, 'httponly' => true]);
