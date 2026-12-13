@@ -25,6 +25,14 @@ use NERDZ\Core\User;
 use NERDZ\Core\Config;
 use NERDZ\Core\Messages;
 
+/**
+ * Provided by the script that includes this file.
+ *
+ * @var int $gid
+ * @var object $info
+ * @var int|false $pid
+ */
+
 $project = new Project($gid);
 $messages = new Messages();
 $user = new User();
@@ -34,7 +42,7 @@ $enter = true;
 
 $vals['logged_b'] = $user->isLogged();
 
-$vals['singlepost_b'] = isset($pid) && isset($gid) && is_numeric($pid);
+$vals['singlepost_b'] = $pid !== false;
 $vals['followers_b'] = isset($action) && $action == 'followers';
 $vals['members_b'] = isset($action) && $action == 'members';
 $vals['interactions_b'] = isset($action) && $action == 'interactions';

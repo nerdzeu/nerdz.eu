@@ -19,6 +19,12 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
 use NERDZ\Core\Messages;
 
+/**
+ * Provided by the script that includes this file.
+ *
+ * @var \NERDZ\Core\User $user
+ */
+
 $lang = $user->getLanguage();
 $presentation = file_get_contents($_SERVER['DOCUMENT_ROOT']."/data/langs/{$lang}/presentation.txt");
 $presentation = htmlspecialchars($presentation, ENT_QUOTES, 'UTF-8');

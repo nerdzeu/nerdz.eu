@@ -18,6 +18,12 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 use NERDZ\Core\Db;
 
+/**
+ * Provided by the script that includes this file.
+ *
+ * @var \NERDZ\Core\User $user
+ */
+
 if (!($stmt = Db::query('SELECT counter, username, motivation ,EXTRACT(EPOCH FROM "time") AS time FROM "deleted_users" ORDER BY "time" DESC', Db::FETCH_STMT))) {
     echo $user->lang('ERROR');
 } else {

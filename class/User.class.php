@@ -57,11 +57,6 @@ class User
             require_once $_SERVER['DOCUMENT_ROOT'].'/data/bannedUser.php';
             die();
         }
-
-        $idiots = [];
-        if (!empty($idiots) && $this->isLogged() && in_array($_SESSION['id'], $idiots)) {
-            $this->logout();
-        }
     }
 
     public function getTemplateVariables()
@@ -71,7 +66,7 @@ class User
         }
 
         $tpl = $this->getTemplate();
-        $variables = Db::query(
+        $row = Db::query(
             [
                 "SELECT template_variables->'{$tpl}' as variables FROM profiles WHERE counter = :id",
                 [
@@ -79,9 +74,9 @@ class User
                 ],
             ],
             Db::FETCH_OBJ
-        )->variables;
+        );
 
-        return $variables == '' ? '{}' : $variables;
+        return !$row || $row->variables == '' ? '{}' : $row->variables;
     }
 
     public function setTemplateVariables(array $obj)
@@ -90,7 +85,7 @@ class User
             return false;
         }
 
-        $fullVariables = json_decode(Db::query(
+        $row = Db::query(
             [
                 'SELECT template_variables as o FROM profiles WHERE counter = :id',
                 [
@@ -98,7 +93,12 @@ class User
                 ],
             ],
             Db::FETCH_OBJ
-        )->o);
+        );
+        if (!$row) {
+            return false;
+        }
+
+        $fullVariables = json_decode($row->o);
 
         $field = $this->getTemplate();
         $fullVariables->$field = $obj;
@@ -1178,7 +1178,7 @@ class User
             return $default_template;
         } //default
 
-        if (!$id && $logged) {
+        if (!$id) { // logged
             if (!isset($_SESSION['template'])) {
                 if (!($o = Db::query(
                     [
@@ -1227,7 +1227,7 @@ class User
             return static::DEFAULT_TEMPLATE;
         } //default
 
-        if (!$id && $logged) {
+        if (!$id) { // logged
             if (!isset($_SESSION['template'])) {
                 if (!($o = Db::query(
                     [
@@ -1338,7 +1338,7 @@ class User
         $timezone = $this->getTimezone($this->isLogged() ? $_SESSION['id'] : 0);
         $date = new \DateTime();
         $date->setTimestamp(intval($timestamp));
-        $date->setTimeZone(new \DateTimezone($timezone));
+        $date->setTimeZone(new \DateTimeZone($timezone));
 
         return $date->format('H:i');
     }
@@ -1349,10 +1349,10 @@ class User
 
         $date = new \DateTime();
         $date->setTimestamp(intval($timestamp));
-        $date->setTimeZone(new \DateTimezone($timezone));
+        $date->setTimeZone(new \DateTimeZone($timezone));
 
         $today = new \DateTime('now');
-        $today->setTimezone(new \DateTimezone($timezone));
+        $today->setTimezone(new \DateTimeZone($timezone));
 
         $yesterday = new \DateTime();
         $yesterday->setTimestamp($today->getTimestamp() - 86400);

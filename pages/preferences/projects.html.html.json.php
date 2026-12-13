@@ -66,6 +66,12 @@ switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
         //validate fields
         require_once $_SERVER['DOCUMENT_ROOT'].'/pages/common/validateproject.php';
 
+        /**
+         * Set by validateproject.php.
+         *
+         * @var array<string, mixed> $projectData
+         */
+
         // Members
         $_POST['members'] = isset($_POST['members']) ? $_POST['members'] : '';
 
@@ -144,6 +150,5 @@ switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
         break;
     default:
         die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
-        break;
 }
 die(NERDZ\Core\Utils::JSONResponse('ok', 'OK'));

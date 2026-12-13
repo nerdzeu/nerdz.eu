@@ -23,6 +23,12 @@ use NERDZ\Core\Rank;
 use NERDZ\Core\Db;
 use NERDZ\Core\User;
 
+/**
+ * Provided by the script that includes this file.
+ *
+ * @var \NERDZ\Core\User $user
+ */
+
 $mo = empty($_GET['top']);
 
 $path = Config\SITE_HOST.($mo ? 'rank_all' : 'rank_month');
@@ -54,7 +60,7 @@ if (!($ret = Utils::apcu_get($path))) {
             );
 
             $us = User::getUsername($o->from);
-            $n = $o->cc + $gc->cc;
+            $n = $o->cc + ($gc ? $gc->cc : 0);
             $rank[$us] = $n;
         }
 

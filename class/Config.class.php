@@ -83,8 +83,8 @@ class Config
 
     public static function init()
     {
-        if (empty($instance)) {
-            $instance = new self();
+        if (empty(self::$instance)) {
+            self::$instance = new self();
         }
     }
 

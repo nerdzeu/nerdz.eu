@@ -89,6 +89,5 @@ switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
         break;
     default:
         die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
-        break;
 }
 die(NERDZ\Core\Utils::JSONResponse('ok', 'OK'));

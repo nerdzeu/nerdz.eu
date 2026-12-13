@@ -42,7 +42,7 @@ $dateExtractor = function ($memberId) use ($gid, $user) {
         Db::FETCH_OBJ
     );
     if (!$since) {
-        $since = new StdClass();
+        $since = new stdClass();
         $since->time = 0;
     }
 

@@ -41,6 +41,13 @@ if ($user->isLogged()) {
 
 require_once $_SERVER['DOCUMENT_ROOT'].'/pages/common/validateuser.php';
 
+/**
+ * Set by validateuser.php.
+ *
+ * @var array<string, mixed> $userData
+ * @var array<string, mixed> $birth
+ */
+
 $ret = Db::query(
     [
         'INSERT INTO users ("username","password","name","surname","email","birth_date","lang","board_lang","timezone","remote_addr", "http_user_agent")

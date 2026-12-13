@@ -55,7 +55,7 @@ if ($_SESSION['id'] != $to) {
     }
 }
 
-$share = function ($to, $url, $message = null) use ($user, $messages) {
+$share = function ($to, $url, $message = null) use ($messages) {
     if (!preg_match('#(^http:\/\/|^https:\/\/|^ftp:\/\/)#i', $url)) {
         $url = "http://{$url}";
     }

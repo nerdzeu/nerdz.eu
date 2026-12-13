@@ -124,7 +124,7 @@ class System
 
     public static function getBrowserLanguage()
     {
-        $langpref = static::getAcceptLanguagePreference();
+        $langpref = self::getAcceptLanguagePreference();
         $avail = static::getAvailableLanguages();
 
         foreach ($langpref as $lang => $val) {

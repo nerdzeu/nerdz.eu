@@ -43,5 +43,4 @@ switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
 
     default:
         die($user->lang('ERROR'));
-        break;
 }

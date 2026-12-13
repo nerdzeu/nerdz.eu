@@ -30,7 +30,7 @@ class Utils
 
     public static function apcu_getLastModified($key)
     {
-        $cache = apcu_cache_info('user');
+        $cache = apcu_cache_info(true);
 
         if (isset($cache['start_time'])) {
             return $cache['start_time'];

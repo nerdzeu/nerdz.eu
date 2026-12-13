@@ -35,7 +35,15 @@ if (!$user->isLogged()) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('REGISTER')));
 }
 
-require_once $_SERVER['DOCUMENT_ROOT'].'/pages/common/validateuser.php'; //include $updatedPassword
+require_once $_SERVER['DOCUMENT_ROOT'].'/pages/common/validateuser.php';
+
+/**
+ * Set by validateuser.php.
+ *
+ * @var array<string, mixed> $userData
+ * @var array<string, mixed> $birth
+ * @var bool $updatedPassword
+ */
 $params = [
     ':timezone' => $userData['timezone'],
     ':name' => $userData['name'],

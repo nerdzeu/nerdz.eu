@@ -16,6 +16,12 @@ GNU Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+
+/**
+ * Provided by the script that includes this file.
+ *
+ * @var \NERDZ\Core\User $user
+ */
 $code = isset($_GET['code']) && !is_array($_GET['code']) && is_numeric($_GET['code']) ? htmlspecialchars($_GET['code'], ENT_QUOTES, 'UTF-8') : false;
 $errmsg[400] = 'Bad Request';
 $errmsg[401] = 'Authorization required';

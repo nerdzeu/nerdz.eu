@@ -20,6 +20,12 @@ use NERDZ\Core\Db;
 use NERDZ\Core\OAuth2;
 use NERDZ\Core\Config;
 
+/**
+ * Provided by the script that includes this file.
+ *
+ * @var \NERDZ\Core\User $user
+ */
+
 $client_id = isset($_GET['client_id']) && is_numeric($_GET['client_id']) ? trim($_GET['client_id']) : false;
 $redirect_uri = isset($_GET['redirect_uri']) ? trim($_GET['redirect_uri']) : false;
 $response_type = isset($_GET['response_type']) ? trim($_GET['response_type']) : false;

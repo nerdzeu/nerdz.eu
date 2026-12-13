@@ -23,6 +23,13 @@ use NERDZ\Core\Utils;
 use NERDZ\Core\System;
 use NERDZ\Core\User;
 
+/**
+ * Provided by the script that includes this file.
+ *
+ * @var \NERDZ\Core\User $user
+ * @var array<string, mixed> $headers
+ */
+
 // Displays the stuff contained in the <head> tag.
 // Disable DNS prefetching to avoid tracking issues
 ?>

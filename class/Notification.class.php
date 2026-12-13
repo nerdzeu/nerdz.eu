@@ -318,7 +318,7 @@ class Notification
                 $ret = $this->getProjectOwner($del);
                 break;
             case 'mentions':
-                $ret = $this->getMentions();
+                $ret = $this->getMentions($del);
                 break;
             case 'all':
                 $ret = array_merge(

@@ -101,7 +101,7 @@ if ($email !== false && $captcha !== false) { // 1st step
         $mail->IsSMTP();
         $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
         $mail->SMTPAuth = true;
-        $mail->Port = Config\SMTP_PORT;
+        $mail->Port = (int) Config\SMTP_PORT; // config.json stores it as a string
         $mail->Host = Config\SMTP_SERVER;
         $mail->Username = Config\SMTP_USER;
         $mail->Password = Config\SMTP_PASS;
@@ -119,8 +119,6 @@ if ($email !== false && $captcha !== false) { // 1st step
     } catch (PHPMailer\PHPMailer\Exception $e) {
         die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': '.$e->errorMessage()."\n contact support@nerdz.eu or retry"));
     }
-
-    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': contact support@nerdz.eu or retry'));
 } elseif ($password !== false && $token !== false && $key !== false) {
     //3rd step
     switch (Security::passwordControl($password)) {

@@ -40,6 +40,12 @@ if (!$cptcka->check($captcha)) {
 
 $create = true; //required by validateproject.php
 require_once $_SERVER['DOCUMENT_ROOT'].'/pages/common/validateproject.php';
+
+/**
+ * Set by validateproject.php.
+ *
+ * @var array<string, mixed> $projectData
+ */
 try {
     Db::getDb()->beginTransaction();
     Db::query(
@@ -62,6 +68,9 @@ try {
          ],
         Db::FETCH_OBJ
     );
+    if (!$o) {
+        throw new \PDOException('The project just created can not be found');
+    }
 
     Db::query(
         [

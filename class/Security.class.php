@@ -63,7 +63,7 @@ class Security
             $r = sscanf($limit, '%d OFFSET %d', $b, $a);
         }
 
-        if ($r != 2 || ($r == 2 && $b > $n)) {
+        if ($r != 2 || $b > $n) {
             return $n;
         }
 

@@ -22,20 +22,24 @@ use NERDZ\Core\Project;
 use NERDZ\Core\Utils;
 use NERDZ\Core\Messages;
 
+/**
+ * Provided by the script that includes this file.
+ *
+ * @var \NERDZ\Core\User $user
+ */
+
 $messages = new Messages();
 
 $limit = isset($_GET['lim']) ? NERDZ\Core\Security::limitControl($_GET['lim'], 20) : 20;
 $order = isset($_GET['asc']) && $_GET['asc'] == 1 ? 'ASC' : 'DESC';
 $q = empty($_GET['q']) ? '' : htmlspecialchars($_GET['q'], ENT_QUOTES, 'UTF-8');
-$orderby = 'time';
-
 $prj = isset($_GET['project']);
 
 $vals = [];
 $vals['project_b'] = $prj;
 
 if ($prj) {
-    $orderby = $orderby == 'time' ? 'groups_bookmarks.time' : $orderby;
+    $orderby = 'groups_bookmarks.time';
     $query = empty($q)
         ?
         array(
@@ -52,7 +56,7 @@ if ($prj) {
     $nameMethod = 'getName';
     $object = new Project();
 } else {
-    $orderby = $orderby == 'time' ? 'bookmarks.time' : $orderby;
+    $orderby = 'bookmarks.time';
     $query = empty($q)
         ?
         array(

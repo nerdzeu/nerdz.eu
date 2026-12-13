@@ -111,7 +111,7 @@ if (!empty($_POST['photo'])) {
         die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('PHOTO').': '.$user->lang('INVALID_URL')));
     }
 
-    if (!($head = get_headers($_POST['photo'], 1)) || !isset($head['Content-Type'])) {
+    if (!($head = get_headers($_POST['photo'], true)) || !isset($head['Content-Type'])) {
         die(NERDZ\Core\Utils::JSONResponse('error', 'Something wrong with your project image'));
     }
 

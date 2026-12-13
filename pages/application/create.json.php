@@ -63,7 +63,7 @@ if (empty($_POST['redirect_uri']) || !is_string($_POST['redirect_uri'])) { //alw
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('MUST_COMPLETE_FORM')."\n\n".$user->lang('MISSING').":\nRedirect URI"));
 }
 
-if (!empty($_POST['redirect_uri']) && !Utils::isValidURL($_POST['redirect_uri'])) {
+if (!Utils::isValidURL($_POST['redirect_uri'])) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': invalid redirect uri'));
 }
 

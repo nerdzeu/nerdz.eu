@@ -57,7 +57,6 @@ switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
             )
         )
         );
-        break;
 
     case 'del':
 
@@ -71,7 +70,6 @@ switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
 
         $_SESSION['delpost'] = isset($_POST['hpid']) && is_numeric($_POST['hpid']) ? $_POST['hpid'] : -1;
         die(NERDZ\Core\Utils::JSONResponse('ok', $user->lang('ARE_YOU_SURE')));
-        break;
 
     case 'get':
 
@@ -80,7 +78,6 @@ switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
         }
 
         die(NERDZ\Core\Utils::JSONResponse('ok', $message));
-        break;
 
     case 'edit':
 
@@ -92,12 +89,10 @@ switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
             $messages->edit($_POST['hpid'], $_POST['message'], $prj)
         )
         );
-        break;
 
     default:
 
         die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').' Wrong request'));
-        break;
 }
 
 die(NERDZ\Core\Utils::JSONResponse('ok', 'OK'));

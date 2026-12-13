@@ -98,10 +98,6 @@ if (!empty($userData['steam']) && strlen($userData['steam']) > 35) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': Steam'));
 }
 
-foreach ($user as &$value) {
-    $value = htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
-}
-
 $par = [
     ':biography' => $userData['biography'],
     ':quotes' => $userData['quotes'],

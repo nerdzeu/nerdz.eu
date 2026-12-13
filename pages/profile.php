@@ -25,6 +25,15 @@ use NERDZ\Core\Messages;
 use NERDZ\Core\Rank;
 use NERDZ\Core\Utils;
 
+/**
+ * Provided by the script that includes this file.
+ *
+ * @var \NERDZ\Core\User $user
+ * @var object $info
+ * @var int $id
+ * @var int|false $pid
+ */
+
 $vals = [];
 $vals['logged_b'] = $user->isLogged();
 $vals['id_n'] = $info->counter;
@@ -43,7 +52,7 @@ if ($vals['logged_b']) {
 }
 
 $vals['privateprofile_b'] = !$info->private;
-$vals['singlepost_b'] = isset($pid)    && isset($id) && is_numeric($pid);
+$vals['singlepost_b'] = $pid !== false;
 $vals['friends_b'] = isset($action) && $action == 'friends';
 $vals['followers_b'] = isset($action) && $action == 'followers';
 $vals['following_b'] = isset($action) && $action == 'following';

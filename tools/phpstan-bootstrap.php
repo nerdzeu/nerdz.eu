@@ -1,0 +1,37 @@
+<?php
+
+/*
+ * PHPStan bootstrap: declares the constants that NERDZ\Core\Config and
+ * NERDZ\Core\Db define at runtime with define(), so static analysis knows
+ * they exist and what type they have. Never loaded by the application.
+ */
+
+namespace NERDZ\Core\Config;
+
+const MIN_LENGTH_USER = 2;
+const MIN_LENGTH_PASS = 6;
+const MIN_LENGTH_NAME = 2;
+const MIN_LENGTH_SURNAME = 2;
+const CAPTCHA_LEVEL = 5;
+const CAMO_KEY = '';
+const MEDIA_HOST = '';
+const STATIC_HOST = '';
+const POSTGRESQL_HOST = '';
+const POSTGRESQL_DATA_NAME = '';
+const POSTGRESQL_USER = '';
+const POSTGRESQL_PASS = '';
+const POSTGRESQL_PORT = '';
+const SITE_HOST = '';
+const SITE_NAME = '';
+const MOBILE_HOST = '';
+const ISSUE_GIT_KEY = '';
+const SMTP_SERVER = '';
+const SMTP_PORT = '';
+const SMTP_USER = '';
+const SMTP_PASS = '';
+const TRUSTED_PROXIES = [];
+const API_URL = '';
+const USERS_NEWS = 0;
+const DELETED_USERS = 0;
+const ISSUE_BOARD = 0;
+const PROJECTS_NEWS = 0;

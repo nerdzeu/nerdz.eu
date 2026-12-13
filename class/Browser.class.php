@@ -150,7 +150,7 @@ final class Browser
      *
      * @param string $browserName
      *
-     * @return true if the browser is the specified browser
+     * @return bool true if the browser is the specified browser
      */
     public function isBrowser($browserName)
     {
@@ -879,7 +879,7 @@ final class Browser
         if (stripos($this->_agent, 'omniweb') !== false) {
             $aresult = explode('/', stristr($this->_agent, 'omniweb'));
             if (isset($aresult[1])) {
-                $aversion = explode(' ', isset($aresult[1]) ? $aresult[1] : '');
+                $aversion = explode(' ', $aresult[1]);
                 $this->setVersion($aversion[0]);
                 $this->setBrowser(static::BROWSER_OMNIWEB);
 
@@ -1088,7 +1088,7 @@ final class Browser
 
             return true;
         } elseif (stripos($this->_agent, 'mozilla') !== false && preg_match('/rv:[0-9]\.[0-9]/i', $this->_agent) && stripos($this->_agent, 'netscape') === false) {
-            $aversion = explode('', stristr($this->_agent, 'rv:'));
+            $aversion = explode(' ', stristr($this->_agent, 'rv:'));
             $this->setVersion(str_replace('rv:', '', $aversion[0]));
             $this->setBrowser(static::BROWSER_MOZILLA);
 
@@ -1113,7 +1113,7 @@ final class Browser
         if (stripos($this->_agent, 'lynx') !== false) {
             $aresult = explode('/', stristr($this->_agent, 'Lynx'));
             if (isset($aresult[1])) {
-                $aversion = explode(' ', (isset($aresult[1]) ? $aresult[1] : ''));
+                $aversion = explode(' ', $aresult[1]);
                 $this->setVersion($aversion[0]);
                 $this->setBrowser(static::BROWSER_LYNX);
 

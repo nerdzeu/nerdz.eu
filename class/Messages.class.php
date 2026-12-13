@@ -87,6 +87,7 @@ class Messages
             $epos = $i;
 
             for ($i = 0;$i < $epos;++$i) {
+                $lang = $code = null;
                 for ($x = 0;$x < static::HASHTAG_MAXLEN;++$x) {
                     if (isset($codes[$i][$x]) && $codes[$i][$x] == ']') {
                         $lang = substr($codes[$i], 0, $x);
@@ -94,7 +95,7 @@ class Messages
                         break;
                     }
                 }
-                if ($x < static::HASHTAG_MAXLEN && isset($code[1])) {
+                if ($lang !== null && isset($code[1])) {
                     $ret[$codecounter]['lang'] = $lang;
                     $ret[$codecounter]['code'] = $code;
                     $ret[$codecounter]['tag'] = $tag;
@@ -157,7 +158,7 @@ class Messages
         }, $str);
 
         $domain = System::getResourceDomain();
-        $str = static::hashtag($str);
+        $str = self::hashtag($str);
         $str = str_replace("\n", '<br />', $str);
 
         $validURL = function ($m) {
@@ -180,7 +181,7 @@ class Messages
                 $url = html_entity_decode($url, ENT_QUOTES, 'UTF-8');
                 $url = '/out.php?url='.urlencode($url).'&hmac='.Utils::getHMAC($url, Config\CAMO_KEY);
             }
-            $url = static::attr($url);
+            $url = self::attr($url);
 
             return isset($m[2])
                 ? '<a href="'.$url.'" onclick="window.open(this.href); return false">'.$m[2].'</a>'
@@ -383,7 +384,7 @@ class Messages
 
                 return "<iframe src='https://www.deezer.com/plugins/player?height={$a_height}&type={$a_type}&id={$match[2]}' width='100%' height='{$a_height}' scrolling='no' frameborder='no'></iframe>";
             } elseif (filter_var($uri, FILTER_VALIDATE_URL, FILTER_FLAG_PATH_REQUIRED)) {
-                return '<audio preload="none" controls src="'.static::attr($uri).'"></audio>';
+                return '<audio preload="none" controls src="'.self::attr($uri).'"></audio>';
             } else {
                 return $m[0];
             }
@@ -397,7 +398,7 @@ class Messages
             }
             $m[1] = static::stripTags($m[1]);
 
-            return '<img data-id="'.static::attr($m[1]).'" data-uuid="'.mt_rand().'" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" onload="N.loadTweet(this)"'.($truncate ? ' height="220"' : '').'>';
+            return '<img data-id="'.self::attr($m[1]).'" data-uuid="'.mt_rand().'" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" onload="N.loadTweet(this)"'.($truncate ? ' height="220"' : '').'>';
         }, $str, 10);
 
         if ($truncate) {
@@ -429,7 +430,7 @@ class Messages
             $str = preg_replace_callback('#\[youtube\]\s*(https?:\/\/[\S]+)\s*\[\/youtube\]#i', $videoCallback, $str, 10);
 
             $str = preg_replace_callback('#\[img\](.+?)\[/img\]#i', function ($m) {
-                $url = static::attr(Utils::getValidImageURL($m[1]));
+                $url = self::attr(Utils::getValidImageURL($m[1]));
 
                 return '<a href="'.$url.'" target="_blank" class="img_frame" onclick="$(this).toggleClass(\'img_frame-extended\'); return false;">
                     <span>
@@ -464,7 +465,7 @@ class Messages
             $str = preg_replace_callback('#\[youtube\]\s*(https?:\/\/[\S]+)\s*\[\/youtube\]#i', $videoCallback, $str, 10);
 
             $str = preg_replace_callback('#\[img\](.+?)\[/img\]#i', function ($m) {
-                return '<img src="'.static::attr(Utils::getValidImageURL($m[1])).'" alt="" style="max-width: 79%; max-height: 89%" onerror="N.imgErr(this)" />';
+                return '<img src="'.self::attr(Utils::getValidImageURL($m[1])).'" alt="" style="max-width: 79%; max-height: 89%" onerror="N.imgErr(this)" />';
             }, $str);
         }
 
@@ -578,7 +579,8 @@ class Messages
             $glue .= 'AND p.from IN (SELECT :id UNION ALL SELECT "to" FROM "followers" WHERE "from" = :id) ';
         } elseif ($lang && !$anyone) {
             if (!in_array($lang, System::getAvailableLanguages())) {
-                $lang = $this->user->isLogged() ? $this->user->getLanguage($_SESSION['id']) : 'en';
+                // getHome() has already returned for guests
+                $lang = $this->user->getLanguage($_SESSION['id']);
             }
 
             $glue .= ' AND p.lang = :lang ';
@@ -801,7 +803,7 @@ class Messages
             $client->authenticate(Config\ISSUE_GIT_KEY, null, \Github\AuthMethod::ACCESS_TOKEN);
             $message = static::stripTags($message);
             try {
-                $client->api('issue')->create(
+                $client->issue()->create(
                     'nerdzeu',
                     'nerdz.eu',
                     [
@@ -1213,7 +1215,7 @@ class Messages
                 Db::FETCH_OBJ
             ))
             ) {
-                return new \StdClass();
+                return new \stdClass();
             }
             $dbPost = (array) $o;
         }

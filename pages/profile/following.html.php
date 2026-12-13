@@ -41,7 +41,7 @@ $dateExtractor = function ($friendId) use ($id, $user) {
         Db::FETCH_OBJ
     );
     if (!$since) {
-        $since = new StdClass();
+        $since = new stdClass();
         $since->time = 0;
     }
 

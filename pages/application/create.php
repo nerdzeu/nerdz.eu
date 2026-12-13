@@ -2,6 +2,12 @@
 
 use NERDZ\Core\OAuth2;
 
+/**
+ * Provided by the script that includes this file.
+ *
+ * @var \NERDZ\Core\User $user
+ */
+
 $scopes = [];
 foreach (OAuth2::SCOPES as $scope) {
     foreach (OAuth2::PERMISSIONS as $permission) {

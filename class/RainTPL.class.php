@@ -55,7 +55,7 @@ class RainTPL
      * Path replace is a cool features that replace all relative paths of images (<img src="...">), stylesheet (<link href="...">), script (<script src="...">) and link (<a href="...">)
      * Set true to enable the path replace.
      *
-     * @var unknown_type
+     * @var bool
      */
     public static $path_replace = true;
 
@@ -70,7 +70,7 @@ class RainTPL
     /**
      * You can define in the black list what string are disabled into the template tags.
      *
-     * @var unknown_type
+     * @var list<string>
      */
     public static $black_list = array('\$this', 'raintpl::', 'static::', '_SESSION', '_SERVER', '_ENV',  'unlink', 'rmdir', 'system', 'apache_child_terminate', 'apache_setenv', 'putenv', 'getenv', 'define_syslog_variables', 'escapeshellarg', 'escapeshellcmd', 'eval', 'exec', 'fp', 'fput', 'ftp_connect', 'ftp_exec', 'ftp_get', 'ftp_login', 'ftp_nb_fput', 'ftp_put', 'ftp_raw', 'ftp_rawlist', 'highlight_file', 'ini_alter', 'ini_get_all', 'ini_restore', 'inject_code', 'mysql_pconnect', 'mysql_connect', 'openlog', 'passthru', 'php_uname', 'phpAds_remoteInfo', 'phpAds_XmlRpc', 'phpAds_xmlrpcDecode', 'phpAds_xmlrpcEncode', 'popen', 'posix_getpwuid', 'posix_kill', 'posix_mkfifo', 'posix_setpgid', 'posix_setsid', 'posix_setuid', 'posix_setuid', 'posix_uname', 'proc_close', 'proc_get_status', 'proc_nice', 'proc_open', 'proc_terminate', 'shell_exec', 'syslog', 'system', 'xmlrpc_entity_decode');
 
@@ -134,14 +134,14 @@ class RainTPL
         $str = '/' == static::$tpl_dir[strlen(static::$tpl_dir) - 1] ? substr(static::$tpl_dir, 0, -1) : static::$tpl_dir;
         $e = explode('/', $str);
 
-        return is_array($e) ? $e[count($e) - 1] : '0';
+        return $e[count($e) - 1];
     }
 
     /**
      * Assign variable
      * eg.     $t->assign('name','mickey');.
      *
-     * @param mixed $variable_name Name of template variable or associative array name/value
+     * @param mixed $variable      Name of template variable or associative array name/value
      * @param mixed $value         value assigned to this variable. Not set if variable_name is an associative array
      */
     public function assign($variable, $value = null)
@@ -160,7 +160,7 @@ class RainTPL
      * @param string $tpl_name      template to load
      * @param bool   $return_string true=return a string, false=echo the template
      *
-     * @return string
+     * @return ($return_string is true ? string|false : null)
      */
     public function draw($tpl_name, $return_string = false)
     {
@@ -187,7 +187,8 @@ class RainTPL
 
             return $raintpl_contents;
         }
-        unset($user);
+
+        return null;
     }
 
     /**
@@ -201,7 +202,7 @@ class RainTPL
             }
         } elseif (property_exists(__CLASS__, $setting)) {
             static::$$setting = $value;
-            static::$config_name_sum .= $value; // take trace of all config
+            self::$config_name_sum .= $value; // take trace of all config
         }
     }
 
@@ -214,7 +215,7 @@ class RainTPL
             $tpl_basedir = strpos($tpl_name, '/') ? dirname($tpl_name).'/' : null;                        // template basedirectory
             $tpl_dir = static::$tpl_dir.$tpl_basedir;                                // template directory
             $this->tpl['tpl_filename'] = $tpl_dir.$tpl_basename.'.'.static::$tpl_ext;    // template filename
-            $temp_compiled_filename = $this->cache_dir.$tpl_basename.'.'.md5($tpl_dir.static::$config_name_sum);
+            $temp_compiled_filename = $this->cache_dir.$tpl_basename.'.'.md5($tpl_dir.self::$config_name_sum);
             $this->tpl['compiled_filename'] = $temp_compiled_filename.'.php';    // cache filename
 
             // if the template doesn't exsist throw an error
@@ -357,7 +358,7 @@ class RainTPL
                 // if the cache is active
                 if (isset($code[ 2 ])) {
                     //dynamic include
-                    $compiled_code .= static::$common_header.
+                    $compiled_code .= self::$common_header.
                     'if( $cache = $user->getTPL()->cache( $template = basename("'.$include_var.'") ) )'.
                     '    echo $cache;'.
                     'else{ '.
@@ -368,7 +369,7 @@ class RainTPL
                     '?>';
                 } else {
                     //dynamic include
-                    $compiled_code .= static::$common_header.
+                    $compiled_code .= self::$common_header.
                     '$user->getTPL()->assign( $this->var );'.
                     (!$loop_level ? '' : '$user->getTPL()->assign( "key", $key'.$loop_level.' ); $user->getTPL()->assign( "value", $value'.$loop_level.' );').
                     '$user->getTPL()->draw( dirname("'.$include_var.'") . ( substr("'.$include_var.'",-1,1) != "/" ? "/" : "" ) . basename("'.$include_var.'") );'.
@@ -499,9 +500,9 @@ class RainTPL
      * url# => url
      * http://url => http://url.
      *
-     * @param string $html
+     * @param list<string>|false $html template code split on the tags
      *
-     * @return string html sostituito
+     * @return list<string>|false the same pieces with their paths replaced
      */
     private function path_replace($html, $tpl_basedir)
     {
@@ -756,7 +757,6 @@ class RainTPL
      * Check if function is in black list (sanDbox).
      *
      * @param string $code
-     * @param string $tag
      */
     private function function_check($code)
     {
@@ -847,7 +847,7 @@ class RainTpl_Exception extends \Exception
      *
      * @param string $templateFile
      *
-     * @return RainTpl_Exception
+     * @return static
      */
     public function setTemplateFile($templateFile)
     {

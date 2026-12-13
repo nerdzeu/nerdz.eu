@@ -630,10 +630,10 @@ class Comments extends Messages
         $pattern = '#\[quote=([0-9]+)\|p\]#i';
         while (preg_match($pattern, $message) && (++$i < 11)) {
             $message = preg_replace_callback($pattern, function ($m) {
-                $username = comments::getUsernameFromCid($m[1], true);
+                $username = Comments::getUsernameFromCid($m[1], true);
 
                 return $username
-                    ? '[commentquote=[user]'.$username.'[/user] [small][url=&quot;'.comments::getURLFromCid($m[1], true).'&quot;]→ c'.$m[1].'[/url][/small]]'.comments::getMessage($m[1], true).'[/commentquote]'
+                    ? '[commentquote=[user]'.$username.'[/user] [small][url=&quot;'.Comments::getURLFromCid($m[1], true).'&quot;]→ c'.$m[1].'[/url][/small]]'.Comments::getMessage($m[1], true).'[/commentquote]'
                     : '';
             }, $message, 1);
         }
@@ -646,10 +646,10 @@ class Comments extends Messages
         $pattern = '#\[quote=([0-9]+)\|u\]#i';
         while (preg_match($pattern, $message) && (++$i < 11)) {
             $message = preg_replace_callback($pattern, function ($m) {
-                $username = comments::getUsernameFromCid($m[1]);
+                $username = Comments::getUsernameFromCid($m[1]);
 
                 return $username
-                    ? '[commentquote=[user]'.$username.'[/user] [small][url=&quot;'.comments::getURLFromCid($m[1]).'&quot;]→ c'.$m[1].'[/url][/small]]'.comments::getMessage($m[1]).'[/commentquote]'
+                    ? '[commentquote=[user]'.$username.'[/user] [small][url=&quot;'.Comments::getURLFromCid($m[1]).'&quot;]→ c'.$m[1].'[/url][/small]]'.Comments::getMessage($m[1]).'[/commentquote]'
                     : '';
             }, $message, 1);
         }

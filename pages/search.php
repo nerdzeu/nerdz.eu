@@ -20,6 +20,13 @@ use NERDZ\Core\Utils;
 use NERDZ\Core\User;
 use NERDZ\Core\Project;
 
+/**
+ * Provided by the script that includes this file.
+ *
+ * @var string $q
+ * @var \NERDZ\Core\User $user
+ */
+
 $vals = [];
 $vals['searchterm_n'] = $q;
 $vals['type_n'] = !preg_match('/^#[a-z][a-z0-9]{0,33}$/i', $q) && isset($_GET['type'])

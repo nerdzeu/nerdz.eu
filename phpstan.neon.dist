@@ -1,0 +1,46 @@
+includes:
+    - class/vendor/phpstan/phpstan-deprecation-rules/rules.neon
+
+parameters:
+    level: 5
+    phpVersion:
+        min: 80200
+        max: 80599
+    paths:
+        - .
+    excludePaths:
+        - class/vendor/
+        - tpl/ (?)
+        - tmp/ (?)
+        - ssltmp/ (?)
+        - tools/
+    bootstrapFiles:
+        - tools/phpstan-bootstrap.php
+    dynamicConstantNames:
+        - NERDZ\Core\Config\MIN_LENGTH_USER
+        - NERDZ\Core\Config\MIN_LENGTH_PASS
+        - NERDZ\Core\Config\MIN_LENGTH_NAME
+        - NERDZ\Core\Config\MIN_LENGTH_SURNAME
+        - NERDZ\Core\Config\CAPTCHA_LEVEL
+        - NERDZ\Core\Config\CAMO_KEY
+        - NERDZ\Core\Config\MEDIA_HOST
+        - NERDZ\Core\Config\STATIC_HOST
+        - NERDZ\Core\Config\POSTGRESQL_HOST
+        - NERDZ\Core\Config\POSTGRESQL_DATA_NAME
+        - NERDZ\Core\Config\POSTGRESQL_USER
+        - NERDZ\Core\Config\POSTGRESQL_PASS
+        - NERDZ\Core\Config\POSTGRESQL_PORT
+        - NERDZ\Core\Config\SITE_HOST
+        - NERDZ\Core\Config\SITE_NAME
+        - NERDZ\Core\Config\MOBILE_HOST
+        - NERDZ\Core\Config\ISSUE_GIT_KEY
+        - NERDZ\Core\Config\SMTP_SERVER
+        - NERDZ\Core\Config\SMTP_PORT
+        - NERDZ\Core\Config\SMTP_USER
+        - NERDZ\Core\Config\SMTP_PASS
+        - NERDZ\Core\Config\TRUSTED_PROXIES
+        - NERDZ\Core\Config\API_URL
+        - NERDZ\Core\Config\USERS_NEWS
+        - NERDZ\Core\Config\DELETED_USERS
+        - NERDZ\Core\Config\ISSUE_BOARD
+        - NERDZ\Core\Config\PROJECTS_NEWS

@@ -16,6 +16,12 @@ GNU Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+
+/**
+ * Provided by the script that includes this file.
+ *
+ * @var \NERDZ\Core\User $user
+ */
 if (!$user->isLogged()) {
     header('Location: /');
     exit;
@@ -29,11 +35,11 @@ $vals['id_n'] = $_SESSION['id'];
 
 $l = $user->getFollowing($_SESSION['id']);
 $tot = count($l);
+$myarray = [];
+$c = 0;
 
 if ($tot > 0) {
     if (!empty($l[0])) {
-        $myarray = [];
-        $c = 0;
         for ($i = 0;$i < $tot;++$i) {
             $myarray[$i] = $user->getBasicInfo($l[$i]);
             if ($myarray[$i]['online_b']) {
@@ -53,8 +59,6 @@ if ($tot > 0) {
         usort($myarray, 'sortbyonlinestatus');
     }
     $vals['followed_a'] = $myarray;
-} else {
-    $c = 0;
 }
 
 $vals['followedtot_n'] = $tot;
