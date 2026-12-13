@@ -411,9 +411,11 @@ class Notification
         }
 
         if ($del) {
+            // deleted, not only read: the comment trigger does not notify a user who still has a
+            // row for the post, so new comments would stay silent until the post was opened
             Db::query(
                 [
-                    'UPDATE "comments_notify" SET to_notify = FALSE WHERE "to" = :id',
+                    'DELETE FROM "comments_notify" WHERE "to" = :id',
                     [
                         ':id' => $_SESSION['id'],
                     ],
@@ -519,9 +521,11 @@ class Notification
         }
 
         if ($del) {
+            // deleted, not only read: the comment trigger does not notify a user who still has a
+            // row for the post, so new comments would stay silent until the post was opened
             Db::query(
                 [
-                    'UPDATE "groups_comments_notify" SET to_notify = FALSE WHERE "to" = :id',
+                    'DELETE FROM "groups_comments_notify" WHERE "to" = :id',
                     [
                         ':id' => $_SESSION['id'],
                     ],
@@ -891,7 +895,8 @@ class Notification
                 if (!$hpid) {
                     return false;
                 }
-                $queries[] = ['UPDATE "comments_notify" SET "to_notify" = FALSE WHERE "to" = :me AND "hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
+                // deleted, as when the comments are read: a row left for the post would silence the next ones
+                $queries[] = ['DELETE FROM "comments_notify" WHERE "to" = :me AND "hpid" = :hpid', [':me' => $me, ':hpid' => $hpid]];
                 $queries[] = ['UPDATE "posts_notify" SET "to_notify" = FALSE WHERE "to" = :me AND "hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
                 $queries[] = ['UPDATE "mentions" SET "to_notify" = FALSE WHERE "to" = :me AND "u_hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
                 break;
@@ -901,7 +906,7 @@ class Notification
                 if (!$hpid) {
                     return false;
                 }
-                $queries[] = ['UPDATE "groups_comments_notify" SET "to_notify" = FALSE WHERE "to" = :me AND "hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
+                $queries[] = ['DELETE FROM "groups_comments_notify" WHERE "to" = :me AND "hpid" = :hpid', [':me' => $me, ':hpid' => $hpid]];
                 $queries[] = ['UPDATE "groups_notify" SET "to_notify" = FALSE WHERE "to" = :me AND "hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
                 $queries[] = ['UPDATE "mentions" SET "to_notify" = FALSE WHERE "to" = :me AND "g_hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
                 break;
