@@ -26,16 +26,22 @@ composer install
 composer ci
 ```
 
-`composer.json` lists the PHP extensions the site needs (apcu, gd, pdo_pgsql, ...). To run the checks on a PHP that lacks some of them, install with `composer install --ignore-platform-reqs`.
+`composer.json` lists the PHP extensions the site needs (apcu, gd, pdo_pgsql, ...). To run the checks on a PHP that lacks some of them, install with `composer install --ignore-platform-req='ext-*'`.
 
 `composer ci` runs, in order:
 
 | Script             | Tool                                                                                   | What it checks                                    |
 |--------------------|----------------------------------------------------------------------------------------|---------------------------------------------------|
-| `validate`/`audit` | Composer                                                                               | `composer.json` is valid; no dependency has a known vulnerability |
-| `composer lint`    | [PHP Parallel Lint](https://github.com/php-parallel-lint/PHP-Parallel-Lint)            | Syntax errors (CI runs it on PHP 8.1 to 8.5)      |
+| `validate`/`audit` | Composer                                                                               | `composer.json` is valid and in sync with `composer.lock`; no locked dependency has a known vulnerability |
+| `composer lint`    | [PHP Parallel Lint](https://github.com/php-parallel-lint/PHP-Parallel-Lint)            | Syntax errors                                     |
 | `composer cs`      | [PHP CS Fixer](https://github.com/PHP-CS-Fixer/PHP-CS-Fixer)                           | PSR-12 coding style; `composer cs-fix` fixes it   |
 | `composer analyse` | [PHPStan](https://phpstan.org) (level 5, with deprecation rules)                       | Type errors, undefined variables and methods, dead code |
 | `composer deps`    | [composer-dependency-analyser](https://github.com/shipmonk-rnd/composer-dependency-analyser) | Unused, missing and shadow dependencies      |
 
 Files that a script `require`s into its own scope (`pages/*`) declare the variables they expect with `@var` tags, so PHPStan can check them.
+
+Dependencies
+------------
+`composer.lock` is committed: it pins the exact version of every dependency, so every server and the CI install the same code, and it is the list to audit (`composer audit --locked`). `config.platform.php` in `composer.json` makes Composer resolve for PHP 8.5, the version production runs, so the lock always installs there even when it is updated on a newer PHP.
+
+To change a dependency, run `composer update <package>` (or `composer require`) and commit `composer.lock` with `composer.json`. On a server, `composer install` installs exactly what the lock says.

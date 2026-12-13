@@ -1,6 +1,9 @@
 {
     "config": {
         "vendor-dir": "./class/vendor/",
+        "platform": {
+            "php": "8.5.0"
+        },
         "allow-plugins": {
             "php-http/discovery": true
         }
@@ -8,7 +11,7 @@
     "name": "nerdzeu/nerdz.eu",
     "description": "A mix between a forum and a social network",
     "require": {
-        "php": ">=8.1",
+        "php": ">=8.5",
         "ext-apcu": "*",
         "ext-curl": "*",
         "ext-filter": "*",
@@ -50,8 +53,8 @@
         "analyse": "phpstan analyse --memory-limit=1G",
         "deps": "composer-dependency-analyser",
         "ci": [
-            "@composer validate --strict --no-check-publish --no-check-lock",
-            "@composer audit",
+            "@composer validate --strict --no-check-publish",
+            "@composer audit --locked",
             "@lint",
             "@cs",
             "@analyse",

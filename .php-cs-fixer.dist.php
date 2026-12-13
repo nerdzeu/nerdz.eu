@@ -7,6 +7,4 @@ $finder = (new PhpCsFixer\Finder())
 
 return (new PhpCsFixer\Config())
     ->setRules(['@PSR12' => true])
-    // composer.json allows PHP 8.1 and up; PSR-12 rules emit nothing newer
-    ->setUnsupportedPhpVersionAllowed(true)
     ->setFinder($finder);

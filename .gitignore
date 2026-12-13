@@ -17,7 +17,6 @@ NerdzMessenger.apk
 *.swp
 *.orig
 /class/vendor/
-composer.lock
 *.jade
 *.less
 .htaccess
