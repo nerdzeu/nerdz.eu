@@ -5,6 +5,16 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 
 $config = new Configuration();
 
+// pdo_pgsql is only selected by the 'pgsql:' DSN in Db, so the analyser never
+// sees it used. It sees apcu and gd used only when they are loaded: on a PHP
+// without them, it would call them unused.
+$unseenExtensions = ['ext-pdo_pgsql'];
+foreach (['apcu', 'gd'] as $extension) {
+    if (!extension_loaded($extension)) {
+        $unseenExtensions[] = "ext-{$extension}";
+    }
+}
+
 return $config
     // No Composer autoload section: list the code to scan.
     ->addPathToScan(__DIR__, isDev: false)
@@ -25,10 +35,4 @@ return $config
         ['guzzlehttp/guzzle', 'http-interop/http-factory-guzzle'],
         [ErrorType::UNUSED_DEPENDENCY]
     )
-    // pdo_pgsql is only selected by the 'pgsql:' DSN in Db. apcu and gd are
-    // used, but the analyser can see an extension's functions only when it is
-    // loaded: a PHP without them would report them unused.
-    ->ignoreErrorsOnExtensions(
-        ['ext-pdo_pgsql', 'ext-apcu', 'ext-gd'],
-        [ErrorType::UNUSED_DEPENDENCY]
-    );
+    ->ignoreErrorsOnExtensions($unseenExtensions, [ErrorType::UNUSED_DEPENDENCY]);
