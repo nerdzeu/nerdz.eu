@@ -31,6 +31,7 @@ const SMTP_USER = '';
 const SMTP_PASS = '';
 const TRUSTED_PROXIES = [];
 const API_URL = '';
+const SITE_SCHEME = 'https';
 const USERS_NEWS = 0;
 const DELETED_USERS = 0;
 const ISSUE_BOARD = 0;

@@ -30,7 +30,10 @@ $client_id = isset($_GET['client_id']) && is_numeric($_GET['client_id']) ? trim(
 $redirect_uri = isset($_GET['redirect_uri']) ? trim($_GET['redirect_uri']) : false;
 $response_type = isset($_GET['response_type']) ? trim($_GET['response_type']) : false;
 $scopes = isset($_GET['scope']) ? trim($_GET['scope']) : false;
-$state = isset($_GET['state']) ? trim($_GET['state']) : false;
+$state = isset($_GET['state']) ? trim($_GET['state']) : '';
+// PKCE (RFC 7636): forwarded to the API, that binds the authorization code to the challenge
+$code_challenge = isset($_GET['code_challenge']) ? trim($_GET['code_challenge']) : '';
+$code_challenge_method = isset($_GET['code_challenge_method']) ? trim($_GET['code_challenge_method']) : '';
 
 if (!$client_id || !$redirect_uri || !$response_type || !$scopes) {
     $vals['error_n'] = "{$user->lang('MISSING')}: client_id, redirect_uri, response_type, scopes";
@@ -57,13 +60,25 @@ if (!$client_id || !$redirect_uri || !$response_type || !$scopes) {
                 $vals['error_n'] = 'redirect_uri: mismatch';
             } else {
                 $vals['client_n'] = $client->name;
-                $vals['description_n'] = $client->name;
+                $vals['description_n'] = $client->description;
                 $vals['authorizeurl_n'] = Config\API_URL.'/v1/oauth2/authorize';
                 $vals['responsetype_n'] = htmlspecialchars($_GET['response_type'], ENT_QUOTES, 'UTF-8');
                 $vals['clientid_n'] = $client_id;
                 $vals['redirecturi_n'] = htmlspecialchars($_GET['redirect_uri'], ENT_QUOTES, 'UTF-8');
                 $vals['scope_n'] = htmlspecialchars($_GET['scope'], ENT_QUOTES, 'UTF-8');
-                $vals['state_n'] = htmlspecialchars($_GET['state'], ENT_QUOTES, 'UTF-8');
+                $vals['state_n'] = htmlspecialchars($state, ENT_QUOTES, 'UTF-8');
+                $vals['codechallenge_n'] = htmlspecialchars($code_challenge, ENT_QUOTES, 'UTF-8');
+                $vals['codechallengemethod_n'] = htmlspecialchars($code_challenge_method, ENT_QUOTES, 'UTF-8');
+                // denying sends the user back to the client with the error defined by RFC 6749
+                $deny = ['error' => 'access_denied'];
+                if ($state !== '') {
+                    $deny['state'] = $state;
+                }
+                $vals['denyurl_n'] = htmlspecialchars(
+                    $redirect_uri.(!str_contains($redirect_uri, '?') ? '?' : '&').http_build_query($deny),
+                    ENT_QUOTES,
+                    'UTF-8'
+                );
                 $vals['authorized_n'] = $_SESSION['id'];
                 $vals['authorizedcode_n'] = $user->UUID($_SESSION['id']);
             }

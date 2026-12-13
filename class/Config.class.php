@@ -60,6 +60,8 @@ class Config
             'SMTP_PASS' => -1,
             'TRUSTED_PROXIES' => [],
             'API_URL' => '',
+            // https in production; http only for a local development stack
+            'SITE_SCHEME' => 'https',
         ];
 
         foreach ($config as $const_key => $const_val) {

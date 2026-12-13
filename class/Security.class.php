@@ -23,7 +23,19 @@ class Security
 {
     public static function refererControl()
     {
-        return isset($_SERVER['HTTP_REFERER']) && in_array(parse_url($_SERVER['HTTP_REFERER'])['host'], [Config\SITE_HOST, Config\MOBILE_HOST]);
+        if (!isset($_SERVER['HTTP_REFERER'])) {
+            return false;
+        }
+        $referer = parse_url($_SERVER['HTTP_REFERER']);
+        if (empty($referer['host'])) {
+            return false;
+        }
+        // the hosts may be configured with a port (development setups)
+        $host = $referer['host'].(isset($referer['port']) ? ':'.$referer['port'] : '');
+
+        $allowed = [Config\SITE_HOST, Config\MOBILE_HOST];
+
+        return in_array($referer['host'], $allowed) || in_array($host, $allowed);
     }
 
     public static function getCsrfToken($n = '')

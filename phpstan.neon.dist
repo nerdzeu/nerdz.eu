@@ -40,6 +40,7 @@ parameters:
         - NERDZ\Core\Config\SMTP_PASS
         - NERDZ\Core\Config\TRUSTED_PROXIES
         - NERDZ\Core\Config\API_URL
+        - NERDZ\Core\Config\SITE_SCHEME
         - NERDZ\Core\Config\USERS_NEWS
         - NERDZ\Core\Config\DELETED_USERS
         - NERDZ\Core\Config\ISSUE_BOARD

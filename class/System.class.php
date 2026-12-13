@@ -29,8 +29,9 @@ class System
     {
         // use a simple algorithm to determine the common parts between
         // Config\MOBILE_HOST and Config\SITE_HOST.
-        $mobile_host = explode('.', Config\MOBILE_HOST);
-        $site_host = explode('.', Config\SITE_HOST);
+        // cookies are not bound to ports: drop the port of hosts like www.local.nerdz.eu:8080
+        $mobile_host = explode('.', preg_replace('/:\d+$/', '', Config\MOBILE_HOST));
+        $site_host = explode('.', preg_replace('/:\d+$/', '', Config\SITE_HOST));
         $chost = [];
         for ($i = 0; $i < min(count($site_host), count($mobile_host)); ++$i) {
             $sh_k = count($site_host)   - $i;
@@ -49,8 +50,7 @@ class System
 
     public static function getScheme()
     {
-        $scheme = "https";
-        return $scheme;
+        return Config\SITE_SCHEME === 'http' ? 'http' : 'https';
     }
 
     public static function getCurrentHostAddress()
