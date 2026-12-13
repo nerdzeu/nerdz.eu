@@ -27,12 +27,29 @@ $notification = new Notification(); // group notification by default
 
 if ($user->isLogged()) {
     $vals = [];
-    $vals['list_a'] = $notification->show('all', !isset($_POST['doNotDelete']));
-
-    if (!count($vals['list_a'])) {
-        $vals['list_a'] = $notification->story();
+    if (isset($_POST['keepUnread'])) {
+        // the unread notifications stay unread until opened (notifyRead.json.php), above the read ones
+        $unread = $notification->show('all', false);
+        foreach ($unread as &$n) {
+            $n['unread_b'] = true;
+        }
+        unset($n);
+        $story = $notification->story();
+        foreach ($story as &$n) {
+            $n['unread_b'] = false;
+        }
+        unset($n);
+        $vals['list_a'] = array_merge($unread, $story);
+        $vals['unread_n'] = count($unread);
     } else {
-        $notification->updateStory($vals['list_a']);
+        $vals['list_a'] = $notification->show('all', !isset($_POST['doNotDelete']));
+
+        if (!count($vals['list_a'])) {
+            $vals['list_a'] = $notification->story();
+        } elseif (!isset($_POST['doNotDelete'])) {
+            // only what has just been read belongs to the history
+            $notification->updateStory($vals['list_a']);
+        }
     }
 
     $user->getTPL()->assign($vals);

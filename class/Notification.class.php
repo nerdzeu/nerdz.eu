@@ -40,6 +40,8 @@ class Notification
     const PROJECT_OWNER = 'you_are_the_new_project_owner';
     const PROJECT_MENTION = 'new_mention_on_project_post';
 
+    const PREVIEW_LENGTH = 140;
+
     public function __construct($group = true)
     {
         $this->user = new User();
@@ -378,6 +380,10 @@ class Notification
             }
         }
 
+        $ret['preview_n'] = isset($row->preview) ? $row->preview : '';
+        if (isset($row->previewfrom)) {
+            $ret['previewfrom_n'] = $row->previewfrom;
+        }
         $ret['date_n'] = $this->user->getDate($row->time);
         $ret['time_n'] = $this->user->getTime($row->time);
         $ret['timestamp_n'] = $row->time;
@@ -414,6 +420,7 @@ class Notification
             Db::FETCH_OBJ
         ))
         ) {
+            list($o->preview, $o->previewfrom) = $this->commentPreview('comments', $o->hpid);
             $ret[$i++] = $this->get(
                 [
                     'row' => $o,
@@ -444,7 +451,7 @@ class Notification
         $i = 0;
         $result = Db::query(
             [
-                'SELECT p."pid",n."hpid", n."from", n."to", EXTRACT(EPOCH FROM n."time") AS time
+                'SELECT p."pid",n."hpid", n."from", n."to", p."message" AS preview, EXTRACT(EPOCH FROM n."time") AS time
                 FROM "posts_notify" n JOIN "posts" p
                 ON p.hpid = n.hpid WHERE n."to" = :id AND to_notify = TRUE',
                 [
@@ -467,6 +474,7 @@ class Notification
                 Db::FETCH_OBJ
             )
         )) {
+            $o->preview = static::preview($o->preview);
             $ret[$i++] = $this->get(
                 [
                     'row' => $o,
@@ -520,6 +528,7 @@ class Notification
             Db::FETCH_OBJ
         ))
         ) {
+            list($o->preview, $o->previewfrom) = $this->commentPreview('groups_comments', $o->hpid);
             $ret[$i++] = $this->get(
                 [
                     'row' => $o,
@@ -550,7 +559,7 @@ class Notification
         $i = 0;
         $result = Db::query(
             [
-                'SELECT p."pid",n."hpid", n."from", n."to", EXTRACT(EPOCH FROM n."time") AS time
+                'SELECT p."pid",n."hpid", n."from", n."to", p."message" AS preview, EXTRACT(EPOCH FROM n."time") AS time
                 FROM "groups_notify" n JOIN "groups_posts" p
                 ON p.hpid = n.hpid WHERE n."to" = :id AND to_notify = TRUE',
                 [
@@ -571,6 +580,7 @@ class Notification
                 Db::FETCH_OBJ
             )
         )) {
+            $o->preview = static::preview($o->preview);
             $ret[$i++] = $this->get(
                 [
                     'row' => $o,
@@ -778,7 +788,7 @@ class Notification
 
             if (($p = Db::query(
                 [
-                    'SELECT "from","to","pid" FROM "'.$table.'" WHERE "hpid" = :hpid',
+                    'SELECT "from","to","pid","message" FROM "'.$table.'" WHERE "hpid" = :hpid',
                     [
                         ':hpid' => $o->$field,
                     ],
@@ -786,6 +796,7 @@ class Notification
                 Db::FETCH_OBJ
             ))) {
                 $o->hpid = $o->$field;
+                $o->preview = $this->mentionPreview($table, $o, $p);
 
                 $ret[$i++] = $this->get(
                     [
@@ -810,6 +821,160 @@ class Notification
         }
 
         return $ret;
+    }
+
+    /**
+     * Plain text of a message for the notification list: no markup, quotes, spoilers or embeds,
+     * at most PREVIEW_LENGTH characters. $message is stored escaped; the result is escaped too.
+     */
+    public static function preview($message)
+    {
+        $text = html_entity_decode((string) $message, ENT_QUOTES, 'UTF-8');
+        // quoted comments are expanded on save: drop them, innermost first
+        $i = 0;
+        do {
+            $text = preg_replace('#\[commentquote=(?:(?!\[commentquote=).)*?\[/commentquote\]#is', ' ', $text, -1, $n);
+        } while ($n > 0 && ++$i < 11);
+        // quotes repeat someone else, spoilers must stay hidden, embeds are only addresses
+        $text = preg_replace('#\[(quote|spoiler|img|video|youtube|yt|music|twitter|gist)(?:=[^\]]*)?\].*?\[/\1\]#is', ' ', $text);
+        $text = Messages::stripTags($text);
+        $text = trim(preg_replace('/\s+/u', ' ', $text));
+        if (mb_strlen($text, 'UTF-8') > static::PREVIEW_LENGTH) {
+            $text = rtrim(mb_substr($text, 0, static::PREVIEW_LENGTH - 1, 'UTF-8')).'…';
+        }
+
+        return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    }
+
+    // The newest comment on the post that is not the user's, and its author's name. The notification
+    // row keeps the first comment's author until it is read: the newest one says more.
+    private function commentPreview($table, $hpid)
+    {
+        $c = Db::query(
+            [
+                'SELECT "message", "from" FROM "'.$table.'" WHERE "hpid" = :hpid AND "from" <> :me ORDER BY "hcid" DESC LIMIT 1',
+                [
+                    ':hpid' => $hpid,
+                    ':me' => $_SESSION['id'],
+                ],
+            ],
+            Db::FETCH_OBJ
+        );
+
+        return $c ? [static::preview($c->message), User::getUsername($c->from)] : ['', ''];
+    }
+
+    // a mention comes from the post or from one of its comments: the newest one that names the user
+    private function mentionPreview($table, $mention, $post)
+    {
+        $me = '[user]'.User::getUsername($_SESSION['id']).'[/user]';
+        $c = Db::query(
+            [
+                'SELECT "message" FROM "'.($table == 'posts' ? 'comments' : 'groups_comments').'"
+                WHERE "hpid" = :hpid AND "from" = :from AND POSITION(LOWER(:me) IN LOWER("message")) > 0
+                ORDER BY "hcid" DESC LIMIT 1',
+                [
+                    ':hpid' => $mention->hpid,
+                    ':from' => $mention->from,
+                    ':me' => $me,
+                ],
+            ],
+            Db::FETCH_OBJ
+        );
+        if ($c) {
+            return static::preview($c->message);
+        }
+
+        return $post->from == $mention->from ? static::preview($post->message) : '';
+    }
+
+    /**
+     * Mark one notification as read. $type is one of the type_n values of show();
+     * $hpid identifies the post of the post kinds, $to the project (or user) of the others,
+     * $from the follower. A post's notifications are read all together: they lead to the same page.
+     */
+    public function markRead($type, $hpid = 0, $from = 0, $to = 0)
+    {
+        if (!$this->user->isLogged()) {
+            return false;
+        }
+        $me = $_SESSION['id'];
+        $hpid = intval($hpid);
+        $from = intval($from);
+        $to = intval($to);
+        $queries = [];
+
+        switch ($type) {
+        case static::USER_COMMENT:
+        case static::USER_POST:
+        case static::USER_MENTION:
+            if (!$hpid) {
+                return false;
+            }
+            $queries[] = ['UPDATE "comments_notify" SET "to_notify" = FALSE WHERE "to" = :me AND "hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
+            $queries[] = ['UPDATE "posts_notify" SET "to_notify" = FALSE WHERE "to" = :me AND "hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
+            $queries[] = ['UPDATE "mentions" SET "to_notify" = FALSE WHERE "to" = :me AND "u_hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
+            break;
+        case static::PROJECT_COMMENT:
+        case static::PROJECT_POST:
+        case static::PROJECT_MENTION:
+            if (!$hpid) {
+                return false;
+            }
+            $queries[] = ['UPDATE "groups_comments_notify" SET "to_notify" = FALSE WHERE "to" = :me AND "hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
+            $queries[] = ['UPDATE "groups_notify" SET "to_notify" = FALSE WHERE "to" = :me AND "hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
+            $queries[] = ['UPDATE "mentions" SET "to_notify" = FALSE WHERE "to" = :me AND "g_hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
+            break;
+        case static::USER_FOLLOW:
+            $queries[] = ['UPDATE "followers" SET "to_notify" = FALSE WHERE "to" = :me AND "from" = :from AND "to_notify"', [':me' => $me, ':from' => $from]];
+            break;
+        case static::PROJECT_FOLLOW:
+            $queries[] = ['UPDATE "groups_followers" SET "to_notify" = FALSE WHERE "from" = :from AND "to" = :to AND "to_notify"
+                AND "to" IN (SELECT "to" FROM "groups_owners" WHERE "from" = :me)', [':me' => $me, ':from' => $from, ':to' => $to]];
+            break;
+        case static::PROJECT_MEMBER:
+            $queries[] = ['UPDATE "groups_members" SET "to_notify" = FALSE WHERE "from" = :me AND "to" = :to AND "to_notify"', [':me' => $me, ':to' => $to]];
+            break;
+        case static::PROJECT_OWNER:
+            $queries[] = ['UPDATE "groups_owners" SET "to_notify" = FALSE WHERE "from" = :me AND "to" = :to AND "to_notify"', [':me' => $me, ':to' => $to]];
+            break;
+        default:
+            return false;
+        }
+
+        // what is about to be read goes to the history, like the notifications read all at once
+        $read = array_values(array_filter($this->show('all', false), function ($n) use ($type, $hpid, $from, $to) {
+            if (isset($n['hpid_n'])) {
+                return $hpid && $n['hpid_n'] == $hpid && $this->isProject($n['type_n']) == $this->isProject($type);
+            }
+
+            return $n['type_n'] == $type && $n['toid_n'] == $to && ($type != static::USER_FOLLOW && $type != static::PROJECT_FOLLOW || $n['fromid_n'] == $from);
+        }));
+
+        foreach ($queries as $q) {
+            if (Db::NO_ERRNO != Db::query($q, Db::FETCH_ERRNO)) {
+                return false;
+            }
+        }
+        if ($read) {
+            $this->updateStory($read);
+        }
+
+        return true;
+    }
+
+    // Mark every notification as read, keeping them in the history.
+    public function markAllRead()
+    {
+        if (!$this->user->isLogged()) {
+            return false;
+        }
+        $read = $this->show('all', true);
+        if ($read) {
+            $this->updateStory($read);
+        }
+
+        return true;
     }
 
     public function story()
