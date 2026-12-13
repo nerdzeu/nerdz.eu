@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -254,12 +255,12 @@ if ($enter) {
     usort($vals['userof_a'], '\\NERDZ\\Core\\Utils::sortByUsername');
 
     $vals['github_n'] = $info->github;
-    $vals['telegram_n'] = $vals['logged_b'] ? $info->telegram    : '';
-    $vals['jabber_n'] = $vals['logged_b'] ? $info->jabber   : '';
-    $vals['skype_n'] = $vals['logged_b'] ? $info->skype    : '';
-    $vals['steam_n'] = $vals['logged_b'] ? $info->steam    : '';
+    $vals['telegram_n'] = $vals['logged_b'] ? $info->telegram : '';
+    $vals['jabber_n'] = $vals['logged_b'] ? $info->jabber : '';
+    $vals['skype_n'] = $vals['logged_b'] ? $info->skype : '';
+    $vals['steam_n'] = $vals['logged_b'] ? $info->steam : '';
     $vals['facebook_n'] = $vals['logged_b'] ? $info->facebook : '';
-    $vals['twitter_n'] = $vals['logged_b'] ? $info->twitter  : '';
+    $vals['twitter_n'] = $vals['logged_b'] ? $info->twitter : '';
     $vals['id_n'] = $id;
 
     // single post like nessuno.1

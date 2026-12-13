@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -35,12 +36,12 @@ if (!$hpid) {
 $prj = isset($prj);
 
 switch (isset($_GET['action']) ? strtolower(trim($_GET['action'])) : '') {
-case 'add':
-    die(NERDZ\Core\Utils::jsonDbResponse($user->dontNotify(['hpid' => $hpid, 'from' => $from], $prj)));
+    case 'add':
+        die(NERDZ\Core\Utils::jsonDbResponse($user->dontNotify(['hpid' => $hpid, 'from' => $from], $prj)));
 
-case 'del':
-    die(NERDZ\Core\Utils::jsonDbResponse($user->reNotify(['hpid' => $hpid, 'from' => $from], $prj)));
+    case 'del':
+        die(NERDZ\Core\Utils::jsonDbResponse($user->reNotify(['hpid' => $hpid, 'from' => $from], $prj)));
 
-default:
-    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
+    default:
+        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
 }

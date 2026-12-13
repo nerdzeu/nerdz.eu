@@ -54,10 +54,10 @@ if (User::isOnMobileHost()) {
     <link rel="manifest" href="<?php echo $static_domain; ?>/static/webapp/manifest.json" />
     <?php
 } else {
-        ?>
+    ?>
     <link rel="icon" type="image/x-icon" href="<?php echo $static_domain; ?>/static/images/favicon.ico" />
 <?php
-    } /* END FAVICON */
+} /* END FAVICON */
 ?>
 <link rel="image_src" href="<?php echo $static_domain;?>/static/images/N.png">
 <link rel="stylesheet" type="text/css" href="<?php echo $static_domain;?>/static/css/pgwmodal.min.css" />

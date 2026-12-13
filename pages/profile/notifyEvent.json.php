@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -29,7 +30,7 @@ header("Content-Type: text/event-stream\n\n");
 
 $push = function ($event, $status, $message) use ($user) {
     echo 'event: ', $event, "\n",
-        'data: ',  Utils::toJsonResponse($status, $message), "\n\n";
+    'data: ',  Utils::toJsonResponse($status, $message), "\n\n";
     ob_flush();
     flush();
 };

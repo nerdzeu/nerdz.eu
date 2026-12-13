@@ -28,3 +28,4 @@ data/www-error.log
 .php_cs.cache
 tags
 config.json
+.php-cs-fixer.cache

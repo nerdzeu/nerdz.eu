@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -32,14 +33,14 @@ if (!NERDZ\Core\Security::refererControl()) {
 }
 
 switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
-case 'get':
-    //fa tutto lei compresa la gestione di $_POST[hpid]
-    $hpid = isset($_POST['hpid']) ? $_POST['hpid'] : -1;
-    $draw = true;
-    require_once $_SERVER['DOCUMENT_ROOT'].'/pages/profile/singlepost.html.php';
-    break;
+    case 'get':
+        //fa tutto lei compresa la gestione di $_POST[hpid]
+        $hpid = isset($_POST['hpid']) ? $_POST['hpid'] : -1;
+        $draw = true;
+        require_once $_SERVER['DOCUMENT_ROOT'].'/pages/profile/singlepost.html.php';
+        break;
 
-default:
-    die($user->lang('ERROR'));
-    break;
+    default:
+        die($user->lang('ERROR'));
+        break;
 }

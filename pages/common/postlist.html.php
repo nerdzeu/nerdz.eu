@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -33,7 +34,7 @@ $logged = $user->isLogged();
 
 // boards
 $id = isset($_POST['id']) && is_numeric($_POST['id']) ? $_POST['id'] : false;
-$limit = isset($_POST['limit']) ? NERDZ\Core\Security::limitControl($_POST['limit'], 10)     : 10;
+$limit = isset($_POST['limit']) ? NERDZ\Core\Security::limitControl($_POST['limit'], 10) : 10;
 $beforeHpid = isset($_POST['hpid']) && is_numeric($_POST['hpid']) ? $_POST['hpid'] : false;
 
 // homepage
@@ -64,11 +65,11 @@ $vals['list_a'] = $messages->$method(
         ['id' => $id],
         ['project' => $prj],
         ['truncate' => true], // always truncate in postlist
-        $limit          ? ['limit' => $limit]         : [],
-        $beforeHpid     ? ['hpid' => $beforeHpid]    : [],
-        $onlyfollowed   ? ['onlyfollowed' => $onlyfollowed]  : [],
-        $lang           ? ['lang' => $lang]          : [],
-        $search         ? ['search' => $search]        : []
+        $limit ? ['limit' => $limit] : [],
+        $beforeHpid ? ['hpid' => $beforeHpid] : [],
+        $onlyfollowed ? ['onlyfollowed' => $onlyfollowed] : [],
+        $lang ? ['lang' => $lang] : [],
+        $search ? ['search' => $search] : []
     )
 );
 

@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -25,12 +26,12 @@ require_once __DIR__.'/Autoload.class.php';
 class Messages
 {
     // regular expressions used to parse the [video] bbcode
-    const YOUTUBE_REGEXP = '#^https?://(?:(?:www|m)\.)?(?:youtube\.com/watch(?:\?v=|\?.+?&v=)|youtu\.be/)([a-z0-9_-]+)#i';
-    const VIMEO_REGEXP = '#^https?://(?:www\.)?vimeo\.com.+?(\d+).*$#i';
-    const DMOTION_REGEXP = '#^https?://(?:www\.)?(?:dai\.ly/|dailymotion\.com/(?:.+?video=|(?:video|hub)/))([a-z0-9]+)#i';
-    const FACEBOOK_REGEXP = '#^https?://(?:www\.)?facebook\.com/(?:(?:photo|video)\.php(?:\?v=|\?.+?&v=)|[a-z0-9._-]+/videos/)(\d+)/?#i';
-    const IMGUR_REGEXP = '#^https?://(?:www\.)?(?:i\.)?imgur\.com/([a-z0-9_-]+)\.(?:gifv|webm)$#i';
-    const HASHTAG_MAXLEN = 44;
+    public const YOUTUBE_REGEXP = '#^https?://(?:(?:www|m)\.)?(?:youtube\.com/watch(?:\?v=|\?.+?&v=)|youtu\.be/)([a-z0-9_-]+)#i';
+    public const VIMEO_REGEXP = '#^https?://(?:www\.)?vimeo\.com.+?(\d+).*$#i';
+    public const DMOTION_REGEXP = '#^https?://(?:www\.)?(?:dai\.ly/|dailymotion\.com/(?:.+?video=|(?:video|hub)/))([a-z0-9]+)#i';
+    public const FACEBOOK_REGEXP = '#^https?://(?:www\.)?facebook\.com/(?:(?:photo|video)\.php(?:\?v=|\?.+?&v=)|[a-z0-9._-]+/videos/)(\d+)/?#i';
+    public const IMGUR_REGEXP = '#^https?://(?:www\.)?(?:i\.)?imgur\.com/([a-z0-9_-]+)\.(?:gifv|webm)$#i';
+    public const HASHTAG_MAXLEN = 44;
 
     protected $project;
     protected $user;
@@ -116,8 +117,8 @@ class Messages
     // Placeholders for the code and math blocks while the other tags are parsed.
     // They are control characters the message can't contain (bbcode() removes them first),
     // and they hold no '<', '>' or '"': a placeholder must never look like markup.
-    const CODE_MARK = "\x1A";
-    const MATH_MARK = "\x1B";
+    public const CODE_MARK = "\x1A";
+    public const MATH_MARK = "\x1B";
 
     /**
      * Makes a user-supplied value safe inside a double-quoted attribute that bbcode() writes:
@@ -560,9 +561,9 @@ class Messages
             return [];
         }
         extract($options);
-        $limit = !empty($limit)  ? Security::limitControl($limit, 20)  : 10;
-        $lang = !empty($lang)   ? $lang   : false;
-        $hpid = !empty($hpid)   ? $hpid   : false;
+        $limit = !empty($limit) ? Security::limitControl($limit, 20) : 10;
+        $lang = !empty($lang) ? $lang : false;
+        $hpid = !empty($hpid) ? $hpid : false;
         $search = !empty($search) ? $search : false;
         $project = !empty($project);
         $onlyfollowed = !empty($onlyfollowed);
@@ -623,9 +624,9 @@ class Messages
                 $query,
                 array_merge(
                     [':id' => $_SESSION['id']],
-                    $search4Lang     ? [':lang' => $lang]           : [],
-                    $hpid            ? [':hpid' => $hpid]           : [],
-                    $search          ? [':like' => '%'.str_replace('%', '\%', $search).'%'] : []
+                    $search4Lang ? [':lang' => $lang] : [],
+                    $hpid ? [':hpid' => $hpid] : [],
+                    $search ? [':like' => '%'.str_replace('%', '\%', $search).'%'] : []
                 ),
 
             ],
@@ -660,10 +661,10 @@ class Messages
     public function getPosts($options = [])
     {
         extract($options);
-        $id = !empty($id)     ? $id     : false;
-        $limit = !empty($limit)  ? Security::limitControl($limit, 10)  : 10;
-        $lang = !empty($lang)   ? $lang   : false;
-        $hpid = !empty($hpid)   ? $hpid   : false;
+        $id = !empty($id) ? $id : false;
+        $limit = !empty($limit) ? Security::limitControl($limit, 10) : 10;
+        $lang = !empty($lang) ? $lang : false;
+        $hpid = !empty($hpid) ? $hpid : false;
         $search = !empty($search) ? $search : false;
         $project = !empty($project);
         $truncate = !empty($truncate);
@@ -729,10 +730,10 @@ class Messages
             [
                 $query,
                 array_merge(
-                    $id              ? [':id' => $id]             : [],
-                    $search4Lang     ? [':lang' => $lang]            : [],
-                    $hpid            ? [':hpid' => $hpid]           : [],
-                    $search          ? [':like' => '%'.str_replace('%', '\%', $search).'%'] : []
+                    $id ? [':id' => $id] : [],
+                    $search4Lang ? [':lang' => $lang] : [],
+                    $hpid ? [':hpid' => $hpid] : [],
+                    $search ? [':like' => '%'.str_replace('%', '\%', $search).'%'] : []
                 ),
 
             ],

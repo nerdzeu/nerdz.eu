@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -22,7 +23,7 @@ require_once __DIR__.'/Autoload.class.php';
 
 class OAuth2
 {
-    const SCOPES = [
+    public const SCOPES = [
         'BASE',
         'FOLLOWERS',
         'FOLLOWING',
@@ -37,9 +38,9 @@ class OAuth2
         'PROJECT_COMMENTS',
         'PROJECT_MESSAGES',
     ];
-    const PERMISSIONS = ['READ', 'WRITE'];
+    public const PERMISSIONS = ['READ', 'WRITE'];
 
-    public static function isValidScope(string $scope) : bool
+    public static function isValidScope(string $scope): bool
     {
         $parts = explode(':', $scope);
         if (count($parts) != 2) {
@@ -50,7 +51,7 @@ class OAuth2
         return in_array($name, self::SCOPES) && in_array($rw, self::PERMISSIONS);
     }
 
-    public static function getScopes(string $scopesString) : array
+    public static function getScopes(string $scopesString): array
     {
         $ret = [];
         $scopes = explode(' ', $scopesString);

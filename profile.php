@@ -26,8 +26,8 @@ $messages = new Messages();
 $user = new User();
 $tplcfg = $user->getTemplateCfg();
 
-$id = isset($_GET['id'])      && is_numeric($_GET['id'])     ? $_GET['id']     : false; // intval below
-$pid = isset($_GET['pid'])     && is_numeric($_GET['pid'])    ? intval($_GET['pid'])    : false;
+$id = isset($_GET['id'])      && is_numeric($_GET['id']) ? $_GET['id'] : false; // intval below
+$pid = isset($_GET['pid'])     && is_numeric($_GET['pid']) ? intval($_GET['pid']) : false;
 $action = NERDZ\Core\Utils::actionValidator(!empty($_GET['action']) && is_string($_GET['action']) ? $_GET['action'] : false);
 
 $found = true;

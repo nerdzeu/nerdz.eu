@@ -1,4 +1,5 @@
 <?php
+
 /**
  *  RainTPL
  *  -------
@@ -15,6 +16,7 @@
  *  This file is released under GNU AGPL.
  *  Copyright Paolo Galeone, 2016. <nessuno@nerdz.eu>
  */
+
 namespace NERDZ\Core;
 
 require_once __DIR__.'/Autoload.class.php';
@@ -104,16 +106,16 @@ class RainTPL
 
     private static $config_name_sum = null;   // takes all the config to create the md5 of the file
 
-    const CACHE_EXPIRE_TIME = 1800; // default cache expire time
+    public const CACHE_EXPIRE_TIME = 1800; // default cache expire time
 
     // NERDZ common header for every compiled file
     // NOTE: /pages/common/vars.php is the only file that IS NOT included with require_once
     // since it can be included multiple time and must be re-evaluated every time.
     private static $common_header = '<?php '.
-                    'require_once $_SERVER[\'DOCUMENT_ROOT\'].\'/class/Autoload.class.php\';'.
-                    'require $_SERVER[\'DOCUMENT_ROOT\'].\'/pages/common/vars.php\';'.
-                    'if(!isset($user)) die("user not set");'.
-                    'extract($user->getTPL()->var, EXTR_OVERWRITE|EXTR_REFS);';
+        'require_once $_SERVER[\'DOCUMENT_ROOT\'].\'/class/Autoload.class.php\';'.
+        'require $_SERVER[\'DOCUMENT_ROOT\'].\'/pages/common/vars.php\';'.
+        'if(!isset($user)) die("user not set");'.
+        'extract($user->getTPL()->var, EXTR_OVERWRITE|EXTR_REFS);';
 
     public function __construct()
     {
@@ -173,12 +175,12 @@ class RainTPL
         // Cache is off and return_string is false, Rain just echo the template
         $user = new User();
         if (!$return_string) {
-            extract($this->var, EXTR_OVERWRITE|EXTR_REFS);
+            extract($this->var, EXTR_OVERWRITE | EXTR_REFS);
             require_once $this->tpl['compiled_filename'];
             unset($this->tpl);
         } else {
             ob_start();
-            extract($this->var, EXTR_OVERWRITE|EXTR_REFS);
+            extract($this->var, EXTR_OVERWRITE | EXTR_REFS);
             require_once $this->tpl['compiled_filename'];
             $raintpl_contents = ob_get_clean();
             unset($this->tpl);
@@ -734,7 +736,7 @@ class RainTPL
                                 preg_match('#\_[n|b]$|\_a(\[.+?\])?'.$arith.'$|key[0-9]+'.$arith.'$|value[0-9]+(\[.+?\])?'.$arith.'$|counter[0-9]+'.$arith.'$#i', "$php_var$extra_var") ? //match loop variables, template variable [ boolean: _b, array: _a, nerdz values n]
                                 (
                                     preg_match('#^\$banners_a#', "$php_var$extra_var") ?
-                                    "isset($php_var$extra_var) ? $php_var$extra_var : ''"  :
+                                    "isset($php_var$extra_var) ? $php_var$extra_var : ''" :
                                     "$php_var$extra_var"
                                 ) :
                                 "\$user->lang('".strtoupper(ltrim("$php_var$extra_var", '$'))."')"

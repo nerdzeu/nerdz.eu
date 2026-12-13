@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -28,19 +29,19 @@ class Notification
     private $cachekey;
     private $user;
 
-    const USER_COMMENT = 'profile_comments';
-    const USER_POST = 'new_post_on_profile';
-    const USER_FOLLOW = 'new_follower';
-    const USER_MENTION = 'new_mention_on_profile_post';
+    public const USER_COMMENT = 'profile_comments';
+    public const USER_POST = 'new_post_on_profile';
+    public const USER_FOLLOW = 'new_follower';
+    public const USER_MENTION = 'new_mention_on_profile_post';
 
-    const PROJECT_COMMENT = 'project_comments';
-    const PROJECT_POST = 'news_project';
-    const PROJECT_FOLLOW = 'new_project_follower';
-    const PROJECT_MEMBER = 'new_project_member';
-    const PROJECT_OWNER = 'you_are_the_new_project_owner';
-    const PROJECT_MENTION = 'new_mention_on_project_post';
+    public const PROJECT_COMMENT = 'project_comments';
+    public const PROJECT_POST = 'news_project';
+    public const PROJECT_FOLLOW = 'new_project_follower';
+    public const PROJECT_MEMBER = 'new_project_member';
+    public const PROJECT_OWNER = 'you_are_the_new_project_owner';
+    public const PROJECT_MENTION = 'new_mention_on_project_post';
 
-    const PREVIEW_LENGTH = 140;
+    public const PREVIEW_LENGTH = 140;
 
     public function __construct($group = true)
     {
@@ -78,44 +79,44 @@ class Notification
         }
 
         switch (trim(strtolower($what))) {
-        case 'users':
-            $c = $this->countUserComments();
-            break;
-        case 'posts':
-            $c = $this->countUserPosts();
-            break;
-        case 'projects':
-            $c = $this->countProjectComments();
-            break;
-        case 'projects_posts':
-            $c = $this->countProjectPosts();
-            break;
-        case 'follow':
-            $c = $this->countFollow();
-            break;
-        case 'projects_follow':
-            $c = $this->countProjectFollow();
-            break;
-        case 'projects_members':
-            $c = $this->countProjectMember();
-            break;
-        case 'projects_owner':
-            $c = $this->countProjectOwner();
-            break;
-        case 'mentions':
-            $c = $this->countMentions();
-            break;
-        case 'all':
-            $c = $this->countUserComments()   +
-                $this->countUserPosts()       +
-                $this->countProjectComments() +
-                $this->countProjectPosts()    +
-                $this->countFollow()          +
-                $this->countProjectFollow()   +
-                $this->countProjectMember()   +
-                $this->countProjectOwner()    +
-                $this->countMentions();
-            break;
+            case 'users':
+                $c = $this->countUserComments();
+                break;
+            case 'posts':
+                $c = $this->countUserPosts();
+                break;
+            case 'projects':
+                $c = $this->countProjectComments();
+                break;
+            case 'projects_posts':
+                $c = $this->countProjectPosts();
+                break;
+            case 'follow':
+                $c = $this->countFollow();
+                break;
+            case 'projects_follow':
+                $c = $this->countProjectFollow();
+                break;
+            case 'projects_members':
+                $c = $this->countProjectMember();
+                break;
+            case 'projects_owner':
+                $c = $this->countProjectOwner();
+                break;
+            case 'mentions':
+                $c = $this->countMentions();
+                break;
+            case 'all':
+                $c = $this->countUserComments()   +
+                    $this->countUserPosts()       +
+                    $this->countProjectComments() +
+                    $this->countProjectPosts()    +
+                    $this->countFollow()          +
+                    $this->countProjectFollow()   +
+                    $this->countProjectMember()   +
+                    $this->countProjectOwner()    +
+                    $this->countMentions();
+                break;
         }
 
         return $c;
@@ -292,46 +293,46 @@ class Notification
         }
 
         switch (trim(strtolower($what))) {
-        case 'users':
-            $ret = $this->getUserComments($del);
-            break;
-        case 'posts':
-            $ret = $this->getUserPosts($del);
-            break;
-        case 'projects':
-            $ret = $this->getProjectComments($del);
-            break;
-        case 'projects_posts':
-            $ret = $this->getProjectPosts($del);
-            break;
-        case 'follow':
-            $ret = $this->getUserFollowers($del);
-            break;
-        case 'projects_follow':
-            $ret = $this->getProjectFollowers($del);
-            break;
-        case 'projects_member':
-            $ret = $this->getProjectMember($del);
-            break;
-        case 'projects_owner':
-            $ret = $this->getProjectOwner($del);
-            break;
-        case 'mentions':
-            $ret = $this->getMentions();
-            break;
-        case 'all':
-            $ret = array_merge(
-                $this->getUserComments($del),
-                $this->getUserPosts($del),
-                $this->getProjectComments($del),
-                $this->getProjectPosts($del),
-                $this->getUserFollowers($del),
-                $this->getProjectFollowers($del),
-                $this->getProjectMember($del),
-                $this->getProjectOwner($del),
-                $this->getMentions($del)
-            );
-            break;
+            case 'users':
+                $ret = $this->getUserComments($del);
+                break;
+            case 'posts':
+                $ret = $this->getUserPosts($del);
+                break;
+            case 'projects':
+                $ret = $this->getProjectComments($del);
+                break;
+            case 'projects_posts':
+                $ret = $this->getProjectPosts($del);
+                break;
+            case 'follow':
+                $ret = $this->getUserFollowers($del);
+                break;
+            case 'projects_follow':
+                $ret = $this->getProjectFollowers($del);
+                break;
+            case 'projects_member':
+                $ret = $this->getProjectMember($del);
+                break;
+            case 'projects_owner':
+                $ret = $this->getProjectOwner($del);
+                break;
+            case 'mentions':
+                $ret = $this->getMentions();
+                break;
+            case 'all':
+                $ret = array_merge(
+                    $this->getUserComments($del),
+                    $this->getUserPosts($del),
+                    $this->getProjectComments($del),
+                    $this->getProjectPosts($del),
+                    $this->getUserFollowers($del),
+                    $this->getProjectFollowers($del),
+                    $this->getProjectMember($del),
+                    $this->getProjectOwner($del),
+                    $this->getMentions($del)
+                );
+                break;
         }
         usort($ret, array(__CLASS__, 'echoSort'));
 
@@ -347,7 +348,7 @@ class Notification
     {
         extract($params);
         $post = !empty($post) ? $post : false;
-        $row = !empty($row)  ? $row  : false;
+        $row = !empty($row) ? $row : false;
 
         $ret = [];
         if (!$row) {
@@ -905,41 +906,41 @@ class Notification
         $queries = [];
 
         switch ($type) {
-        case static::USER_COMMENT:
-        case static::USER_POST:
-        case static::USER_MENTION:
-            if (!$hpid) {
-                return false;
-            }
-            $queries[] = ['UPDATE "comments_notify" SET "to_notify" = FALSE WHERE "to" = :me AND "hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
-            $queries[] = ['UPDATE "posts_notify" SET "to_notify" = FALSE WHERE "to" = :me AND "hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
-            $queries[] = ['UPDATE "mentions" SET "to_notify" = FALSE WHERE "to" = :me AND "u_hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
-            break;
-        case static::PROJECT_COMMENT:
-        case static::PROJECT_POST:
-        case static::PROJECT_MENTION:
-            if (!$hpid) {
-                return false;
-            }
-            $queries[] = ['UPDATE "groups_comments_notify" SET "to_notify" = FALSE WHERE "to" = :me AND "hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
-            $queries[] = ['UPDATE "groups_notify" SET "to_notify" = FALSE WHERE "to" = :me AND "hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
-            $queries[] = ['UPDATE "mentions" SET "to_notify" = FALSE WHERE "to" = :me AND "g_hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
-            break;
-        case static::USER_FOLLOW:
-            $queries[] = ['UPDATE "followers" SET "to_notify" = FALSE WHERE "to" = :me AND "from" = :from AND "to_notify"', [':me' => $me, ':from' => $from]];
-            break;
-        case static::PROJECT_FOLLOW:
-            $queries[] = ['UPDATE "groups_followers" SET "to_notify" = FALSE WHERE "from" = :from AND "to" = :to AND "to_notify"
+            case static::USER_COMMENT:
+            case static::USER_POST:
+            case static::USER_MENTION:
+                if (!$hpid) {
+                    return false;
+                }
+                $queries[] = ['UPDATE "comments_notify" SET "to_notify" = FALSE WHERE "to" = :me AND "hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
+                $queries[] = ['UPDATE "posts_notify" SET "to_notify" = FALSE WHERE "to" = :me AND "hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
+                $queries[] = ['UPDATE "mentions" SET "to_notify" = FALSE WHERE "to" = :me AND "u_hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
+                break;
+            case static::PROJECT_COMMENT:
+            case static::PROJECT_POST:
+            case static::PROJECT_MENTION:
+                if (!$hpid) {
+                    return false;
+                }
+                $queries[] = ['UPDATE "groups_comments_notify" SET "to_notify" = FALSE WHERE "to" = :me AND "hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
+                $queries[] = ['UPDATE "groups_notify" SET "to_notify" = FALSE WHERE "to" = :me AND "hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
+                $queries[] = ['UPDATE "mentions" SET "to_notify" = FALSE WHERE "to" = :me AND "g_hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
+                break;
+            case static::USER_FOLLOW:
+                $queries[] = ['UPDATE "followers" SET "to_notify" = FALSE WHERE "to" = :me AND "from" = :from AND "to_notify"', [':me' => $me, ':from' => $from]];
+                break;
+            case static::PROJECT_FOLLOW:
+                $queries[] = ['UPDATE "groups_followers" SET "to_notify" = FALSE WHERE "from" = :from AND "to" = :to AND "to_notify"
                 AND "to" IN (SELECT "to" FROM "groups_owners" WHERE "from" = :me)', [':me' => $me, ':from' => $from, ':to' => $to]];
-            break;
-        case static::PROJECT_MEMBER:
-            $queries[] = ['UPDATE "groups_members" SET "to_notify" = FALSE WHERE "from" = :me AND "to" = :to AND "to_notify"', [':me' => $me, ':to' => $to]];
-            break;
-        case static::PROJECT_OWNER:
-            $queries[] = ['UPDATE "groups_owners" SET "to_notify" = FALSE WHERE "from" = :me AND "to" = :to AND "to_notify"', [':me' => $me, ':to' => $to]];
-            break;
-        default:
-            return false;
+                break;
+            case static::PROJECT_MEMBER:
+                $queries[] = ['UPDATE "groups_members" SET "to_notify" = FALSE WHERE "from" = :me AND "to" = :to AND "to_notify"', [':me' => $me, ':to' => $to]];
+                break;
+            case static::PROJECT_OWNER:
+                $queries[] = ['UPDATE "groups_owners" SET "to_notify" = FALSE WHERE "from" = :me AND "to" = :to AND "to_notify"', [':me' => $me, ':to' => $to]];
+                break;
+            default:
+                return false;
         }
 
         // what is about to be read goes to the history, like the notifications read all at once

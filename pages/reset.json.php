@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -28,10 +29,10 @@ use NERDZ\Core\IpUtils;
 $user = new User();
 $cptcka = new Captcha();
 
-$captcha = isset($_POST['captcha'])  ? $_POST['captcha']     : false;
-$email = isset($_POST['email'])    ? trim($_POST['email']) : false;
-$password = isset($_POST['password']) ? $_POST['password']    : false;
-$token = isset($_POST['token'])    ? $_POST['token']       : false;
+$captcha = isset($_POST['captcha']) ? $_POST['captcha'] : false;
+$email = isset($_POST['email']) ? trim($_POST['email']) : false;
+$password = isset($_POST['password']) ? $_POST['password'] : false;
+$token = isset($_POST['token']) ? $_POST['token'] : false;
 $key = isset($_POST['key']) && is_numeric($_POST['key']) ? $_POST['key'] : false;
 
 if ($email !== false && $captcha !== false) { // 1st step
@@ -123,10 +124,10 @@ if ($email !== false && $captcha !== false) { // 1st step
 } elseif ($password !== false && $token !== false && $key !== false) {
     //3rd step
     switch (Security::passwordControl($password)) {
-    case 'PASSWORD_SHORT':
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('PASSWORD_SHORT')."\n".$user->lang('MIN_LENGTH').': '.Config\MIN_LENGTH_PASS));
-    case 'PASSWORD_LONG':
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('PASSWORD_LONG')));
+        case 'PASSWORD_SHORT':
+            die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('PASSWORD_SHORT')."\n".$user->lang('MIN_LENGTH').': '.Config\MIN_LENGTH_PASS));
+        case 'PASSWORD_LONG':
+            die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('PASSWORD_LONG')));
     }
 
     if (!($obj = Db::query(

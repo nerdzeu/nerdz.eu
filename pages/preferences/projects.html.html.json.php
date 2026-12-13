@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -41,48 +42,48 @@ if (!NERDZ\Core\Security::csrfControl(isset($_POST['tok']) ? $_POST['tok'] : 0))
 }
 
 switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
-case 'del':
-    $capt = new Captcha();
+    case 'del':
+        $capt = new Captcha();
 
-    if (!($capt->check(isset($_POST['captcha']) ? $_POST['captcha'] : ''))) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': '.$user->lang('CAPTCHA')));
-    }
-
-    if (Db::NO_ERRNO != Db::query(
-        [
-            'DELETE FROM "groups" WHERE "counter" = :id',
-            [
-                ':id' => $id,
-            ],
-        ],
-        Db::FETCH_ERRNO
-    )) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
-    }
-    break;
-
-case 'update':
-    //validate fields
-    require_once $_SERVER['DOCUMENT_ROOT'].'/pages/common/validateproject.php';
-
-    // Members
-    $_POST['members'] = isset($_POST['members']) ? $_POST['members'] : '';
-
-    $oldmem = $project->getMembers($id);
-
-    $m = array_filter(array_unique(explode("\n", $_POST['members'])));
-    $newmem = [];
-    $userMap = [];
-    foreach ($m as $v) {
-        $username = trim($v);
-        $uid = $user->getId($username);
-        if (is_numeric($uid) && $uid > 0) {
-            $newmem[] = $uid;
-            $userMap[$uid] = $username;
-        } else {
-            die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': Invalid member - '.$v));
+        if (!($capt->check(isset($_POST['captcha']) ? $_POST['captcha'] : ''))) {
+            die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': '.$user->lang('CAPTCHA')));
         }
-    }
+
+        if (Db::NO_ERRNO != Db::query(
+            [
+                'DELETE FROM "groups" WHERE "counter" = :id',
+                [
+                    ':id' => $id,
+                ],
+            ],
+            Db::FETCH_ERRNO
+        )) {
+            die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
+        }
+        break;
+
+    case 'update':
+        //validate fields
+        require_once $_SERVER['DOCUMENT_ROOT'].'/pages/common/validateproject.php';
+
+        // Members
+        $_POST['members'] = isset($_POST['members']) ? $_POST['members'] : '';
+
+        $oldmem = $project->getMembers($id);
+
+        $m = array_filter(array_unique(explode("\n", $_POST['members'])));
+        $newmem = [];
+        $userMap = [];
+        foreach ($m as $v) {
+            $username = trim($v);
+            $uid = $user->getId($username);
+            if (is_numeric($uid) && $uid > 0) {
+                $newmem[] = $uid;
+                $userMap[$uid] = $username;
+            } else {
+                die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': Invalid member - '.$v));
+            }
+        }
 
         //members to add
         $toadd = array_diff($newmem, $oldmem);
@@ -141,8 +142,8 @@ case 'update':
             die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
         }
         break;
-default:
-    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
-    break;
+    default:
+        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
+        break;
 }
 die(NERDZ\Core\Utils::JSONResponse('ok', 'OK'));

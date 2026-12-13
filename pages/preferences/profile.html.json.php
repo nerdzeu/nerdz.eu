@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -35,18 +36,18 @@ if (!$user->isLogged()) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('REGISTER')));
 }
 
-$userData['biography'] = isset($_POST['biography'])  ? trim($_POST['biography'])               : '';
-$userData['quotes'] = isset($_POST['quotes'])     ? trim($_POST['quotes'])                     : '';
-$userData['website'] = isset($_POST['website'])    ? strip_tags(trim($_POST['website']))       : '';
-$userData['jabber'] = isset($_POST['jabber'])     ? trim($_POST['jabber'])                     : '';
-$userData['telegram'] = isset($_POST['telegram'])      ? trim($_POST['telegram'])                       : '';
-$userData['facebook'] = isset($_POST['facebook'])   ? trim($_POST['facebook'])                 : '';
-$userData['twitter'] = isset($_POST['twitter'])    ? trim($_POST['twitter'])                   : '';
-$userData['steam'] = isset($_POST['steam'])      ? trim($_POST['steam'])                       : '';
-$userData['skype'] = isset($_POST['skype'])      ? trim($_POST['skype'])                       : '';
-$userData['github'] = isset($_POST['github'])     ? trim($_POST['github'])                     : '';
+$userData['biography'] = isset($_POST['biography']) ? trim($_POST['biography']) : '';
+$userData['quotes'] = isset($_POST['quotes']) ? trim($_POST['quotes']) : '';
+$userData['website'] = isset($_POST['website']) ? strip_tags(trim($_POST['website'])) : '';
+$userData['jabber'] = isset($_POST['jabber']) ? trim($_POST['jabber']) : '';
+$userData['telegram'] = isset($_POST['telegram']) ? trim($_POST['telegram']) : '';
+$userData['facebook'] = isset($_POST['facebook']) ? trim($_POST['facebook']) : '';
+$userData['twitter'] = isset($_POST['twitter']) ? trim($_POST['twitter']) : '';
+$userData['steam'] = isset($_POST['steam']) ? trim($_POST['steam']) : '';
+$userData['skype'] = isset($_POST['skype']) ? trim($_POST['skype']) : '';
+$userData['github'] = isset($_POST['github']) ? trim($_POST['github']) : '';
 $userData['userscript'] = isset($_POST['userscript']) ? strip_tags(trim($_POST['userscript'])) : '';
-$userData['dateformat'] = isset($_POST['dateformat']) ? trim($_POST['dateformat'])             : '';
+$userData['dateformat'] = isset($_POST['dateformat']) ? trim($_POST['dateformat']) : '';
 
 foreach ($userData as $key => $val) {
     $userData[$key] = trim(htmlspecialchars($val, ENT_QUOTES, 'UTF-8'));
@@ -85,7 +86,7 @@ if (!empty($userData['facebook']) &&
     !preg_match('#^https?://(([a-z]{2}\-[a-z]{2})|www)\.facebook\.com/profile\.php\?id\=([0-9]+)#i', $userData['facebook']) &&
     !preg_match('#^https?://(([a-z]{2}\-[a-z]{2})|www)\.facebook\.com/([a-z0-9_\-\.]+)#i', $userData['facebook'])
     )
-  ) {
+) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': Facebook URL'));
 }
 
@@ -138,7 +139,7 @@ if (
         ],
         Db::FETCH_ERRNO
     )
-    ) {
+) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
 }
 
@@ -175,7 +176,7 @@ if ($closed) {
 
 $_SESSION['dateformat'] = $userData['dateformat'];
 
-$userData['interests'] = isset($_POST['interests'])     ? trim($_POST['interests'])            : '';
+$userData['interests'] = isset($_POST['interests']) ? trim($_POST['interests']) : '';
 if (isset($userData["interests"])) {
     $old = $user->getInterests($_SESSION['id']);
     $new = [];

@@ -12,7 +12,7 @@ $scopeStr = implode(' ', $scopes);
 $scope_descr = array_map([$user, 'lang'], OAuth2::getScopes($scopeStr));
 $vals['scopes_a'] = [];
 $len = count($scopes);
-for ($i=0;$i<$len;++$i) {
+for ($i = 0;$i < $len;++$i) {
     $scope = $scopes[$i];
     $vals["scopes_a"][$scope] = $scope_descr[$i];
 }

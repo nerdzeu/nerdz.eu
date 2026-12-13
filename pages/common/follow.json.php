@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -29,13 +30,13 @@ if (empty($_POST['id']) || !is_numeric($_POST['id'])) {
 $prj = isset($prj);
 
 switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
-case 'del':
-    die(NERDZ\Core\Utils::jsonDbResponse($user->defollow($_POST['id'], $prj)));
-    break;
-case 'add':
-    die(NERDZ\Core\Utils::jsonDbResponse($user->follow($_POST['id'], $prj)));
-    break;
-default:
-    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
-    break;
+    case 'del':
+        die(NERDZ\Core\Utils::jsonDbResponse($user->defollow($_POST['id'], $prj)));
+        break;
+    case 'add':
+        die(NERDZ\Core\Utils::jsonDbResponse($user->follow($_POST['id'], $prj)));
+        break;
+    default:
+        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
+        break;
 }

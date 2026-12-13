@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -158,7 +159,7 @@ class Security
                 ],
                 Db::FETCH_ERRNO
             )
-            ) {
+        ) {
             return false;
         }
 

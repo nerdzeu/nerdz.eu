@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -33,15 +34,15 @@ if (!$user->isLogged()) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('REGISTER')));
 }
 
-$interest = isset($_POST['interest'])  ? trim($_POST['interest']) : '';
+$interest = isset($_POST['interest']) ? trim($_POST['interest']) : '';
 
 switch (isset($_GET['action']) ? strtolower(trim($_GET['action'])) : '') {
-case 'add':
-    die(NERDZ\Core\Utils::jsonDbResponse($user->addInterest($interest)));
+    case 'add':
+        die(NERDZ\Core\Utils::jsonDbResponse($user->addInterest($interest)));
 
-case 'del':
-    die(NERDZ\Core\Utils::jsonDbResponse($user->deleteInterest($interest)));
+    case 'del':
+        die(NERDZ\Core\Utils::jsonDbResponse($user->deleteInterest($interest)));
 
-default:
-    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
+    default:
+        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
 }

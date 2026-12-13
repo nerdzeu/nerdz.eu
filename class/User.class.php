@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -479,7 +480,7 @@ class User
 
         if (!($stmt = Db::query(
             [
-                'SELECT "username" FROM "followers" f JOIN "users" u ON f.to = u.counter WHERE "from" = :id '.($startsWith !== '' ?  ' AND u.username ILIKE :startsWith ' : '').'ORDER BY u.username'.($limit !== 0 ? " LIMIT {$limit}" : ''),
+                'SELECT "username" FROM "followers" f JOIN "users" u ON f.to = u.counter WHERE "from" = :id '.($startsWith !== '' ? ' AND u.username ILIKE :startsWith ' : '').'ORDER BY u.username'.($limit !== 0 ? " LIMIT {$limit}" : ''),
                 array_merge(
                     $startsWith !== '' ? [':startsWith' => "{$startsWith}%"] : [],
                     [
@@ -996,7 +997,7 @@ class User
                 ],
                 Db::ROW_COUNT
             ) > 0
-            ;
+        ;
     }
 
     public function hasLurked($post, $project = false)
@@ -1015,7 +1016,7 @@ class User
                 ],
                 Db::ROW_COUNT
             ) > 0
-            ;
+        ;
     }
 
     public function hasBookmarked($post, $project = false)
@@ -1034,7 +1035,7 @@ class User
                 ],
                 Db::ROW_COUNT
             ) > 0
-            ;
+        ;
     }
 
     public function getWhitelist($id)
@@ -1166,7 +1167,7 @@ class User
     }
 
     // template for guests (and fallback): Nerdz Minimal
-    const DEFAULT_TEMPLATE = '1';
+    public const DEFAULT_TEMPLATE = '1';
 
     public function getMobileTemplate($id = null)
     {

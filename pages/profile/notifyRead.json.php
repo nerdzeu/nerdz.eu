@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -40,14 +41,14 @@ $num = function ($k) {
 };
 
 switch (isset($_GET['action']) ? strtolower(trim($_GET['action'])) : '') {
-case 'one':
-    $ok = $notification->markRead(isset($_POST['type']) ? trim($_POST['type']) : '', $num('hpid'), $num('from'), $num('to'));
-    break;
-case 'all':
-    $ok = $notification->markAllRead();
-    break;
-default:
-    $ok = false;
+    case 'one':
+        $ok = $notification->markRead(isset($_POST['type']) ? trim($_POST['type']) : '', $num('hpid'), $num('from'), $num('to'));
+        break;
+    case 'all':
+        $ok = $notification->markAllRead();
+        break;
+    default:
+        $ok = false;
 }
 
 if (!$ok) {

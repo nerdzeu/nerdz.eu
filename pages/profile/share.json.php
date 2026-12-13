@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -32,9 +33,9 @@ if (!NERDZ\Core\Security::refererControl()) {
     die(NERDZ\Core\Utils::JSONResponse('error', 'No SPAM/BOT'));
 }
 
-$url = empty($_POST['url'])     ? false : trim($_POST['url']);
+$url = empty($_POST['url']) ? false : trim($_POST['url']);
 $comment = empty($_POST['comment']) ? false : trim($_POST['comment']);
-$to = empty($_POST['to'])      ? false : trim($_POST['to']);
+$to = empty($_POST['to']) ? false : trim($_POST['to']);
 
 if (!$url || !Utils::isValidURL($url)) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('INVALID_URL')));

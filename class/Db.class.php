@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -28,15 +29,15 @@ class Db
     private static $instance;
     public $dbh;
 
-    const NO_ERRSTR = '';
-    const NO_ERRNO = -1;
+    public const NO_ERRSTR = '';
+    public const NO_ERRNO = -1;
 
-    const FETCH_OBJ = 1;
-    const FETCH_STMT = 2;
-    const FETCH_ERRNO = 3;
-    const ROW_COUNT = 4;
-    const NO_RETURN = 5;
-    const FETCH_ERRSTR = 6;
+    public const FETCH_OBJ = 1;
+    public const FETCH_STMT = 2;
+    public const FETCH_ERRNO = 3;
+    public const ROW_COUNT = 4;
+    public const NO_RETURN = 5;
+    public const FETCH_ERRSTR = 6;
 
     private function __construct()
     {
@@ -132,20 +133,20 @@ class Db
         }
 
         switch ($action) {
-        case static::FETCH_ERRNO:
-            return static::NO_ERRNO;
+            case static::FETCH_ERRNO:
+                return static::NO_ERRNO;
 
-        case static::FETCH_STMT:
-            return $stmt;
+            case static::FETCH_STMT:
+                return $stmt;
 
-        case static::FETCH_OBJ:
-            return ($all === false) ? $stmt->fetch(PDO::FETCH_OBJ) : $stmt->fetchAll(PDO::FETCH_OBJ);
+            case static::FETCH_OBJ:
+                return ($all === false) ? $stmt->fetch(PDO::FETCH_OBJ) : $stmt->fetchAll(PDO::FETCH_OBJ);
 
-        case static::ROW_COUNT:
-            return $stmt->rowCount();
+            case static::ROW_COUNT:
+                return $stmt->rowCount();
 
-        case static::NO_RETURN:
-            return true;
+            case static::NO_RETURN:
+                return true;
         }
 
         return false;

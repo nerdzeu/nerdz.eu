@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -78,19 +79,19 @@ if ((isset($id) || isset($gid)) && isset($pid)) {
 $codes = $user->getCodes($o->message);
 if (isset($codes[$ncode]['code']) && isset($codes[$ncode]['lang'])) {
     switch (strtolower(trim($codes[$ncode]['lang']))) {
-    case 'js':
-    case 'javascript':
-    case 'jquery':
-        header('Content-type: application/javascript; charset=utf-8');
-        break;
+        case 'js':
+        case 'javascript':
+        case 'jquery':
+            header('Content-type: application/javascript; charset=utf-8');
+            break;
 
-    case 'css':
-        header('Content-Type: text/css; charset=utf-8');
-        break;
+        case 'css':
+            header('Content-Type: text/css; charset=utf-8');
+            break;
 
-    default:
-        header('Content-Type: text/plain; charset=utf-8');
-        break;
+        default:
+            header('Content-Type: text/plain; charset=utf-8');
+            break;
     }
     die(html_entity_decode($codes[$ncode]['code'], ENT_QUOTES, 'UTF-8'));
 }

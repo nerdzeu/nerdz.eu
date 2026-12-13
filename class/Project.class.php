@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -265,7 +266,7 @@ class Project
             $ret[$i]['time_n'] = $this->user->getTime($objs[$i]->time);
             $ret[$i]['pid_n'] = $objs[$i]->pid;
             $ret[$i]['postto_n'] = $name;
-            $ret[$i]['link_n'] = $link.($objs[$i]->pid ?$objs[$i]->pid : '');
+            $ret[$i]['link_n'] = $link.($objs[$i]->pid ? $objs[$i]->pid : '');
         }
 
         return $ret;
