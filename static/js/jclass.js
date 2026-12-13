@@ -291,6 +291,32 @@ N.json = function()
             done(d);
         });
     };
+
+    /**
+     * Mark a notification as read (the ones about the same post, together)
+     * @parameters: {type, hpid} for posts, comments and mentions; {type, from, to} for the others
+     * done gets the response; on success its message is the new unread count
+     */
+    this.markNotificationRead = function(jObj, done)
+    {
+        N.json.post('/pages/profile/notifyRead.json.php?action=one', jObj, function(d) {
+            if (d.status == 'ok')
+                $(document).trigger ('nerdz_internal:set_count', [ 'notification', d.message ]);
+            done(d);
+        });
+    };
+
+    /**
+     * Mark every notification as read
+     */
+    this.markAllNotificationsRead = function(done)
+    {
+        N.json.post('/pages/profile/notifyRead.json.php?action=all', {}, function(d) {
+            if (d.status == 'ok')
+                $(document).trigger ('nerdz_internal:set_count', [ 'notification', d.message ]);
+            done(d);
+        });
+    };
 };
 
 N.json = new N.json();
@@ -1050,7 +1076,10 @@ N.html = function()
      */
     this.getNotifications = function(done, doNotDelete)
     {
-        var datJson = ( typeof doNotDelete !== 'undefined' && doNotDelete === true ) ? { doNotDelete: true } : {};
+        // doNotDelete: true, or 'keepUnread' to get the unread ones, flagged, above the history,
+        // leaving them unread until N.json.markNotificationRead
+        var datJson = doNotDelete === 'keepUnread' ? { keepUnread: true } :
+            ( typeof doNotDelete !== 'undefined' && doNotDelete === true ) ? { doNotDelete: true } : {};
         this.post('/pages/profile/notify.html.php', datJson, function(d) {
             done(d);
         });
