@@ -42,7 +42,7 @@ jobs:
         with:
           php-version: '8.5'
           coverage: none
-          extensions: curl, filter, mbstring, openssl, pdo, pdo_pgsql, session
+          extensions: apcu, curl, filter, gd, mbstring, openssl, pdo, pdo_pgsql, session
 
       # composer.lock is not versioned: cache the downloads, keyed on composer.json
       - id: composer-cache

@@ -26,6 +26,8 @@ composer install
 composer ci
 ```
 
+`composer.json` lists the PHP extensions the site needs (apcu, gd, pdo_pgsql, ...). To run the checks on a PHP that lacks some of them, install with `composer install --ignore-platform-reqs`.
+
 `composer ci` runs, in order:
 
 | Script             | Tool                                                                                   | What it checks                                    |

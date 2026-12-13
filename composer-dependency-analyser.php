@@ -24,4 +24,11 @@ return $config
     ->ignoreErrorsOnPackages(
         ['guzzlehttp/guzzle', 'http-interop/http-factory-guzzle'],
         [ErrorType::UNUSED_DEPENDENCY]
+    )
+    // pdo_pgsql is only selected by the 'pgsql:' DSN in Db. apcu and gd are
+    // used, but the analyser can see an extension's functions only when it is
+    // loaded: a PHP without them would report them unused.
+    ->ignoreErrorsOnExtensions(
+        ['ext-pdo_pgsql', 'ext-apcu', 'ext-gd'],
+        [ErrorType::UNUSED_DEPENDENCY]
     );
