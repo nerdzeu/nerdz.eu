@@ -14,68 +14,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  lint:
-    # One job per PHP version composer.json allows (only the production one,
-    # 8.5, for now): installing from composer.lock proves the lock works there.
-    name: Install and syntax (PHP ${{ matrix.php }})
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        php: ['8.5']
-    steps:
-      - uses: actions/checkout@v5
-
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ matrix.php }}
-          coverage: none
-          extensions: apcu, curl, filter, gd, mbstring, openssl, pdo, pdo_pgsql, session
-
-      - id: composer-cache
-        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/cache@v4
-        with:
-          path: ${{ steps.composer-cache.outputs.dir }}
-          key: composer-${{ matrix.php }}-${{ hashFiles('composer.lock') }}
-          restore-keys: composer-${{ matrix.php }}-
-
-      - run: composer install --no-interaction --no-progress --prefer-dist
-
-      - run: composer lint
-
   checks:
-    name: Static analysis
+    name: Checks (PHP 8.6)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.5'
-          coverage: none
-          extensions: apcu, curl, filter, gd, mbstring, openssl, pdo, pdo_pgsql, session
-
-      - id: composer-cache
-        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/cache@v4
-        with:
-          path: ${{ steps.composer-cache.outputs.dir }}
-          key: composer-8.5-${{ hashFiles('composer.lock') }}
-          restore-keys: composer-8.5-
-
-      - run: composer install --no-interaction --no-progress --prefer-dist
+      # tools/Dockerfile: the PHP 8.6 image that `tools/ci.sh` also uses locally
+      - name: Build the PHP image and install from composer.lock
+        run: tools/ci.sh -- install
 
       # the same checks as `composer ci`, one step each for readable logs
       - name: Validate composer.json and composer.lock
-        run: composer validate --strict --no-check-publish
+        run: tools/ci.sh -- validate --strict --no-check-publish
       - name: Security audit
-        run: composer audit --locked
+        run: tools/ci.sh -- audit --locked
+      - name: Syntax
+        run: tools/ci.sh lint
       - name: Coding style (PSR-12)
-        run: composer cs
+        run: tools/ci.sh cs
+      - name: Rector (PHP 8.6 features)
+        run: tools/ci.sh rector
       - name: PHPStan
-        run: composer analyse -- --error-format=github
+        run: tools/ci.sh analyse -- --error-format=github
       - name: Composer dependencies
-        run: composer deps
+        run: tools/ci.sh deps

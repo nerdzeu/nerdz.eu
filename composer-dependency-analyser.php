@@ -25,14 +25,16 @@ return $config
         __DIR__.'/tools',
         __DIR__.'/.php-cs-fixer.dist.php',
         __DIR__.'/composer-dependency-analyser.php',
+        __DIR__.'/rector.php',
     ])
     // The project's own classes and the constants Config defines at runtime
     // are loaded by class/Autoload.class.php, not by Composer.
     ->ignoreUnknownClassesRegex('~^NERDZ\\\\Core\\\\~')
     // knplabs/github-api finds its HTTP client through php-http/discovery:
-    // Guzzle and its PSR-17 factories are that client, never referenced by name.
+    // Guzzle (and the PSR-17 factory in guzzlehttp/psr7) is that client, never
+    // referenced by name.
     ->ignoreErrorsOnPackages(
-        ['guzzlehttp/guzzle', 'http-interop/http-factory-guzzle'],
+        ['guzzlehttp/guzzle'],
         [ErrorType::UNUSED_DEPENDENCY]
     )
     ->ignoreErrorsOnExtensions($unseenExtensions, [ErrorType::UNUSED_DEPENDENCY]);

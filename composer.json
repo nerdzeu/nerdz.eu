@@ -2,7 +2,7 @@
     "config": {
         "vendor-dir": "./class/vendor/",
         "platform": {
-            "php": "8.5.0"
+            "php": "8.6.0"
         },
         "allow-plugins": {
             "php-http/discovery": true
@@ -11,7 +11,7 @@
     "name": "nerdzeu/nerdz.eu",
     "description": "A mix between a forum and a social network",
     "require": {
-        "php": ">=8.5",
+        "php": ">=8.6",
         "ext-apcu": "*",
         "ext-curl": "*",
         "ext-filter": "*",
@@ -25,8 +25,7 @@
         "voku/html-min": "dev-master",
         "matthiasmullie/minify": "dev-master",
         "knplabs/github-api": "^3.0",
-        "guzzlehttp/guzzle": "^7.0.1",
-        "http-interop/http-factory-guzzle": "^1.0"
+        "guzzlehttp/guzzle": "^8.7"
     },
     "license": "AGPL-3.0-or-later",
     "authors": [
@@ -43,7 +42,8 @@
         "php-parallel-lint/php-parallel-lint": "^1.4",
         "phpstan/phpstan": "^2.4",
         "phpstan/phpstan-deprecation-rules": "^2.0",
-        "shipmonk/composer-dependency-analyser": "^1.8"
+        "shipmonk/composer-dependency-analyser": "^1.8",
+        "rector/rector": "^2.9"
     },
     "prefer-stable": true,
     "scripts": {
@@ -52,11 +52,14 @@
         "cs-fix": "php-cs-fixer fix",
         "analyse": "phpstan analyse --memory-limit=1G",
         "deps": "composer-dependency-analyser",
+        "rector": "rector process --dry-run",
+        "rector-fix": "rector process",
         "ci": [
             "@composer validate --strict --no-check-publish",
             "@composer audit --locked",
             "@lint",
             "@cs",
+            "@rector",
             "@analyse",
             "@deps"
         ]
@@ -67,6 +70,8 @@
         "cs-fix": "Fix the coding style (PSR-12)",
         "analyse": "Run PHPStan static analysis",
         "deps": "Find unused, missing and shadow Composer dependencies",
+        "rector": "Check that the code uses the PHP 8.6 features Rector knows",
+        "rector-fix": "Rewrite the code to use them",
         "ci": "Run every check the CI runs"
     }
 }
