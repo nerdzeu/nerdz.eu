@@ -23,6 +23,13 @@ use NERDZ\Core\Utils;
 use NERDZ\Core\System;
 use NERDZ\Core\User;
 
+/**
+ * Provided by the script that includes this file.
+ *
+ * @var \NERDZ\Core\User $user
+ * @var array<string, mixed> $headers
+ */
+
 // Displays the stuff contained in the <head> tag.
 // Disable DNS prefetching to avoid tracking issues
 ?>
@@ -31,7 +38,7 @@ use NERDZ\Core\User;
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <?php
 $logged = $user->isLogged();
-$uagdata = (new Browser(isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : ''))->getArray();
+$uagdata = new Browser($_SERVER['HTTP_USER_AGENT'] ?? '')->getArray();
 $tno = $user->getTemplate();
 /* BEGIN MOBILE_META_TAGS */
 if (User::isOnMobileHost()) {
@@ -54,10 +61,10 @@ if (User::isOnMobileHost()) {
     <link rel="manifest" href="<?php echo $static_domain; ?>/static/webapp/manifest.json" />
     <?php
 } else {
-        ?>
+    ?>
     <link rel="icon" type="image/x-icon" href="<?php echo $static_domain; ?>/static/images/favicon.ico" />
 <?php
-    } /* END FAVICON */
+} /* END FAVICON */
 ?>
 <link rel="image_src" href="<?php echo $static_domain;?>/static/images/N.png">
 <link rel="stylesheet" type="text/css" href="<?php echo $static_domain;?>/static/css/pgwmodal.min.css" />
@@ -114,7 +121,7 @@ echo $tracking;
 /* BEGIN NERDZ_STATIC_DATA */
 ?>
 <script>
-N.static = <?=json_encode(isset($headers['js']['staticData']) ? $headers['js']['staticData'] : [], JSON_HEX_TAG)?>;
+N.static = <?=json_encode($headers['js']['staticData'] ?? [], JSON_HEX_TAG)?>;
 <?php
 /* END NERDZ_STATIC_DATA */
 /* BEGIN BLACKLIST_STUFF */
@@ -138,6 +145,6 @@ if ($logged && isset($blistcss)) {
     echo substr($blistcss, 0, -1), '{border:1px solid #FF0000}</style>';
 }
 /* END BLACKLIST_STUFF */
-if ($logged && (($o = Db::query(array('SELECT "userscript" FROM "profiles" WHERE "counter" = ?', array($_SESSION['id'])), Db::FETCH_OBJ))) && !empty($o->userscript)) {
+if ($logged && (($o = Db::query(['SELECT "userscript" FROM "profiles" WHERE "counter" = ?', [$_SESSION['id']]], Db::FETCH_OBJ))) && !empty($o->userscript)) {
     echo '<script src="',html_entity_decode($o->userscript, ENT_QUOTES, 'UTF-8'),'"></script>';
 }

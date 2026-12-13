@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -24,7 +25,7 @@ if (!isset($prj, $path)) {
 
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
 
-ob_start(array('NERDZ\\Core\\Utils', 'minifyHTML'));
+ob_start(\NERDZ\Core\Utils::minifyHTML(...));
 
 $user = new NERDZ\Core\User();
 $messages = new NERDZ\Core\Messages();
@@ -33,7 +34,7 @@ $logged = $user->isLogged();
 
 // boards
 $id = isset($_POST['id']) && is_numeric($_POST['id']) ? $_POST['id'] : false;
-$limit = isset($_POST['limit']) ? NERDZ\Core\Security::limitControl($_POST['limit'], 10)     : 10;
+$limit = isset($_POST['limit']) ? NERDZ\Core\Security::limitControl($_POST['limit'], 10) : 10;
 $beforeHpid = isset($_POST['hpid']) && is_numeric($_POST['hpid']) ? $_POST['hpid'] : false;
 
 // homepage
@@ -41,7 +42,7 @@ if (isset($_POST['onlyfollowed'])) {
     $lang = false;
     $onlyfollowed = true;
 } else {
-    $lang = isset($_POST['lang']) ? $_POST['lang'] : false;
+    $lang = $_POST['lang'] ?? false;
     $onlyfollowed = false;
 }
 
@@ -64,11 +65,11 @@ $vals['list_a'] = $messages->$method(
         ['id' => $id],
         ['project' => $prj],
         ['truncate' => true], // always truncate in postlist
-        $limit          ? ['limit' => $limit]         : [],
-        $beforeHpid     ? ['hpid' => $beforeHpid]    : [],
-        $onlyfollowed   ? ['onlyfollowed' => $onlyfollowed]  : [],
-        $lang           ? ['lang' => $lang]          : [],
-        $search         ? ['search' => $search]        : []
+        $limit ? ['limit' => $limit] : [],
+        $beforeHpid ? ['hpid' => $beforeHpid] : [],
+        $onlyfollowed ? ['onlyfollowed' => $onlyfollowed] : [],
+        $lang ? ['lang' => $lang] : [],
+        $search ? ['search' => $search] : []
     )
 );
 

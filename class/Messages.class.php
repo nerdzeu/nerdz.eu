@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -25,12 +26,12 @@ require_once __DIR__.'/Autoload.class.php';
 class Messages
 {
     // regular expressions used to parse the [video] bbcode
-    const YOUTUBE_REGEXP = '#^https?://(?:(?:www|m)\.)?(?:youtube\.com/watch(?:\?v=|\?.+?&v=)|youtu\.be/)([a-z0-9_-]+)#i';
-    const VIMEO_REGEXP = '#^https?://(?:www\.)?vimeo\.com.+?(\d+).*$#i';
-    const DMOTION_REGEXP = '#^https?://(?:www\.)?(?:dai\.ly/|dailymotion\.com/(?:.+?video=|(?:video|hub)/))([a-z0-9]+)#i';
-    const FACEBOOK_REGEXP = '#^https?://(?:www\.)?facebook\.com/(?:(?:photo|video)\.php(?:\?v=|\?.+?&v=)|[a-z0-9._-]+/videos/)(\d+)/?#i';
-    const IMGUR_REGEXP = '#^https?://(?:www\.)?(?:i\.)?imgur\.com/([a-z0-9_-]+)\.(?:gifv|webm)$#i';
-    const HASHTAG_MAXLEN = 44;
+    public const YOUTUBE_REGEXP = '#^https?://(?:(?:www|m)\.)?(?:youtube\.com/watch(?:\?v=|\?.+?&v=)|youtu\.be/)([a-z0-9_-]+)#i';
+    public const VIMEO_REGEXP = '#^https?://(?:www\.)?vimeo\.com.+?(\d+).*$#i';
+    public const DMOTION_REGEXP = '#^https?://(?:www\.)?(?:dai\.ly/|dailymotion\.com/(?:.+?video=|(?:video|hub)/))([a-z0-9]+)#i';
+    public const FACEBOOK_REGEXP = '#^https?://(?:www\.)?facebook\.com/(?:(?:photo|video)\.php(?:\?v=|\?.+?&v=)|[a-z0-9._-]+/videos/)(\d+)/?#i';
+    public const IMGUR_REGEXP = '#^https?://(?:www\.)?(?:i\.)?imgur\.com/([a-z0-9_-]+)\.(?:gifv|webm)$#i';
+    public const HASHTAG_MAXLEN = 44;
 
     protected $project;
     protected $user;
@@ -86,6 +87,7 @@ class Messages
             $epos = $i;
 
             for ($i = 0;$i < $epos;++$i) {
+                $lang = $code = null;
                 for ($x = 0;$x < static::HASHTAG_MAXLEN;++$x) {
                     if (isset($codes[$i][$x]) && $codes[$i][$x] == ']') {
                         $lang = substr($codes[$i], 0, $x);
@@ -93,7 +95,7 @@ class Messages
                         break;
                     }
                 }
-                if ($x < static::HASHTAG_MAXLEN && isset($code[1])) {
+                if ($lang !== null && isset($code[1])) {
                     $ret[$codecounter]['lang'] = $lang;
                     $ret[$codecounter]['code'] = $code;
                     $ret[$codecounter]['tag'] = $tag;
@@ -108,16 +110,14 @@ class Messages
 
     private static function hashtag(&$str)
     {
-        return preg_replace_callback('/(?!\[(?:url(?:=)|c(?:ode)?=|video|yt|youtube|music|img|twitter)[^\]]*\])([\W]|^)(#(?!\d+[\W])[\w]{1,'.static::HASHTAG_MAXLEN.'})(?![^\[]*\[\/(?:url|code|c|video|yt|youtube|music|img|twitter)\])/iu', function ($m) {
-            return $m[1].'<a href="/search.php?q='.urlencode($m[2]).'">'.$m[2].'</a>';
-        }, $str);
+        return preg_replace_callback('/(?!\[(?:url(?:=)|c(?:ode)?=|video|yt|youtube|music|img|twitter)[^\]]*\])([\W]|^)(#(?!\d+[\W])[\w]{1,'.static::HASHTAG_MAXLEN.'})(?![^\[]*\[\/(?:url|code|c|video|yt|youtube|music|img|twitter)\])/iu', fn ($m) => $m[1].'<a href="/search.php?q='.urlencode($m[2]).'">'.$m[2].'</a>', $str);
     }
 
     // Placeholders for the code and math blocks while the other tags are parsed.
     // They are control characters the message can't contain (bbcode() removes them first),
     // and they hold no '<', '>' or '"': a placeholder must never look like markup.
-    const CODE_MARK = "\x1A";
-    const MATH_MARK = "\x1B";
+    public const CODE_MARK = "\x1A";
+    public const MATH_MARK = "\x1B";
 
     /**
      * Makes a user-supplied value safe inside a double-quoted attribute that bbcode() writes:
@@ -156,7 +156,7 @@ class Messages
         }, $str);
 
         $domain = System::getResourceDomain();
-        $str = static::hashtag($str);
+        $str = self::hashtag($str);
         $str = str_replace("\n", '<br />', $str);
 
         $validURL = function ($m) {
@@ -179,22 +179,16 @@ class Messages
                 $url = html_entity_decode($url, ENT_QUOTES, 'UTF-8');
                 $url = '/out.php?url='.urlencode($url).'&hmac='.Utils::getHMAC($url, Config\CAMO_KEY);
             }
-            $url = static::attr($url);
+            $url = self::attr($url);
 
             return isset($m[2])
                 ? '<a href="'.$url.'" onclick="window.open(this.href); return false">'.$m[2].'</a>'
                 : '<a href="'.$url.'" onclick="window.open(this.href); return false">'.$m[1].'</a>';
         };
 
-        $str = preg_replace_callback('#\[url=&quot;(.+?)&quot;\](.+?)\[/url\]#i', function ($m) use ($validURL) {
-            return $validURL($m);
-        }, $str);
-        $str = preg_replace_callback('#\[url=(.+?)\](.+?)\[/url\]#i', function ($m) use ($validURL) {
-            return $validURL($m);
-        }, $str);
-        $str = preg_replace_callback('#\[url\](.+?)\[/url\]#i', function ($m) use ($validURL) {
-            return $validURL($m);
-        }, $str);
+        $str = preg_replace_callback('#\[url=&quot;(.+?)&quot;\](.+?)\[/url\]#i', fn ($m) => $validURL($m), $str);
+        $str = preg_replace_callback('#\[url=(.+?)\](.+?)\[/url\]#i', fn ($m) => $validURL($m), $str);
+        $str = preg_replace_callback('#\[url\](.+?)\[/url\]#i', fn ($m) => $validURL($m), $str);
 
         $str = preg_replace('#\[i\](.+?)\[/i\]#i', '<span style="font-style:italic">$1</span>', $str);
         $str = preg_replace('#\[cur\](.+?)\[/cur\]#i', '<span style="font-style:italic">$1</span>', $str);
@@ -296,14 +290,11 @@ class Messages
 
         // Quote in comments, new version
         while (preg_match('#\[commentquote=(.+?)\](.+?)\[/commentquote\]#i', $str)) {
-            $str = preg_replace_callback('#\[commentquote=(.+?)\](.+?)\[/commentquote\]#i', function ($m) {
-                return '<div class="qu_main"><div class="qu_user">'.$m[1].'</div>'.$m[2].'</div>';
-            }, $str, 1);
+            $str = preg_replace_callback('#\[commentquote=(.+?)\](.+?)\[/commentquote\]#i', fn ($m) => '<div class="qu_main"><div class="qu_user">'.$m[1].'</div>'.$m[2].'</div>', $str, 1);
         }
 
         while (preg_match('#\[quote=(.+?)\](.+?)\[/quote\]#i', $str)) {
-            $str = preg_replace_callback('#\[quote=(.+?)\](.+?)\[/quote\]#i', function ($m) use ($domain) {
-                return '<div class="quote">
+            $str = preg_replace_callback('#\[quote=(.+?)\](.+?)\[/quote\]#i', fn ($m) => '<div class="quote">
                     <div style="font-weight: bold">'.$m[1].':</div>
                     <span style="float: left; margin-top: 5px">
                     <img src="'.$domain.'/static/images/oquotes.gif" alt="quote" width="20" height="11" />
@@ -314,13 +305,11 @@ class Messages
                     <span style="float: right">
                     <img src="'.$domain.'/static/images/cquotes.gif" alt="cquote" width="20" height="11" />
                     </span>
-                    </div>';
-            }, $str, 1);
+                    </div>', $str, 1);
         }
 
         while (preg_match('#\[quote\](.+?)\[/quote\]#i', $str)) {
-            $str = preg_replace_callback('#\[quote\](.+?)\[/quote\]#i', function ($m) use ($domain) {
-                return '<div class="quote">
+            $str = preg_replace_callback('#\[quote\](.+?)\[/quote\]#i', fn ($m) => '<div class="quote">
                     <span style="float: left; margin-top: 5px">
                     <img src="'.$domain.'/static/images/oquotes.gif" alt="quote" width="20" height="11" />
                     </span>
@@ -330,8 +319,7 @@ class Messages
                     <span style="float: right">
                     <img src="'.$domain.'/static/images/cquotes.gif" alt="cquote" width="20" height="11" />
                     </span>
-                    </div>';
-            }, $str, 1);
+                    </div>', $str, 1);
         }
 
         while (preg_match('#\[spoiler\](.+?)\[/spoiler\]#i', $str)) {
@@ -382,7 +370,7 @@ class Messages
 
                 return "<iframe src='https://www.deezer.com/plugins/player?height={$a_height}&type={$a_type}&id={$match[2]}' width='100%' height='{$a_height}' scrolling='no' frameborder='no'></iframe>";
             } elseif (filter_var($uri, FILTER_VALIDATE_URL, FILTER_FLAG_PATH_REQUIRED)) {
-                return '<audio preload="none" controls src="'.static::attr($uri).'"></audio>';
+                return '<audio preload="none" controls src="'.self::attr($uri).'"></audio>';
             } else {
                 return $m[0];
             }
@@ -396,7 +384,7 @@ class Messages
             }
             $m[1] = static::stripTags($m[1]);
 
-            return '<img data-id="'.static::attr($m[1]).'" data-uuid="'.mt_rand().'" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" onload="N.loadTweet(this)"'.($truncate ? ' height="220"' : '').'>';
+            return '<img data-id="'.self::attr($m[1]).'" data-uuid="'.mt_rand().'" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" onload="N.loadTweet(this)"'.($truncate ? ' height="220"' : '').'>';
         }, $str, 10);
 
         if ($truncate) {
@@ -428,7 +416,7 @@ class Messages
             $str = preg_replace_callback('#\[youtube\]\s*(https?:\/\/[\S]+)\s*\[\/youtube\]#i', $videoCallback, $str, 10);
 
             $str = preg_replace_callback('#\[img\](.+?)\[/img\]#i', function ($m) {
-                $url = static::attr(Utils::getValidImageURL($m[1]));
+                $url = self::attr(Utils::getValidImageURL($m[1]));
 
                 return '<a href="'.$url.'" target="_blank" class="img_frame" onclick="$(this).toggleClass(\'img_frame-extended\'); return false;">
                     <span>
@@ -462,9 +450,7 @@ class Messages
             $str = preg_replace_callback('#\[yt\]\s*(https?:\/\/[\S]+)\s*\[\/yt\]#i', $videoCallback, $str, 10);
             $str = preg_replace_callback('#\[youtube\]\s*(https?:\/\/[\S]+)\s*\[\/youtube\]#i', $videoCallback, $str, 10);
 
-            $str = preg_replace_callback('#\[img\](.+?)\[/img\]#i', function ($m) {
-                return '<img src="'.static::attr(Utils::getValidImageURL($m[1])).'" alt="" style="max-width: 79%; max-height: 89%" onerror="N.imgErr(this)" />';
-            }, $str);
+            $str = preg_replace_callback('#\[img\](.+?)\[/img\]#i', fn ($m) => '<img src="'.self::attr(Utils::getValidImageURL($m[1])).'" alt="" style="max-width: 79%; max-height: 89%" onerror="N.imgErr(this)" />', $str);
         }
 
         foreach ($maths as $i => $math) {
@@ -560,9 +546,9 @@ class Messages
             return [];
         }
         extract($options);
-        $limit = !empty($limit)  ? Security::limitControl($limit, 20)  : 10;
-        $lang = !empty($lang)   ? $lang   : false;
-        $hpid = !empty($hpid)   ? $hpid   : false;
+        $limit = !empty($limit) ? Security::limitControl($limit, 20) : 10;
+        $lang = !empty($lang) ? $lang : false;
+        $hpid = !empty($hpid) ? $hpid : false;
         $search = !empty($search) ? $search : false;
         $project = !empty($project);
         $onlyfollowed = !empty($onlyfollowed);
@@ -577,7 +563,8 @@ class Messages
             $glue .= 'AND p.from IN (SELECT :id UNION ALL SELECT "to" FROM "followers" WHERE "from" = :id) ';
         } elseif ($lang && !$anyone) {
             if (!in_array($lang, System::getAvailableLanguages())) {
-                $lang = $this->user->isLogged() ? $this->user->getLanguage($_SESSION['id']) : 'en';
+                // getHome() has already returned for guests
+                $lang = $this->user->getLanguage($_SESSION['id']);
             }
 
             $glue .= ' AND p.lang = :lang ';
@@ -585,7 +572,7 @@ class Messages
         }
         if ($search) {
             if (preg_match('/^#[\w]{1,44}$/iu', $search)) {
-                return (new Search())->topic($search, $limit, $hpid);
+                return new Search()->topic($search, $limit, $hpid);
             } else {
                 // TODO: replace with full text search
                 $glue .= ' AND p.message ILIKE :like ';
@@ -623,9 +610,9 @@ class Messages
                 $query,
                 array_merge(
                     [':id' => $_SESSION['id']],
-                    $search4Lang     ? [':lang' => $lang]           : [],
-                    $hpid            ? [':hpid' => $hpid]           : [],
-                    $search          ? [':like' => '%'.str_replace('%', '\%', $search).'%'] : []
+                    $search4Lang ? [':lang' => $lang] : [],
+                    $hpid ? [':hpid' => $hpid] : [],
+                    $search ? [':like' => '%'.str_replace('%', '\%', $search).'%'] : []
                 ),
 
             ],
@@ -660,10 +647,10 @@ class Messages
     public function getPosts($options = [])
     {
         extract($options);
-        $id = !empty($id)     ? $id     : false;
-        $limit = !empty($limit)  ? Security::limitControl($limit, 10)  : 10;
-        $lang = !empty($lang)   ? $lang   : false;
-        $hpid = !empty($hpid)   ? $hpid   : false;
+        $id = !empty($id) ? $id : false;
+        $limit = !empty($limit) ? Security::limitControl($limit, 10) : 10;
+        $lang = !empty($lang) ? $lang : false;
+        $hpid = !empty($hpid) ? $hpid : false;
         $search = !empty($search) ? $search : false;
         $project = !empty($project);
         $truncate = !empty($truncate);
@@ -689,7 +676,7 @@ class Messages
 
         if ($search) {
             if (preg_match('/^#[\w]{1,44}$/iu', $search)) {
-                return (new Search())->topic($search, $limit, $hpid);
+                return new Search()->topic($search, $limit, $hpid);
             } else {
                 $glue .= ' AND p.message ILIKE :like ';
             }
@@ -729,10 +716,10 @@ class Messages
             [
                 $query,
                 array_merge(
-                    $id              ? [':id' => $id]             : [],
-                    $search4Lang     ? [':lang' => $lang]            : [],
-                    $hpid            ? [':hpid' => $hpid]           : [],
-                    $search          ? [':like' => '%'.str_replace('%', '\%', $search).'%'] : []
+                    $id ? [':id' => $id] : [],
+                    $search4Lang ? [':lang' => $lang] : [],
+                    $hpid ? [':hpid' => $hpid] : [],
+                    $search ? [':like' => '%'.str_replace('%', '\%', $search).'%'] : []
                 ),
 
             ],
@@ -800,7 +787,7 @@ class Messages
             $client->authenticate(Config\ISSUE_GIT_KEY, null, \Github\AuthMethod::ACCESS_TOKEN);
             $message = static::stripTags($message);
             try {
-                $client->api('issue')->create(
+                $client->issue()->create(
                     'nerdzeu',
                     'nerdz.eu',
                     [
@@ -972,7 +959,7 @@ class Messages
             (
                 $project
                 ? $_SESSION['id'] == $post['from']
-                : in_array($_SESSION['id'], array($post['from'], $post['to']))
+                : in_array($_SESSION['id'], [$post['from'], $post['to']])
             ) ||
             Db::query(
                 [
@@ -992,15 +979,13 @@ class Messages
         $cache = "bbcodes".Config\SITE_HOST;
 
         if (!($bbcodes = Utils::apcu_get($cache))) {
-            $bbcodes = Utils::apcu_set($cache, function () {
-                return json_decode(file_get_contents($_SERVER['DOCUMENT_ROOT'].'/data/bbcode.json'));
-            }, 3600);
+            $bbcodes = Utils::apcu_set($cache, fn () => json_decode(file_get_contents($_SERVER['DOCUMENT_ROOT'].'/data/bbcode.json')), 3600);
         }
         // bbcodes dict["name"] = [array, of, open, close, tags]
 
         foreach ($bbcodes as $tags) {
             foreach ($tags as $tag) {
-                if (strpos($tag, ']') === false) {
+                if (!str_contains($tag, ']')) {
 
                     //$message = preg_replace('/' + preg_quote($tag, '/') + '[^\]]*]/i', '', $message);
                     $message = preg_replace('/'.preg_quote($tag, '/').'[^\]]+?]/i', '', $message);
@@ -1027,7 +1012,7 @@ class Messages
             Db::FETCH_OBJ
         );
 
-        return isset($ret->sum) ? $ret->sum : 0;
+        return $ret->sum ?? 0;
     }
 
     public function getRevisionsNumber($hpid, $project = false)
@@ -1045,7 +1030,7 @@ class Messages
             Db::FETCH_OBJ
         );
 
-        return isset($ret->rev_no) ? $ret->rev_no : 0;
+        return $ret->rev_no ?? 0;
     }
 
     public function getRevision($hpid, $number, $project = false)
@@ -1085,11 +1070,7 @@ class Messages
             Db::FETCH_OBJ
         );
 
-        if (isset($ret->vote)) {
-            return $ret->vote;
-        }
-
-        return 0;
+        return $ret->vote ?? 0;
     }
 
     public function setThumbs($hpid, $vote, $project = false)
@@ -1134,7 +1115,7 @@ class Messages
                         $codeurl .= 'gc';
                     }
                     //else il nulla, id, profile
-                    $codeurl .= "id={$id}&amp;".(in_array($type, array('pc', 'gc')) ? '' : "pid={$pid}&amp;")."ncode={$i}";
+                    $codeurl .= "id={$id}&amp;".(in_array($type, ['pc', 'gc']) ? '' : "pid={$pid}&amp;")."ncode={$i}";
                 }
             } else {
                 $pid = $id = 0;
@@ -1212,7 +1193,7 @@ class Messages
                 Db::FETCH_OBJ
             ))
             ) {
-                return new \StdClass();
+                return new \stdClass();
             }
             $dbPost = (array) $o;
         }

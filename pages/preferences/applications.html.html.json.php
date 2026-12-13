@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -32,7 +33,7 @@ if (!$user->isLogged()) {
 
 $id = $_POST['id'] = isset($_POST['id']) && is_numeric($_POST['id']) ? trim($_POST['id']) : false;
 
-if (!NERDZ\Core\Security::csrfControl(isset($_POST['tok']) ? $_POST['tok'] : 0)) {
+if (!NERDZ\Core\Security::csrfControl($_POST['tok'] ?? 0)) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': token'));
 }
 
@@ -69,7 +70,7 @@ if (count(array_filter($appData)) != count($appData)) {
 
 switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
 
-case 'update':
+    case 'update':
         if (Db::NO_ERRNO != Db::query(
             [
                 'UPDATE "oauth2_clients" SET "description" = :desc, "redirect_uri" = :redirect_uri WHERE "id" = :id',
@@ -86,8 +87,7 @@ case 'update':
             die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
         }
         break;
-default:
-    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
-    break;
+    default:
+        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
 }
 die(NERDZ\Core\Utils::JSONResponse('ok', 'OK'));

@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -18,7 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
 
 
-ob_start(array('NERDZ\\Core\\Utils', 'minifyHTML'));
+ob_start(\NERDZ\Core\Utils::minifyHTML(...));
 header('Content-type: application/rss+xml');
 
 $feed = new NERDZ\Core\Feed();

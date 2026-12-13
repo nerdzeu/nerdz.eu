@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -37,88 +38,88 @@ final class Browser
     private $_is_robot = false;
     private $_aol_version = '';
 
-    const BROWSER_UNKNOWN = 'unknown';
-    const VERSION_UNKNOWN = 'unknown';
+    public const string BROWSER_UNKNOWN = 'unknown';
+    public const string VERSION_UNKNOWN = 'unknown';
 
-    const BROWSER_OPERA = 'Opera';                            // http://www.opera.com/ version >12
-    const BROWSER_CLASSIC_OPERA = 'Classic Opera';            // http://www.opera.com/ version <=12
-    const BROWSER_OPERA_MINI = 'Opera Mini';                  // http://www.opera.com/mini/
-    const BROWSER_WEBTV = 'WebTV';                            // http://www.webtv.net/pc/
-    const BROWSER_IE = 'Internet Explorer';                   // http://www.microsoft.com/ie/
-    const BROWSER_POCKET_IE = 'Pocket Internet Explorer';     // http://en.wikipedia.org/wiki/Internet_Explorer_Mobile
-    const BROWSER_KONQUEROR = 'Konqueror';                    // http://www.konqueror.org/
-    const BROWSER_ICAB = 'iCab';                              // http://www.icab.de/
-    const BROWSER_OMNIWEB = 'OmniWeb';                        // http://www.omnigroup.com/applications/omniweb/
-    const BROWSER_FIREBIRD = 'Firebird';                      // http://www.ibphoenix.com/
-    const BROWSER_FIREFOX = 'Firefox';                        // http://www.mozilla.com/en-US/firefox/firefox.html
-    const BROWSER_ICEWEASEL = 'Iceweasel';                    // http://www.geticeweasel.org/
-    const BROWSER_SHIRETOKO = 'Shiretoko';                    // http://wiki.mozilla.org/Projects/shiretoko
-    const BROWSER_MOZILLA = 'Mozilla';                        // http://www.mozilla.com/en-US/
-    const BROWSER_SEAMONKEY = 'SeaMonkey';                    // http://www.seamonkey-project.org/
-    const BROWSER_AMAYA = 'Amaya';                            // http://www.w3.org/Amaya/
-    const BROWSER_EPIPHANY = 'Epiphany';                      // http://projects.gnome.org/epiphany/
-    const BROWSER_LYNX = 'Lynx';                              // http://en.wikipedia.org/wiki/Lynx
-    const BROWSER_SAFARI = 'Safari';                          // http://apple.com
-    const BROWSER_IPHONE = 'iOS';                             // http://apple.com
-    const BROWSER_IPOD = 'iOS';                               // http://apple.com
-    const BROWSER_IPAD = 'iOS';                               // http://apple.com
-    const BROWSER_CHROME = 'Chrome';                          // http://www.google.com/chrome
-    const BROWSER_ANDROID = 'Android Stock Browser';          // http://www.android.com/
-    const BROWSER_GOOGLEBOT = 'GoogleBot';                    // http://en.wikipedia.org/wiki/Googlebot
-    const BROWSER_SLURP = 'Yahoo! Slurp';                     // http://en.wikipedia.org/wiki/Yahoo!_Slurp
-    const BROWSER_W3CVALIDATOR = 'W3C Validator';             // http://validator.w3.org/
-    const BROWSER_BLACKBERRY = 'BlackBerry';                  // http://www.blackberry.com/
-    const BROWSER_ICECAT = 'IceCat';                          // http://en.wikipedia.org/wiki/GNU_IceCat
-    const BROWSER_NOKIA_S60 = 'Nokia S60 OSS Browser';        // http://en.wikipedia.org/wiki/Web_Browser_for_S60
-    const BROWSER_NOKIA = 'Nokia Browser';                    // * all other WAP-based browsers on the Nokia Platform
-    const BROWSER_MSN = 'MSN Browser';                        // http://explorer.msn.com/
-    const BROWSER_MSNBOT = 'MSN Bot';                         // http://search.msn.com/msnbot.htm
-    const BROWSER_BINGBOT = 'Bing Bot';
+    public const string BROWSER_OPERA = 'Opera';                            // http://www.opera.com/ version >12
+    public const string BROWSER_CLASSIC_OPERA = 'Classic Opera';            // http://www.opera.com/ version <=12
+    public const string BROWSER_OPERA_MINI = 'Opera Mini';                  // http://www.opera.com/mini/
+    public const string BROWSER_WEBTV = 'WebTV';                            // http://www.webtv.net/pc/
+    public const string BROWSER_IE = 'Internet Explorer';                   // http://www.microsoft.com/ie/
+    public const string BROWSER_POCKET_IE = 'Pocket Internet Explorer';     // http://en.wikipedia.org/wiki/Internet_Explorer_Mobile
+    public const string BROWSER_KONQUEROR = 'Konqueror';                    // http://www.konqueror.org/
+    public const string BROWSER_ICAB = 'iCab';                              // http://www.icab.de/
+    public const string BROWSER_OMNIWEB = 'OmniWeb';                        // http://www.omnigroup.com/applications/omniweb/
+    public const string BROWSER_FIREBIRD = 'Firebird';                      // http://www.ibphoenix.com/
+    public const string BROWSER_FIREFOX = 'Firefox';                        // http://www.mozilla.com/en-US/firefox/firefox.html
+    public const string BROWSER_ICEWEASEL = 'Iceweasel';                    // http://www.geticeweasel.org/
+    public const string BROWSER_SHIRETOKO = 'Shiretoko';                    // http://wiki.mozilla.org/Projects/shiretoko
+    public const string BROWSER_MOZILLA = 'Mozilla';                        // http://www.mozilla.com/en-US/
+    public const string BROWSER_SEAMONKEY = 'SeaMonkey';                    // http://www.seamonkey-project.org/
+    public const string BROWSER_AMAYA = 'Amaya';                            // http://www.w3.org/Amaya/
+    public const string BROWSER_EPIPHANY = 'Epiphany';                      // http://projects.gnome.org/epiphany/
+    public const string BROWSER_LYNX = 'Lynx';                              // http://en.wikipedia.org/wiki/Lynx
+    public const string BROWSER_SAFARI = 'Safari';                          // http://apple.com
+    public const string BROWSER_IPHONE = 'iOS';                             // http://apple.com
+    public const string BROWSER_IPOD = 'iOS';                               // http://apple.com
+    public const string BROWSER_IPAD = 'iOS';                               // http://apple.com
+    public const string BROWSER_CHROME = 'Chrome';                          // http://www.google.com/chrome
+    public const string BROWSER_ANDROID = 'Android Stock Browser';          // http://www.android.com/
+    public const string BROWSER_GOOGLEBOT = 'GoogleBot';                    // http://en.wikipedia.org/wiki/Googlebot
+    public const string BROWSER_SLURP = 'Yahoo! Slurp';                     // http://en.wikipedia.org/wiki/Yahoo!_Slurp
+    public const string BROWSER_W3CVALIDATOR = 'W3C Validator';             // http://validator.w3.org/
+    public const string BROWSER_BLACKBERRY = 'BlackBerry';                  // http://www.blackberry.com/
+    public const string BROWSER_ICECAT = 'IceCat';                          // http://en.wikipedia.org/wiki/GNU_IceCat
+    public const string BROWSER_NOKIA_S60 = 'Nokia S60 OSS Browser';        // http://en.wikipedia.org/wiki/Web_Browser_for_S60
+    public const string BROWSER_NOKIA = 'Nokia Browser';                    // * all other WAP-based browsers on the Nokia Platform
+    public const string BROWSER_MSN = 'MSN Browser';                        // http://explorer.msn.com/
+    public const string BROWSER_MSNBOT = 'MSN Bot';                         // http://search.msn.com/msnbot.htm
+    public const string BROWSER_BINGBOT = 'Bing Bot';
 
-    const BROWSER_NETSCAPE_NAVIGATOR = 'Netscape Navigator';  // http://browser.netscape.com/ (DEPRECATED)
-    const BROWSER_GALEON = 'Galeon';                          // http://galeon.sourceforge.net/ (DEPRECATED)
-    const BROWSER_NETPOSITIVE = 'NetPositive';                // http://en.wikipedia.org/wiki/NetPositive (DEPRECATED)
-    const BROWSER_PHOENIX = 'Phoenix';                        // http://en.wikipedia.org/wiki/History_of_Mozilla_Firefox (DEPRECATED)
+    public const string BROWSER_NETSCAPE_NAVIGATOR = 'Netscape Navigator';  // http://browser.netscape.com/ (DEPRECATED)
+    public const string BROWSER_GALEON = 'Galeon';                          // http://galeon.sourceforge.net/ (DEPRECATED)
+    public const string BROWSER_NETPOSITIVE = 'NetPositive';                // http://en.wikipedia.org/wiki/NetPositive (DEPRECATED)
+    public const string BROWSER_PHOENIX = 'Phoenix';                        // http://en.wikipedia.org/wiki/History_of_Mozilla_Firefox (DEPRECATED)
 
-    const PLATFORM_UNKNOWN = 'unknown';
-    const PLATFORM_WINDOWS = 'Windows';
-    const PLATFORM_WINDOWS_PHONE = 'Windows Phone';
-    const PLATFORM_WINDOWS_CE = 'Windows CE';
-    const PLATFORM_APPLE = 'Mac OS X';
-    const PLATFORM_LINUX = 'GNU/Linux';
-    const PLATFORM_OS2 = 'OS/2';
-    const PLATFORM_BEOS = 'BeOS';
-    const PLATFORM_IPHONE = 'iPhone';
-    const PLATFORM_IPOD = 'iPod';
-    const PLATFORM_IPAD = 'iPad';
-    const PLATFORM_BLACKBERRY = 'BlackBerry';
-    const PLATFORM_NOKIA = 'Nokia';
-    const PLATFORM_FREEBSD = 'FreeBSD';
-    const PLATFORM_OPENBSD = 'OpenBSD';
-    const PLATFORM_NETBSD = 'NetBSD';
-    const PLATFORM_SUNOS = 'SunOS';
-    const PLATFORM_OPENSOLARIS = 'OpenSolaris';
-    const PLATFORM_ANDROID = 'Android';
-    const PLATFORM_CHROMEOS = 'Chrome OS (GNU/Linux)';
+    public const string PLATFORM_UNKNOWN = 'unknown';
+    public const string PLATFORM_WINDOWS = 'Windows';
+    public const string PLATFORM_WINDOWS_PHONE = 'Windows Phone';
+    public const string PLATFORM_WINDOWS_CE = 'Windows CE';
+    public const string PLATFORM_APPLE = 'Mac OS X';
+    public const string PLATFORM_LINUX = 'GNU/Linux';
+    public const string PLATFORM_OS2 = 'OS/2';
+    public const string PLATFORM_BEOS = 'BeOS';
+    public const string PLATFORM_IPHONE = 'iPhone';
+    public const string PLATFORM_IPOD = 'iPod';
+    public const string PLATFORM_IPAD = 'iPad';
+    public const string PLATFORM_BLACKBERRY = 'BlackBerry';
+    public const string PLATFORM_NOKIA = 'Nokia';
+    public const string PLATFORM_FREEBSD = 'FreeBSD';
+    public const string PLATFORM_OPENBSD = 'OpenBSD';
+    public const string PLATFORM_NETBSD = 'NetBSD';
+    public const string PLATFORM_SUNOS = 'SunOS';
+    public const string PLATFORM_OPENSOLARIS = 'OpenSolaris';
+    public const string PLATFORM_ANDROID = 'Android';
+    public const string PLATFORM_CHROMEOS = 'Chrome OS (GNU/Linux)';
 
-    const WINVER_XP = 'XP';
-    const WINVER_VISTA = 'Vista';
-    const WINVER_7 = '7';
-    const WINVER_8 = '8';
-    const WINVER_81 = '8.1';
+    public const string WINVER_XP = 'XP';
+    public const string WINVER_VISTA = 'Vista';
+    public const string WINVER_7 = '7';
+    public const string WINVER_8 = '8';
+    public const string WINVER_81 = '8.1';
 
-    const LINARCH_IA32 = 'IA32';
-    const LINARCH_x86_64 = 'x86_64';
-    const LINARCH_ARM = 'ARM';
+    public const string LINARCH_IA32 = 'IA32';
+    public const string LINARCH_x86_64 = 'x86_64';
+    public const string LINARCH_ARM = 'ARM';
 
-    const ANDRVER_GB = 'Gingerbread';
-    const ANDRVER_ICS = 'Ice Cream Sandwich';
-    const ANDRVER_JB = 'Jelly Bean';
-    const ANDRVER_KK = 'KitKat';
+    public const string ANDRVER_GB = 'Gingerbread';
+    public const string ANDRVER_ICS = 'Ice Cream Sandwich';
+    public const string ANDRVER_JB = 'Jelly Bean';
+    public const string ANDRVER_KK = 'KitKat';
 
-    const PLATVER_UNKNOWN = '';
+    public const string PLATVER_UNKNOWN = '';
 
-    const OPERATING_SYSTEM_UNKNOWN = 'Unknown OS';
+    public const string OPERATING_SYSTEM_UNKNOWN = 'Unknown OS';
 
     public function __construct($useragent = null)
     {
@@ -133,7 +134,7 @@ final class Browser
      */
     public function reset()
     {
-        $this->_agent = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '';
+        $this->_agent = $_SERVER['HTTP_USER_AGENT'] ?? '';
         $this->_browser_name = static::BROWSER_UNKNOWN;
         $this->_version = static::VERSION_UNKNOWN;
         $this->_platform = static::PLATFORM_UNKNOWN;
@@ -149,7 +150,7 @@ final class Browser
      *
      * @param string $browserName
      *
-     * @return true if the browser is the specified browser
+     * @return bool true if the browser is the specified browser
      */
     public function isBrowser($browserName)
     {
@@ -341,7 +342,7 @@ final class Browser
      */
     public function isChromeFrame()
     {
-        return  strpos($this->_agent, 'chromeframe') !== false;
+        return  str_contains($this->_agent, 'chromeframe');
     }
     /**
      * Returns a formatted string with a summary of the details of the browser.
@@ -441,7 +442,7 @@ final class Browser
                  $this->checkBrowserIceCat() ||
                  $this->checkBrowserW3CValidator() ||
                  $this->checkBrowserMozilla() /* Mozilla is such an open standard that you must check it last */
-             ;
+        ;
     }
 
     /**
@@ -724,7 +725,7 @@ final class Browser
                 }
             } else {
                 $aversion = explode(' ', stristr($resultant, 'opera'));
-                $this->setVersion(isset($aversion[1]) ? $aversion[1] : '');
+                $this->setVersion($aversion[1] ?? '');
             }
             $this->_browser_name = static::BROWSER_CLASSIC_OPERA;
 
@@ -798,7 +799,7 @@ final class Browser
             $aresult = explode('/', stristr($this->_agent, 'NetPositive'));
             if (isset($aresult[1])) {
                 $aversion = explode(' ', $aresult[1]);
-                $this->setVersion(str_replace(array('(', ')', ';'), '', $aversion[0]));
+                $this->setVersion(str_replace(['(', ')', ';'], '', $aversion[0]));
                 $this->setBrowser(static::BROWSER_NETPOSITIVE);
 
                 return true;
@@ -878,7 +879,7 @@ final class Browser
         if (stripos($this->_agent, 'omniweb') !== false) {
             $aresult = explode('/', stristr($this->_agent, 'omniweb'));
             if (isset($aresult[1])) {
-                $aversion = explode(' ', isset($aresult[1]) ? $aresult[1] : '');
+                $aversion = explode(' ', $aresult[1]);
                 $this->setVersion($aversion[0]);
                 $this->setBrowser(static::BROWSER_OMNIWEB);
 
@@ -991,7 +992,7 @@ final class Browser
     {
         if (preg_match("/Nokia([^\/]+)\/([^ SP]+)/i", $this->_agent, $matches)) {
             $this->setVersion($matches[2]);
-            if (stripos($this->_agent, 'Series60') !== false || strpos($this->_agent, 'S60') !== false) {
+            if (stripos($this->_agent, 'Series60') !== false || str_contains($this->_agent, 'S60')) {
                 $this->setBrowser(static::BROWSER_NOKIA_S60);
             } else {
                 $this->setBrowser(static::BROWSER_NOKIA);
@@ -1087,7 +1088,7 @@ final class Browser
 
             return true;
         } elseif (stripos($this->_agent, 'mozilla') !== false && preg_match('/rv:[0-9]\.[0-9]/i', $this->_agent) && stripos($this->_agent, 'netscape') === false) {
-            $aversion = explode('', stristr($this->_agent, 'rv:'));
+            $aversion = explode(' ', stristr($this->_agent, 'rv:'));
             $this->setVersion(str_replace('rv:', '', $aversion[0]));
             $this->setBrowser(static::BROWSER_MOZILLA);
 
@@ -1112,7 +1113,7 @@ final class Browser
         if (stripos($this->_agent, 'lynx') !== false) {
             $aresult = explode('/', stristr($this->_agent, 'Lynx'));
             if (isset($aresult[1])) {
-                $aversion = explode(' ', (isset($aresult[1]) ? $aresult[1] : ''));
+                $aversion = explode(' ', $aresult[1]);
                 $this->setVersion($aversion[0]);
                 $this->setBrowser(static::BROWSER_LYNX);
 
@@ -1375,7 +1376,7 @@ final class Browser
                 case '6.3':
                     $this->_platver = static::WINVER_81;
                     break;
-                }
+            }
         }
     }
 

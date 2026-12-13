@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -19,11 +20,17 @@ use NERDZ\Core\Db;
 use NERDZ\Core\OAuth2;
 use NERDZ\Core\Config;
 
-$client_id = isset($_GET['client_id']) && is_numeric($_GET['client_id']) ? trim($_GET['client_id'])  : false;
-$redirect_uri = isset($_GET['redirect_uri']) ? trim($_GET['redirect_uri'])  : false;
-$response_type = isset($_GET['response_type']) ? trim($_GET['response_type'])  : false;
-$scopes = isset($_GET['scope']) ? trim($_GET['scope'])  : false;
-$state = isset($_GET['state']) ? trim($_GET['state'])  : false;
+/**
+ * Provided by the script that includes this file.
+ *
+ * @var \NERDZ\Core\User $user
+ */
+
+$client_id = isset($_GET['client_id']) && is_numeric($_GET['client_id']) ? trim($_GET['client_id']) : false;
+$redirect_uri = isset($_GET['redirect_uri']) ? trim($_GET['redirect_uri']) : false;
+$response_type = isset($_GET['response_type']) ? trim($_GET['response_type']) : false;
+$scopes = isset($_GET['scope']) ? trim($_GET['scope']) : false;
+$state = isset($_GET['state']) ? trim($_GET['state']) : false;
 
 if (!$client_id || !$redirect_uri || !$response_type || !$scopes) {
     $vals['error_n'] = "{$user->lang('MISSING')}: client_id, redirect_uri, response_type, scopes";
@@ -42,7 +49,7 @@ if (!$client_id || !$redirect_uri || !$response_type || !$scopes) {
     if (!$client) {
         $vals['error_n'] = "{$user->lang('ERROR')}: client not found";
     } else {
-        $vals['scopes_a'] = array_map([$user, 'lang'], OAuth2::getScopes($scopes));
+        $vals['scopes_a'] = array_map($user->lang(...), OAuth2::getScopes($scopes));
         if (empty($vals['scopes_a'])) {
             $vals['error_n'] = "{$user->lang('MISSING')}: valid scopes";
         } else {

@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -26,7 +27,7 @@ if (!NERDZ\Core\Security::refererControl()) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': referer'));
 }
 
-if (!NERDZ\Core\Security::csrfControl(isset($_POST['tok']) ? $_POST['tok'] : 0)) {
+if (!NERDZ\Core\Security::csrfControl($_POST['tok'] ?? 0)) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': token'));
 }
 
@@ -34,7 +35,15 @@ if (!$user->isLogged()) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('REGISTER')));
 }
 
-require_once $_SERVER['DOCUMENT_ROOT'].'/pages/common/validateuser.php'; //include $updatedPassword
+require_once $_SERVER['DOCUMENT_ROOT'].'/pages/common/validateuser.php';
+
+/**
+ * Set by validateuser.php.
+ *
+ * @var array<string, mixed> $userData
+ * @var array<string, mixed> $birth
+ * @var bool $updatedPassword
+ */
 $params = [
     ':timezone' => $userData['timezone'],
     ':name' => $userData['name'],

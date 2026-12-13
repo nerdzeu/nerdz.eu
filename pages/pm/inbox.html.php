@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -23,7 +24,7 @@ use NERDZ\Core\User;
 
 $user = new User();
 
-ob_start(array('NERDZ\\Core\\Utils','minifyHTML'));
+ob_start(\NERDZ\Core\Utils::minifyHTML(...));
 
 if (!$user->isLogged()) {
     die($user->lang('REGISTER'));

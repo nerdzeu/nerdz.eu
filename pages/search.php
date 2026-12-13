@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -18,6 +19,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 use NERDZ\Core\Utils;
 use NERDZ\Core\User;
 use NERDZ\Core\Project;
+
+/**
+ * Provided by the script that includes this file.
+ *
+ * @var string $q
+ * @var \NERDZ\Core\User $user
+ */
 
 $vals = [];
 $vals['searchterm_n'] = $q;

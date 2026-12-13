@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -29,13 +30,9 @@ class Utils
 
     public static function apcu_getLastModified($key)
     {
-        $cache = apcu_cache_info('user');
+        $cache = apcu_cache_info(true);
 
-        if (isset($cache['start_time'])) {
-            return $cache['start_time'];
-        }
-
-        return 0;
+        return $cache['start_time'] ?? 0;
     }
 
     public static function apcu_get($key)
@@ -57,13 +54,13 @@ class Utils
     public static function isValidURL($url)
     {
         // FILTER_VALIDATE_URL is not protocol agnostic
-        if (strpos($url, '//') === 0) {
+        if (str_starts_with($url, '//')) {
             $value = 'http:'.$url;
         } else {
             $value = $url;
         }
 
-        return (strpos($value, "http://") === 0 || strpos($value, "https://") === 0) &&
+        return (str_starts_with($value, "http://") || str_starts_with($value, "https://")) &&
             filter_var($value, FILTER_VALIDATE_URL) !== false;
     }
 
@@ -171,7 +168,7 @@ class Utils
 
     public static function in_arrayi($needle, $haystack)
     {
-        return in_array(strtolower($needle), array_map('strtolower', $haystack));
+        return in_array(strtolower($needle), array_map(strtolower(...), $haystack));
     }
 
     // for startsWith & endsWith thanks https://stackoverflow.com/a/10473026/2891324
@@ -179,12 +176,12 @@ class Utils
     public static function startsWith($haystack, $needle)
     {
         // search backwards starting from haystack length characters from the end
-        return $needle === '' || strrpos($haystack, $needle, -strlen($haystack)) !== false;
+        return $needle === '' || strrpos($haystack, (string) $needle, -strlen($haystack)) !== false;
     }
 
     public static function endsWith($haystack, $needle)
     {
         // search forward starting from end minus needle length characters
-        return $needle === '' || (($temp = strlen($haystack) - strlen($needle)) >= 0 && strpos($haystack, $needle, $temp) !== false);
+        return $needle === '' || (($temp = strlen($haystack) - strlen($needle)) >= 0 && strpos($haystack, (string) $needle, $temp) !== false);
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -24,6 +25,14 @@ use NERDZ\Core\User;
 use NERDZ\Core\Config;
 use NERDZ\Core\Messages;
 
+/**
+ * Provided by the script that includes this file.
+ *
+ * @var int $gid
+ * @var object $info
+ * @var int|false $pid
+ */
+
 $project = new Project($gid);
 $messages = new Messages();
 $user = new User();
@@ -33,7 +42,7 @@ $enter = true;
 
 $vals['logged_b'] = $user->isLogged();
 
-$vals['singlepost_b'] = isset($pid) && isset($gid) && is_numeric($pid);
+$vals['singlepost_b'] = $pid !== false;
 $vals['followers_b'] = isset($action) && $action == 'followers';
 $vals['members_b'] = isset($action) && $action == 'members';
 $vals['interactions_b'] = isset($action) && $action == 'interactions';
@@ -88,7 +97,7 @@ if (($info->private && !$vals['logged_b']) ||
             $vals['members_a'][$i]['username4link_n'] = \NERDZ\Core\Utils::userLink($uname);
             ++$i;
         }
-        usort($vals['members_a'], 'NERDZ\\Core\\Utils::sortByUsername');
+        usort($vals['members_a'], \NERDZ\Core\Utils::sortByUsername(...));
 
         $fol = $project->getFollowers($info->counter);
         $vals['users_n'] = count($fol);
@@ -102,7 +111,7 @@ if (($info->private && !$vals['logged_b']) ||
             $vals['users_a'][$i]['username4link_n'] = \NERDZ\Core\Utils::userLink($uname);
             ++$i;
         }
-        usort($vals['users_a'], 'NERDZ\\Core\\Utils::sortByUsername');
+        usort($vals['users_a'], \NERDZ\Core\Utils::sortByUsername(...));
 
         $vals['owner_n'] = User::getUsername($project->getOwner());
         $vals['owner4link_n'] = \NERDZ\Core\Utils::userLink($vals['owner_n']);

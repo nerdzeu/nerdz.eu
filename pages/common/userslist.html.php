@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -39,7 +40,7 @@ foreach ($users as $fid) {
     ++$i;
 }
 
-usort($ret, 'NERDZ\\Core\\Utils::sortByUsername');
+usort($ret, \NERDZ\Core\Utils::sortByUsername(...));
 
 $myvals = [];
 $myvals['list_a'] = $ret;

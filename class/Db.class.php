@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -28,15 +29,15 @@ class Db
     private static $instance;
     public $dbh;
 
-    const NO_ERRSTR = '';
-    const NO_ERRNO = -1;
+    public const NO_ERRSTR = '';
+    public const NO_ERRNO = -1;
 
-    const FETCH_OBJ = 1;
-    const FETCH_STMT = 2;
-    const FETCH_ERRNO = 3;
-    const ROW_COUNT = 4;
-    const NO_RETURN = 5;
-    const FETCH_ERRSTR = 6;
+    public const FETCH_OBJ = 1;
+    public const FETCH_STMT = 2;
+    public const FETCH_ERRNO = 3;
+    public const ROW_COUNT = 4;
+    public const NO_RETURN = 5;
+    public const FETCH_ERRSTR = 6;
 
     private function __construct()
     {
@@ -52,8 +53,7 @@ class Db
         // Fetch the IDs for special profiles/projects
         $cache = Config\SITE_HOST.'special-ids';
         if (!($specialIds = Utils::apcu_get($cache))) {
-            $me = $this;
-            $specialIds = Utils::apcu_set($cache, function () use ($me) {
+            $specialIds = Utils::apcu_set($cache, function () {
                 try {
                     $stmt = $this->dbh->query('SELECT * FROM special_users');
                     $userIds = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
@@ -80,16 +80,16 @@ class Db
 
     private static function getInstance()
     {
-        if (empty(static::$instance)) {
-            static::$instance = new self();
+        if (empty(self::$instance)) {
+            self::$instance = new self();
         }
 
-        return static::$instance;
+        return self::$instance;
     }
 
     public static function getDb()
     {
-        return static::getInstance()->dbh;
+        return self::getInstance()->dbh;
     }
 
     public static function dumpException($e, $moredata = false)
@@ -102,10 +102,14 @@ class Db
      * Its return value varies according to the $action parameter, which should
      * be a constant member of Db.
      *
-     * @param string $query
-     * @param int    $action
+     * On failure the exception is logged and null is returned (FETCH_ERRNO
+     * and FETCH_ERRSTR return the driver's error code/message when available).
      *
-     * @return null|bool|object
+     * @param string|array{string, array<mixed>} $query  SQL, or [SQL, parameters] for a prepared statement
+     * @param self::FETCH_*|self::ROW_COUNT|self::NO_RETURN $action
+     * @param bool $all with FETCH_OBJ: fetch every row instead of the first one
+     *
+     * @return ($action is self::FETCH_STMT ? \PDOStatement|null : ($action is self::FETCH_OBJ ? ($all is false ? object|false|null : list<object>|null) : ($action is self::ROW_COUNT ? int|null : ($action is self::NO_RETURN ? true|null : int|string|false|null))))
      */
     public static function query($query, $action = self::NO_RETURN, $all = false)
     {
@@ -128,26 +132,15 @@ class Db
                 return $stmt->errorInfo()[2];
             }
 
-            return;
+            return null;
         }
-
-        switch ($action) {
-        case static::FETCH_ERRNO:
-            return static::NO_ERRNO;
-
-        case static::FETCH_STMT:
-            return $stmt;
-
-        case static::FETCH_OBJ:
-            return ($all === false) ? $stmt->fetch(PDO::FETCH_OBJ) : $stmt->fetchAll(PDO::FETCH_OBJ);
-
-        case static::ROW_COUNT:
-            return $stmt->rowCount();
-
-        case static::NO_RETURN:
-            return true;
-        }
-
-        return false;
+        return match ($action) {
+            static::FETCH_ERRNO => static::NO_ERRNO,
+            static::FETCH_STMT => $stmt,
+            static::FETCH_OBJ => ($all === false) ? $stmt->fetch(PDO::FETCH_OBJ) : $stmt->fetchAll(PDO::FETCH_OBJ),
+            static::ROW_COUNT => $stmt->rowCount(),
+            static::NO_RETURN => true,
+            default => false,
+        };
     }
 }

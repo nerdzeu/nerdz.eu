@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -28,10 +29,10 @@ use NERDZ\Core\IpUtils;
 $user = new User();
 $cptcka = new Captcha();
 
-$captcha = isset($_POST['captcha'])  ? $_POST['captcha']     : false;
-$email = isset($_POST['email'])    ? trim($_POST['email']) : false;
-$password = isset($_POST['password']) ? $_POST['password']    : false;
-$token = isset($_POST['token'])    ? $_POST['token']       : false;
+$captcha = $_POST['captcha'] ?? false;
+$email = isset($_POST['email']) ? trim($_POST['email']) : false;
+$password = $_POST['password'] ?? false;
+$token = $_POST['token'] ?? false;
 $key = isset($_POST['key']) && is_numeric($_POST['key']) ? $_POST['key'] : false;
 
 if ($email !== false && $captcha !== false) { // 1st step
@@ -63,7 +64,7 @@ if ($email !== false && $captcha !== false) { // 1st step
     $vals['usernamelink_n'] = 'http://'.Config\SITE_HOST.'/'.\NERDZ\Core\Utils::userLink($obj->username);
     $vals['account_n'] = "{$obj->username} - ID: {$obj->counter}";
     $vals['ip_n'] = IpUtils::getIp();
-    $token = md5(openssl_random_pseudo_bytes(rand(7, 21)));
+    $token = md5(openssl_random_pseudo_bytes(random_int(7, 21)));
     if (Db::NO_ERRNO != Db::query(
         [
             'INSERT INTO reset_requests(remote_addr,token,"to") VALUES(:remote_addr,:token,:to)',
@@ -100,7 +101,7 @@ if ($email !== false && $captcha !== false) { // 1st step
         $mail->IsSMTP();
         $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
         $mail->SMTPAuth = true;
-        $mail->Port = Config\SMTP_PORT;
+        $mail->Port = (int) Config\SMTP_PORT; // config.json stores it as a string
         $mail->Host = Config\SMTP_SERVER;
         $mail->Username = Config\SMTP_USER;
         $mail->Password = Config\SMTP_PASS;
@@ -118,15 +119,13 @@ if ($email !== false && $captcha !== false) { // 1st step
     } catch (PHPMailer\PHPMailer\Exception $e) {
         die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': '.$e->errorMessage()."\n contact support@nerdz.eu or retry"));
     }
-
-    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': contact support@nerdz.eu or retry'));
 } elseif ($password !== false && $token !== false && $key !== false) {
     //3rd step
     switch (Security::passwordControl($password)) {
-    case 'PASSWORD_SHORT':
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('PASSWORD_SHORT')."\n".$user->lang('MIN_LENGTH').': '.Config\MIN_LENGTH_PASS));
-    case 'PASSWORD_LONG':
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('PASSWORD_LONG')));
+        case 'PASSWORD_SHORT':
+            die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('PASSWORD_SHORT')."\n".$user->lang('MIN_LENGTH').': '.Config\MIN_LENGTH_PASS));
+        case 'PASSWORD_LONG':
+            die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('PASSWORD_LONG')));
     }
 
     if (!($obj = Db::query(

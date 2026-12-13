@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -82,8 +83,8 @@ class Config
 
     public static function init()
     {
-        if (empty($instance)) {
-            $instance = new self();
+        if (empty(self::$instance)) {
+            self::$instance = new self();
         }
     }
 

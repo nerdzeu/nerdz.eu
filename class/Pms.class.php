@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -91,8 +92,8 @@ final class Pms extends Messages
         $ret = [];
 
         if (
-            !is_numeric($fromid) || !is_numeric($toid) || !is_numeric($pmid) || !in_array($_SESSION['id'], array($fromid, $toid)) ||
-            !($res = Db::query(array('SELECT "message","to_read" FROM "pms" WHERE "from" = :from AND "to" = :to AND "pmid" = :pmid', array(':from' => $fromid, ':to' => $toid, ':pmid' => $pmid)), Db::FETCH_STMT))
+            !is_numeric($fromid) || !is_numeric($toid) || !is_numeric($pmid) || !in_array($_SESSION['id'], [$fromid, $toid]) ||
+            !($res = Db::query(['SELECT "message","to_read" FROM "pms" WHERE "from" = :from AND "to" = :to AND "pmid" = :pmid', [':from' => $fromid, ':to' => $toid, ':pmid' => $pmid]], Db::FETCH_STMT))
         ) {
             return false;
         }
@@ -117,7 +118,7 @@ final class Pms extends Messages
 
     public function deleteConversation($from, $to)
     {
-        return is_numeric($from) && is_numeric($to) && in_array($_SESSION['id'], array($from, $to)) &&
+        return is_numeric($from) && is_numeric($to) && in_array($_SESSION['id'], [$from, $to]) &&
             Db::NO_ERRNO == Db::query(
                 [
                     'DELETE FROM "pms" WHERE ("from" = :from AND "to" = :to) OR ("from" = :to AND "to" = :from)',
@@ -142,22 +143,22 @@ final class Pms extends Messages
         $query = $__enableLimit ?
             'SELECT q.from, q.to, q.time, q.pmid FROM (SELECT "from", "to", EXTRACT(EPOCH FROM "time") AS time, "pmid" FROM "pms" WHERE (("from" = ? AND "to" = ?) OR ("from" = ? AND "to" = ?)) ORDER BY "pmid" DESC LIMIT ? OFFSET ?) AS q ORDER BY q.pmid ASC' :
             'SELECT "from", "to", EXTRACT(EPOCH FROM "time") AS time, "pmid" FROM "pms" WHERE '.($afterPmId ? '"pmid" > ? AND ' : '').' (("from" = ? AND "to" = ?) OR ("from" = ? AND "to" = ?)) ORDER BY "pmid" ASC';
-        if (!($res = Db::query(array($query, ($__enableLimit ? array($from, $to, $to, $from, $num, $start * $num) : ($afterPmId ? array($afterPmId, $from, $to, $to, $from) : array($from, $to, $to, $from)))), Db::FETCH_STMT))) {
+        if (!($res = Db::query([$query, ($__enableLimit ? [$from, $to, $to, $from, $num, $start * $num] : ($afterPmId ? [$afterPmId, $from, $to, $to, $from] : [$from, $to, $to, $from]))], Db::FETCH_STMT))) {
             return $ret;
         }
 
-        $ret = $res->fetchAll(PDO::FETCH_FUNC, array($this, 'read'));
+        $ret = $res->fetchAll(PDO::FETCH_FUNC, $this->read(...));
 
         //se l'ultimo l'ho inviato io, mostro il nuovo commento se non ne sono stati aggiunti di nuovi dall'altro prima
         if ($afterPmId && empty($ret)) {
             if (!($res = Db::query(
-                array('SELECT "from","to",EXTRACT(EPOCH FROM "time") AS time,"pmid" FROM "pms" WHERE "pmid" = ? AND (("from" = ? AND "to" = ?) OR ("from" = ? AND "to" = ?)) ORDER BY "pmid" ASC', array($afterPmId, $from, $to, $to, $from),
-            ),
+                ['SELECT "from","to",EXTRACT(EPOCH FROM "time") AS time,"pmid" FROM "pms" WHERE "pmid" = ? AND (("from" = ? AND "to" = ?) OR ("from" = ? AND "to" = ?)) ORDER BY "pmid" ASC', [$afterPmId, $from, $to, $to, $from],
+            ],
                 Db::FETCH_STMT
             ))) {
                 return $ret;
             }
-            $ret = $res->fetchAll(PDO::FETCH_FUNC, array($this, 'read'));
+            $ret = $res->fetchAll(PDO::FETCH_FUNC, $this->read(...));
         }
 
         Db::query(

@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -22,7 +23,7 @@ use NERDZ\Core\FastFetch;
 use NERDZ\Core\FFException;
 use NERDZ\Core\FFErrCode;
 
-function JSONResponse($object)
+function JSONResponse($object): never
 {
     header('Content-Type: application/json; charset=utf-8');
     exit(json_encode($object, JSON_UNESCAPED_UNICODE));
@@ -49,15 +50,15 @@ try {
 
     switch ($_GET['action']) {
 
-    case 'conversations':
-        $response = $ff->fetchConversations();
-        break;
+        case 'conversations':
+            $response = $ff->fetchConversations();
+            break;
 
-    case 'messages': {
+        case 'messages': {
 
-        if (!isset($_GET['otherid']) || !is_numeric($_GET['otherid'])) {
-            throw new FFException(FFErrCode::NO_OTHER_ID);
-        }
+            if (!isset($_GET['otherid']) || !is_numeric($_GET['otherid'])) {
+                throw new FFException(FFErrCode::NO_OTHER_ID);
+            }
 
             $start = 0;
             $limit = 10;
@@ -78,17 +79,17 @@ try {
             break;
         }
 
-case 'getid': {
-    if (!isset($_GET['username'])) {
-        throw new FFException(FFErrCode::WRONG_REQUEST);
-    }
+        case 'getid': {
+            if (!isset($_GET['username'])) {
+                throw new FFException(FFErrCode::WRONG_REQUEST);
+            }
 
             $response = $ff->getIdFromUsername($_GET['username']);
             break;
         }
 
-default:
-    throw new FFException(FFErrCode::INVALID_ACTION);
+        default:
+            throw new FFException(FFErrCode::INVALID_ACTION);
     }
 } catch (FFException $e) {
     $response = bakeError($e);

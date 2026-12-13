@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -34,38 +35,38 @@ if (!NERDZ\Core\Security::refererControl()) {
 $prj = isset($prj);
 
 switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
-case 'add':
-    $hpid = isset($_POST['hpid']) && is_numeric($_POST['hpid']) ? $_POST['hpid']  : false;
+    case 'add':
+        $hpid = isset($_POST['hpid']) && is_numeric($_POST['hpid']) ? $_POST['hpid'] : false;
 
-    if (!$hpid) {
+        if (!$hpid) {
+            die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
+        }
+
+        die(NERDZ\Core\Utils::jsonDbResponse($comments->add($hpid, $_POST['message'], $prj)));
+
+    case 'del':
+        $hcid = isset($_POST['hcid']) && is_numeric($_POST['hcid']) ? $_POST['hcid'] : false;
+
+        if (!$hcid || !$comments->delete($hcid, $prj)) {
+            die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
+        }
+        break;
+
+    case 'get':
+        if (empty($_POST['hcid']) || !($message = Comments::getMessage($_POST['hcid'], $prj))) {
+            die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
+        }
+
+        die(NERDZ\Core\Utils::JSONResponse('ok', $message));
+
+    case 'edit':
+        if (empty($_POST['hcid'])) {
+            die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
+        }
+
+        die(NERDZ\Core\Utils::jsonDbResponse($comments->edit($_POST['hcid'], $_POST['message'], $prj)));
+
+    default:
         die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
-    }
-
-    die(NERDZ\Core\Utils::jsonDbResponse($comments->add($hpid, $_POST['message'], $prj)));
-
-case 'del':
-    $hcid = isset($_POST['hcid']) && is_numeric($_POST['hcid']) ? $_POST['hcid'] : false;
-
-    if (!$hcid || !$comments->delete($hcid, $prj)) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
-    }
-    break;
-
-case 'get':
-    if (empty($_POST['hcid']) || !($message = Comments::getMessage($_POST['hcid'], $prj))) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
-    }
-
-    die(NERDZ\Core\Utils::JSONResponse('ok', $message));
-
-case 'edit':
-    if (empty($_POST['hcid'])) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
-    }
-
-    die(NERDZ\Core\Utils::jsonDbResponse($comments->edit($_POST['hcid'], $_POST['message'], $prj)));
-
-default:
-    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
 }
 die(NERDZ\Core\Utils::JSONResponse('ok', 'OK'));

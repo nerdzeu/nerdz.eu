@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -21,48 +22,52 @@ use NERDZ\Core\Project;
 use NERDZ\Core\Utils;
 use NERDZ\Core\Messages;
 
+/**
+ * Provided by the script that includes this file.
+ *
+ * @var \NERDZ\Core\User $user
+ */
+
 $messages = new Messages();
 
 $limit = isset($_GET['lim']) ? NERDZ\Core\Security::limitControl($_GET['lim'], 20) : 20;
 $order = isset($_GET['asc']) && $_GET['asc'] == 1 ? 'ASC' : 'DESC';
 $q = empty($_GET['q']) ? '' : htmlspecialchars($_GET['q'], ENT_QUOTES, 'UTF-8');
-$orderby = 'time';
-
 $prj = isset($_GET['project']);
 
 $vals = [];
 $vals['project_b'] = $prj;
 
 if ($prj) {
-    $orderby = $orderby == 'time' ? 'groups_bookmarks.time' : $orderby;
+    $orderby = 'groups_bookmarks.time';
     $query = empty($q)
         ?
-        array(
+        [
             'SELECT p.*, EXTRACT(EPOCH FROM groups_bookmarks.time) AS time FROM "groups_bookmarks" INNER JOIN "groups_posts" p ON p.hpid = groups_bookmarks.hpid WHERE groups_bookmarks.from = ? ORDER BY '.$orderby.' '.$order.' LIMIT '.$limit,
-            array($_SESSION['id']),
-        )
+            [$_SESSION['id']],
+        ]
         :
-        array(
+        [
             "SELECT p.*, EXTRACT(EPOCH FROM groups_bookmarks.time) AS time FROM groups_bookmarks INNER JOIN groups_posts p ON p.hpid = groups_bookmarks.hpid WHERE groups_bookmarks.from = ? AND CAST({$orderby} AS TEXT) LIKE ? ORDER BY {$orderby} {$order} LIMIT {$limit}",
-            array($_SESSION['id'], "%{$q}%"),
-        );
+            [$_SESSION['id'], "%{$q}%"],
+        ];
 
     $linkMethod = 'projectLink';
     $nameMethod = 'getName';
     $object = new Project();
 } else {
-    $orderby = $orderby == 'time' ? 'bookmarks.time' : $orderby;
+    $orderby = 'bookmarks.time';
     $query = empty($q)
         ?
-        array(
+        [
             "SELECT p.*, EXTRACT(EPOCH FROM bookmarks.time) AS time FROM bookmarks INNER JOIN posts p ON p.hpid = bookmarks.hpid WHERE bookmarks.from = ? ORDER BY {$orderby} {$order} LIMIT {$limit}",
-            array($_SESSION['id']),
-        )
+            [$_SESSION['id']],
+        ]
         :
-        array(
+        [
             "SELECT p.*, EXTRACT(EPOCH FROM bookmarks.time) AS time FROM bookmarks INNER JOIN posts p ON p.hpid = bookmarks.hpid WHERE bookmarks.from = ? AND CAST({$orderby} AS TEXT) LIKE ? ORDER BY {$orderby} {$order} LIMIT {$limit}",
-            array($_SESSION['id'], "%{$q}%"),
-        );
+            [$_SESSION['id'], "%{$q}%"],
+        ];
 
     $linkMethod = 'userLink';
     $nameMethod = 'getUsername';

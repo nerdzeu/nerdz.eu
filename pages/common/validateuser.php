@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -27,8 +28,8 @@ $user = new User();
 $l = "\x00\t\n\r\x0B \x7F\x81\x8D\x8F\x90\x9D\xA0\xAD";
 
 $userData = [];
-$userData['name'] = isset($_POST['name'])     ? trim($_POST['name'], $l)     : false;
-$userData['surname'] = isset($_POST['surname'])  ? trim($_POST['surname'], $l)  : false;
+$userData['name'] = isset($_POST['name']) ? trim($_POST['name'], $l) : false;
+$userData['surname'] = isset($_POST['surname']) ? trim($_POST['surname'], $l) : false;
 if ($user->isLogged()) {
     $updatedPassword = false;
     if (empty($_POST['password'])) {
@@ -52,15 +53,15 @@ if ($user->isLogged()) {
         $updatedPassword = true;
     }
 } else {
-    $userData['password'] = isset($_POST['password']) ? $_POST['password'] : false;
+    $userData['password'] = $_POST['password'] ?? false;
     $userData['username'] = isset($_POST['username']) ? trim($_POST['username'], $l) : false;
 }
 
 $userData['timezone'] = isset($_POST['timezone']) ? trim($_POST['timezone'], $l) : false;
-$userData['email'] = isset($_POST['email'])    ? trim($_POST['email'], $l)    : false;
-$birth['birth_day'] = isset($_POST['birth_day'])    && is_numeric($_POST['birth_day'])   && $_POST['birth_day']  > 0 ? $_POST['birth_day']             : false;
-$birth['birth_month'] = isset($_POST['birth_month'])  && is_numeric($_POST['birth_month']) && $_POST['birth_month'] > 0 ? $_POST['birth_month']           : false;
-$birth['birth_year'] = isset($_POST['birth_year'])   && is_numeric($_POST['birth_year'])  && $_POST['birth_year'] > 0 ? $_POST['birth_year']            : false;
+$userData['email'] = isset($_POST['email']) ? trim($_POST['email'], $l) : false;
+$birth['birth_day'] = isset($_POST['birth_day'])    && is_numeric($_POST['birth_day'])   && $_POST['birth_day']  > 0 ? $_POST['birth_day'] : false;
+$birth['birth_month'] = isset($_POST['birth_month'])  && is_numeric($_POST['birth_month']) && $_POST['birth_month'] > 0 ? $_POST['birth_month'] : false;
+$birth['birth_year'] = isset($_POST['birth_year'])   && is_numeric($_POST['birth_year'])  && $_POST['birth_year'] > 0 ? $_POST['birth_year'] : false;
 
 $user_flag = !in_array(false, $userData);
 $birth_flag = !in_array(false, $birth);
@@ -73,24 +74,24 @@ if (!$user_flag || !$birth_flag) {
             if (!$val) {
                 $msg .= "\n";
                 switch ($id) {
-                case 'username':
-                    $msg .= $user->lang('USERNAME');
-                    break;
-                case 'name':
-                    $msg .= $user->lang('NAME');
-                    break;
-                case 'surname':
-                    $msg .= $user->lang('SURNAME');
-                    break;
-                case 'password':
-                    $msg .= $user->lang('PASSWORD');
-                    break;
-                case 'email':
-                    $msg .= $user->lang('EMAIL');
-                    break;
-                case 'timezone':
-                    $msg .= 'Time zone';
-                    break;
+                    case 'username':
+                        $msg .= $user->lang('USERNAME');
+                        break;
+                    case 'name':
+                        $msg .= $user->lang('NAME');
+                        break;
+                    case 'surname':
+                        $msg .= $user->lang('SURNAME');
+                        break;
+                    case 'password':
+                        $msg .= $user->lang('PASSWORD');
+                        break;
+                    case 'email':
+                        $msg .= $user->lang('EMAIL');
+                        break;
+                    case 'timezone':
+                        $msg .= 'Time zone';
+                        break;
                 }
             }
         }
@@ -101,15 +102,15 @@ if (!$user_flag || !$birth_flag) {
             if (!$val) {
                 $msg .= "\n";
                 switch ($id) {
-                case 'birth_day':
-                    $msg .= $user->lang('DAY');
-                    break;
-                case 'birth_month':
-                    $msg .= $user->lang('MONTH');
-                    break;
-                case 'birth_year':
-                    $msg .= $user->lang('YEAR');
-                    break;
+                    case 'birth_day':
+                        $msg .= $user->lang('DAY');
+                        break;
+                    case 'birth_month':
+                        $msg .= $user->lang('MONTH');
+                        break;
+                    case 'birth_year':
+                        $msg .= $user->lang('YEAR');
+                        break;
                 }
             }
         }
@@ -158,12 +159,12 @@ if (!$user->isLogged()) {
 }
 
 switch (Security::passwordControl($userData['password'])) {
-case 'PASSWORD_SHORT':
-    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('PASSWORD_SHORT')."\n".$user->lang('MIN_LENGTH').': '.Config\MIN_LENGTH_PASS));
-case 'PASSWORD_LONG':
-    if (!$user->isLogged() || $updatedPassword) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('PASSWORD_LONG')));
-    }
+    case 'PASSWORD_SHORT':
+        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('PASSWORD_SHORT')."\n".$user->lang('MIN_LENGTH').': '.Config\MIN_LENGTH_PASS));
+    case 'PASSWORD_LONG':
+        if (!$user->isLogged() || $updatedPassword) {
+            die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('PASSWORD_LONG')));
+        }
 }
 
 if (false === filter_var($userData['email'], FILTER_VALIDATE_EMAIL)) {

@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -28,7 +29,7 @@ if (!$user->isLogged()) {
 
 $cptcka = new Captcha();
 
-$captcha = isset($_POST['captcha']) ? $_POST['captcha'] : false;
+$captcha = $_POST['captcha'] ?? false;
 
 if (!$captcha) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('MISSING')."\n".$user->lang('CAPTCHA')));
@@ -39,6 +40,12 @@ if (!$cptcka->check($captcha)) {
 
 $create = true; //required by validateproject.php
 require_once $_SERVER['DOCUMENT_ROOT'].'/pages/common/validateproject.php';
+
+/**
+ * Set by validateproject.php.
+ *
+ * @var array<string, mixed> $projectData
+ */
 try {
     Db::getDb()->beginTransaction();
     Db::query(
@@ -61,6 +68,9 @@ try {
          ],
         Db::FETCH_OBJ
     );
+    if (!$o) {
+        throw new \PDOException('The project just created can not be found');
+    }
 
     Db::query(
         [
@@ -74,7 +84,7 @@ try {
     );
 
     Db::getDb()->commit();
-} catch (\PDOException $e) {
+} catch (\PDOException) {
     Db::getDb()->rollBack();
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
 }

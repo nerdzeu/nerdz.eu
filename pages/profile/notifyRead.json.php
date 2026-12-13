@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -35,20 +36,13 @@ if (!Security::refererControl()) {
 }
 
 $notification = new Notification();
-$num = function ($k) {
-    return isset($_POST[$k]) && is_numeric($_POST[$k]) ? intval($_POST[$k]) : 0;
-};
+$num = (fn ($k) => isset($_POST[$k]) && is_numeric($_POST[$k]) ? intval($_POST[$k]) : 0);
 
-switch (isset($_GET['action']) ? strtolower(trim($_GET['action'])) : '') {
-case 'one':
-    $ok = $notification->markRead(isset($_POST['type']) ? trim($_POST['type']) : '', $num('hpid'), $num('from'), $num('to'));
-    break;
-case 'all':
-    $ok = $notification->markAllRead();
-    break;
-default:
-    $ok = false;
-}
+$ok = match (isset($_GET['action']) ? strtolower(trim($_GET['action'])) : '') {
+    'one' => $notification->markRead(isset($_POST['type']) ? trim($_POST['type']) : '', $num('hpid'), $num('from'), $num('to')),
+    'all' => $notification->markAllRead(),
+    default => false,
+};
 
 if (!$ok) {
     die(Utils::JSONResponse('error', $user->lang('ERROR')));

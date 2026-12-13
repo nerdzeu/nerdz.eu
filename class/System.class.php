@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -123,12 +124,12 @@ class System
 
     public static function getBrowserLanguage()
     {
-        $langpref = static::getAcceptLanguagePreference();
+        $langpref = self::getAcceptLanguagePreference();
         $avail = static::getAvailableLanguages();
 
         foreach ($langpref as $lang => $val) {
             foreach ($avail as $av) {
-                if (strpos($lang, $av) !== false) {
+                if (str_contains($lang, $av)) {
                     return $av;
                 }
             }
@@ -187,7 +188,7 @@ class System
             $stmt->execute(
                 [
                     ':ip' => IpUtils::getIp(),
-                    ':ua' => isset($_SERVER['HTTP_USER_AGENT']) ?  htmlspecialchars($_SERVER['HTTP_USER_AGENT'], ENT_QUOTES, 'UTF-8') : '',
+                    ':ua' => isset($_SERVER['HTTP_USER_AGENT']) ? htmlspecialchars($_SERVER['HTTP_USER_AGENT'], ENT_QUOTES, 'UTF-8') : '',
                 ]
             );
             Db::getDb()->commit();

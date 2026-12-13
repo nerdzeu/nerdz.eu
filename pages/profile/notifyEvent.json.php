@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -18,18 +19,18 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
 use NERDZ\Core\Notification;
 use NERDZ\Core\Db;
-use NERDZ\Core\Config;
-use NERDZ\Core\RedisSessionHandler;
+use NERDZ\Core\User;
 use NERDZ\Core\Utils;
 use NERDZ\Core\IpUtils;
 
-$user = new Notification();
+$user = new User();
+$notifications = new Notification();
 
 header("Content-Type: text/event-stream\n\n");
 
-$push = function ($event, $status, $message) use ($user) {
+$push = function ($event, $status, $message) {
     echo 'event: ', $event, "\n",
-        'data: ',  Utils::toJsonResponse($status, $message), "\n\n";
+    'data: ',  Utils::toJsonResponse($status, $message), "\n\n";
     ob_flush();
     flush();
 };
@@ -48,10 +49,10 @@ if (!$user->isLogged()) {
     $push('pm', 'error', $user->lang('REGISTER'));
 } else {
     //outside of the loop, to send first events as fast as possible
-    $notification = $user->count(false, true);
+    $notification = $notifications->count(false, true);
     $push('notification', 'ok', $notification);
 
-    $pm = $user->countPms();
+    $pm = $notifications->countPms();
     $push('pm', 'ok', $pm);
 
     session_write_close(); //unlock $_SESSION (other scripts can now run)
@@ -59,14 +60,15 @@ if (!$user->isLogged()) {
     sleep(5);
     $viewonline = empty($_SESSION['mark_offline']) ? '1' : '0';
 
-    while (1) {
-        $newNotifications = $user->count(false, true);
+    // stream until the client goes away
+    while (connection_status() === CONNECTION_NORMAL) {
+        $newNotifications = $notifications->count(false, true);
         if ($newNotifications != $notification) {
             $notification = $newNotifications;
             $push('notification', 'ok', $notification);
         }
 
-        $newPm = $user->countPms();
+        $newPm = $notifications->countPms();
         if ($newPm != $pm) {
             $pm = $newPm;
             $push('pm', 'ok', $pm);

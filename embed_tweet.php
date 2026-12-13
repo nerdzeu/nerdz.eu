@@ -35,7 +35,7 @@ if (!isset($_POST['id']) || !is_numeric($_POST['id'])) {
     die(generate_error('N: Invalid ID', -2));
 }
 
-$cache_file = CACHE_DIR.(substr(CACHE_DIR, -1) === '/' ? '' : '/').$_POST['id'].'.json';
+$cache_file = rtrim(CACHE_DIR, '/').'/'.$_POST['id'].'.json';
 
 if (file_exists($cache_file)) {
     if (time() - filemtime($cache_file) > CACHE_AGE) {

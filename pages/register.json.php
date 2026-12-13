@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -24,7 +25,7 @@ use NERDZ\Core\IpUtils;
 
 $user = new User();
 $cptcka = new Captcha();
-$captcha = isset($_POST['captcha']) ? $_POST['captcha'] : false;
+$captcha = $_POST['captcha'] ?? false;
 
 if (!$captcha) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('MISSING').': '.$user->lang('CAPTCHA')));
@@ -39,6 +40,13 @@ if ($user->isLogged()) {
 }
 
 require_once $_SERVER['DOCUMENT_ROOT'].'/pages/common/validateuser.php';
+
+/**
+ * Set by validateuser.php.
+ *
+ * @var array<string, mixed> $userData
+ * @var array<string, mixed> $birth
+ */
 
 $ret = Db::query(
     [

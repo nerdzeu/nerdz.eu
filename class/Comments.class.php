@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -142,7 +143,7 @@ class Comments extends Messages
         }
 
         if ($this->user->isLogged() && $i > 1) {
-            Db::query(array('DELETE FROM "'.$glue.'comments_notify" WHERE "to" = ? AND "hpid" = ?', array($_SESSION['id'], $hpid)), Db::NO_RETURN);
+            Db::query(['DELETE FROM "'.$glue.'comments_notify" WHERE "to" = ? AND "hpid" = ?', [$_SESSION['id'], $hpid]], Db::NO_RETURN);
         }
 
         return $ret;
@@ -208,9 +209,9 @@ class Comments extends Messages
         }
 
         if (
-            !($f = Db::query(array('SELECT DISTINCT "from" FROM "'.$glue.'comments" WHERE "hpid" = :hpid', array(':hpid' => $hpid)), Db::FETCH_STMT)) ||
-            !($ll = Db::query(array('SELECT "from" FROM "'.$glue.'comments_no_notify" WHERE "hpid" = :hpid AND "to" = :id', array(':hpid' => $hpid, ':id' => $_SESSION['id'])), Db::FETCH_STMT)) || //quelli da non notificare
-            !($r = ($useLimitedQuery ? true : Db::query(array('SELECT "to" AS a FROM "blacklist" WHERE "from" = ?', array($_SESSION['id'])), Db::FETCH_STMT)))
+            !($f = Db::query(['SELECT DISTINCT "from" FROM "'.$glue.'comments" WHERE "hpid" = :hpid', [':hpid' => $hpid]], Db::FETCH_STMT)) ||
+            !($ll = Db::query(['SELECT "from" FROM "'.$glue.'comments_no_notify" WHERE "hpid" = :hpid AND "to" = :id', [':hpid' => $hpid, ':id' => $_SESSION['id']]], Db::FETCH_STMT)) || //quelli da non notificare
+            !($r = ($useLimitedQuery ? true : Db::query(['SELECT "to" AS a FROM "blacklist" WHERE "from" = ?', [$_SESSION['id']]], Db::FETCH_STMT)))
         ) {
             return false;
         }
@@ -243,7 +244,7 @@ class Comments extends Messages
         /* Per il beforeHcid, nel caso in cui nella fase di posting si siano uniti gli ultimi messaggi
         allora l'hpid passato dev'essere quello dell'ultimo messaggio e glielo fetcho. Se non lo è ritorna empty */
         if ($olderThanMe && empty($ret)) {
-            if (!($res = Db::query(array('SELECT "from","to",EXTRACT(EPOCH FROM "time") AS time,"message","hcid", "editable", "hpid" FROM "'.$glue.'comments" WHERE "hpid" = :hpid AND "hcid" = :hcid ORDER BY "hcid"', array(':hpid' => $hpid, ':hcid' => $olderThanMe)), Db::FETCH_STMT))) {
+            if (!($res = Db::query(['SELECT "from","to",EXTRACT(EPOCH FROM "time") AS time,"message","hcid", "editable", "hpid" FROM "'.$glue.'comments" WHERE "hpid" = :hpid AND "hcid" = :hcid ORDER BY "hcid"', [':hpid' => $hpid, ':hcid' => $olderThanMe]], Db::FETCH_STMT))) {
                 return false;
             }
             $ret = $this->getArray($res, $hpid, $luck, $project, $blist, $gravurl, $users, $cg, $times, $lkd, $glue);
@@ -320,7 +321,7 @@ class Comments extends Messages
     private static function getUsernameFromCid($hcid, $project = false)
     {
         $table = ($project ? 'groups_' : '').'comments';
-        if (!($o = Db::query(array('SELECT "from" FROM "'.$table.'" WHERE "hcid" = :hcid', array(':hcid' => $hcid)), Db::FETCH_OBJ))) {
+        if (!($o = Db::query(['SELECT "from" FROM "'.$table.'" WHERE "hcid" = :hcid', [':hcid' => $hcid]], Db::FETCH_OBJ))) {
             return '';
         }
 
@@ -441,7 +442,7 @@ class Comments extends Messages
     public function delete($hcid, $project = false)
     {
         if ($project) {
-            if (!($o = Db::query(array('SELECT "hpid","from","to",EXTRACT(EPOCH FROM "time") AS time FROM "groups_comments" WHERE "hcid" = :hcid', array(':hcid' => $hcid)), Db::FETCH_OBJ))) {
+            if (!($o = Db::query(['SELECT "hpid","from","to",EXTRACT(EPOCH FROM "time") AS time FROM "groups_comments" WHERE "hcid" = :hcid', [':hcid' => $hcid]], Db::FETCH_OBJ))) {
                 return false;
             }
 
@@ -449,8 +450,8 @@ class Comments extends Messages
 
             if ($this->canRemove((array) $o, $project)) {
                 if (
-                    Db::NO_ERRNO != Db::query(array('DELETE FROM "groups_comments" WHERE "from" = :from AND "to" = :to AND "time" = TO_TIMESTAMP(:time)', array(':from' => $o->from, ':to' => $o->to, ':time' => $o->time)), Db::FETCH_ERRNO) ||
-                    Db::NO_ERRNO != Db::query(array('DELETE FROM "groups_comments_notify" WHERE "from" = :from AND "hpid" = :hpid AND "time" = TO_TIMESTAMP(:time)', array(':from' => $o->from, ':hpid' => $o->hpid, ':time' => $o->time)), Db::FETCH_ERRNO)
+                    Db::NO_ERRNO != Db::query(['DELETE FROM "groups_comments" WHERE "from" = :from AND "to" = :to AND "time" = TO_TIMESTAMP(:time)', [':from' => $o->from, ':to' => $o->to, ':time' => $o->time]], Db::FETCH_ERRNO) ||
+                    Db::NO_ERRNO != Db::query(['DELETE FROM "groups_comments_notify" WHERE "from" = :from AND "hpid" = :hpid AND "time" = TO_TIMESTAMP(:time)', [':from' => $o->from, ':hpid' => $o->hpid, ':time' => $o->time]], Db::FETCH_ERRNO)
                 ) {
                     return false;
                 }
@@ -458,12 +459,12 @@ class Comments extends Messages
                 return false;
             }
 
-            if (!($c = Db::query(array('SELECT COUNT("hcid") AS cc FROM "groups_comments" WHERE "hpid" = :hpid AND "from" = :id', array(':hpid' => $o->hpid, ':id' => $_SESSION['id'])), Db::FETCH_OBJ))) {
+            if (!($c = Db::query(['SELECT COUNT("hcid") AS cc FROM "groups_comments" WHERE "hpid" = :hpid AND "from" = :id', [':hpid' => $o->hpid, ':id' => $_SESSION['id']]], Db::FETCH_OBJ))) {
                 return false;
             }
 
             if ($c->cc == 0) {
-                if (Db::NO_ERRNO != Db::query(array('DELETE FROM "groups_comments_no_notify" WHERE "to" = :id AND "hpid" = :hpid', array(':id' => $_SESSION['id'], ':hpid' => $o->hpid)), Db::FETCH_ERRNO)) {
+                if (Db::NO_ERRNO != Db::query(['DELETE FROM "groups_comments_no_notify" WHERE "to" = :id AND "hpid" = :hpid', [':id' => $_SESSION['id'], ':hpid' => $o->hpid]], Db::FETCH_ERRNO)) {
                     return false;
                 }
             }
@@ -472,24 +473,24 @@ class Comments extends Messages
         }
 
         //profile
-        if (!($o = Db::query(array('SELECT "hpid","from","to",EXTRACT(EPOCH FROM "time") AS time FROM "comments" WHERE "hcid" = :hcid', array(':hcid' => $hcid)), Db::FETCH_OBJ))) {
+        if (!($o = Db::query(['SELECT "hpid","from","to",EXTRACT(EPOCH FROM "time") AS time FROM "comments" WHERE "hcid" = :hcid', [':hcid' => $hcid]], Db::FETCH_OBJ))) {
             return false;
         }
 
         if ($this->canRemove((array) $o, $project)) {
             $ok = (
-                Db::query(array('DELETE FROM "comments" WHERE "hcid" = :hcid', array(':hcid' => $hcid)), Db::FETCH_ERRNO) == Db::NO_ERRNO
+                Db::query(['DELETE FROM "comments" WHERE "hcid" = :hcid', [':hcid' => $hcid]], Db::FETCH_ERRNO) == Db::NO_ERRNO
             &&
-            Db::query(array('DELETE FROM "comments_notify" WHERE "from" = :from AND "hpid" = :hpid AND "time" = TO_TIMESTAMP(:time)', array(':from' => $o->from, ':hpid' => $o->hpid, ':time' => $o->time)), Db::FETCH_ERRNO)  == Db::NO_ERRNO
+            Db::query(['DELETE FROM "comments_notify" WHERE "from" = :from AND "hpid" = :hpid AND "time" = TO_TIMESTAMP(:time)', [':from' => $o->from, ':hpid' => $o->hpid, ':time' => $o->time]], Db::FETCH_ERRNO)  == Db::NO_ERRNO
             );
 
             if ($ok) {
-                if (!($c = Db::query(array('SELECT COUNT("hcid") AS cc FROM "comments" WHERE "hpid" = :hpid AND "from" = :id', array(':hpid' => $o->hpid, ':id' => $_SESSION['id'])), Db::FETCH_OBJ))) {
+                if (!($c = Db::query(['SELECT COUNT("hcid") AS cc FROM "comments" WHERE "hpid" = :hpid AND "from" = :id', [':hpid' => $o->hpid, ':id' => $_SESSION['id']]], Db::FETCH_OBJ))) {
                     return false;
                 }
 
                 if ($c->cc == 0) {
-                    if (Db::NO_ERRNO != Db::query(array('DELETE FROM "comments_no_notify" WHERE "to" = :id AND "hpid" = :hpid', array(':id' => $_SESSION['id'], ':hpid' => $o->hpid)), Db::FETCH_ERRNO)) {
+                    if (Db::NO_ERRNO != Db::query(['DELETE FROM "comments_no_notify" WHERE "to" = :id AND "hpid" = :hpid', [':id' => $_SESSION['id'], ':hpid' => $o->hpid]], Db::FETCH_ERRNO)) {
                         return false;
                     }
                 }
@@ -533,7 +534,7 @@ class Comments extends Messages
             Db::FETCH_OBJ
         );
 
-        return isset($ret->rev_no) ? $ret->rev_no : 0;
+        return $ret->rev_no ?? 0;
     }
 
     public function getRevision($hcid, $number, $project = false)
@@ -568,11 +569,7 @@ class Comments extends Messages
             Db::FETCH_OBJ
         );
 
-        if (isset($ret->sum)) {
-            return $ret->sum;
-        }
-
-        return 0;
+        return $ret->sum ?? 0;
     }
 
     public function getUserThumb($hcid, $project = false)
@@ -595,11 +592,7 @@ class Comments extends Messages
             Db::FETCH_OBJ
         );
 
-        if (isset($ret->vote)) {
-            return $ret->vote;
-        }
-
-        return 0;
+        return $ret->vote ?? 0;
     }
 
     public function setThumbs($hcid, $vote, $project = false)
@@ -629,10 +622,10 @@ class Comments extends Messages
         $pattern = '#\[quote=([0-9]+)\|p\]#i';
         while (preg_match($pattern, $message) && (++$i < 11)) {
             $message = preg_replace_callback($pattern, function ($m) {
-                $username = comments::getUsernameFromCid($m[1], true);
+                $username = Comments::getUsernameFromCid($m[1], true);
 
                 return $username
-                    ? '[commentquote=[user]'.$username.'[/user] [small][url=&quot;'.comments::getURLFromCid($m[1], true).'&quot;]→ c'.$m[1].'[/url][/small]]'.comments::getMessage($m[1], true).'[/commentquote]'
+                    ? '[commentquote=[user]'.$username.'[/user] [small][url=&quot;'.Comments::getURLFromCid($m[1], true).'&quot;]→ c'.$m[1].'[/url][/small]]'.Comments::getMessage($m[1], true).'[/commentquote]'
                     : '';
             }, $message, 1);
         }
@@ -645,10 +638,10 @@ class Comments extends Messages
         $pattern = '#\[quote=([0-9]+)\|u\]#i';
         while (preg_match($pattern, $message) && (++$i < 11)) {
             $message = preg_replace_callback($pattern, function ($m) {
-                $username = comments::getUsernameFromCid($m[1]);
+                $username = Comments::getUsernameFromCid($m[1]);
 
                 return $username
-                    ? '[commentquote=[user]'.$username.'[/user] [small][url=&quot;'.comments::getURLFromCid($m[1]).'&quot;]→ c'.$m[1].'[/url][/small]]'.comments::getMessage($m[1]).'[/commentquote]'
+                    ? '[commentquote=[user]'.$username.'[/user] [small][url=&quot;'.Comments::getURLFromCid($m[1]).'&quot;]→ c'.$m[1].'[/url][/small]]'.Comments::getMessage($m[1]).'[/commentquote]'
                     : '';
             }, $message, 1);
         }

@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -27,7 +28,7 @@ class Security
 
     public static function getCsrfToken($n = '')
     {
-        $_SESSION['tok_'.$n] = isset($_SESSION['tok_'.$n]) ? $_SESSION['tok_'.$n] : md5(openssl_random_pseudo_bytes(rand(7, 21)));
+        $_SESSION['tok_'.$n] ??= md5(openssl_random_pseudo_bytes(random_int(7, 21)));
 
         return $_SESSION['tok_'.$n];
     }
@@ -62,7 +63,7 @@ class Security
             $r = sscanf($limit, '%d OFFSET %d', $b, $a);
         }
 
-        if ($r != 2 || ($r == 2 && $b > $n)) {
+        if ($r != 2 || $b > $n) {
             return $n;
         }
 
@@ -132,7 +133,7 @@ class Security
 
     public static function floodPushRegControl()
     {
-        if (!(new User())->isLogged()) {
+        if (!new User()->isLogged()) {
             return false;
         }
 
@@ -158,7 +159,7 @@ class Security
                 ],
                 Db::FETCH_ERRNO
             )
-            ) {
+        ) {
             return false;
         }
 

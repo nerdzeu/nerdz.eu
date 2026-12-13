@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -23,7 +24,7 @@ use PDO;
 require_once __DIR__.'/Autoload.class.php';
 
 if (isset($_GET['id']) && !is_numeric($_GET['id']) && !is_array($_GET['id'])) {
-    $_GET['id'] = (new User())->getId(trim($_GET['id']));
+    $_GET['id'] = new User()->getId(trim($_GET['id']));
 }
 
 class User
@@ -36,10 +37,10 @@ class User
 
     public function __construct()
     {
-        $this->browser = new Browser(isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '');
+        $this->browser = new Browser($_SERVER['HTTP_USER_AGENT'] ?? '');
 
         if ($this->isFromMobileDevice() && !static::isOnMobileHost()) {
-            header('Location: http://'.Config\MOBILE_HOST.(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : ''));
+            header('Location: http://'.Config\MOBILE_HOST.($_SERVER['REQUEST_URI'] ?? ''));
             exit;
         }
 
@@ -56,11 +57,6 @@ class User
             require_once $_SERVER['DOCUMENT_ROOT'].'/data/bannedUser.php';
             die();
         }
-
-        $idiots = [];
-        if (!empty($idiots) && $this->isLogged() && in_array($_SESSION['id'], $idiots)) {
-            $this->logout();
-        }
     }
 
     public function getTemplateVariables()
@@ -70,7 +66,7 @@ class User
         }
 
         $tpl = $this->getTemplate();
-        $variables = Db::query(
+        $row = Db::query(
             [
                 "SELECT template_variables->'{$tpl}' as variables FROM profiles WHERE counter = :id",
                 [
@@ -78,9 +74,9 @@ class User
                 ],
             ],
             Db::FETCH_OBJ
-        )->variables;
+        );
 
-        return $variables == '' ? '{}' : $variables;
+        return !$row || $row->variables == '' ? '{}' : $row->variables;
     }
 
     public function setTemplateVariables(array $obj)
@@ -89,7 +85,7 @@ class User
             return false;
         }
 
-        $fullVariables = json_decode(Db::query(
+        $row = Db::query(
             [
                 'SELECT template_variables as o FROM profiles WHERE counter = :id',
                 [
@@ -97,7 +93,12 @@ class User
                 ],
             ],
             Db::FETCH_OBJ
-        )->o);
+        );
+        if (!$row) {
+            return false;
+        }
+
+        $fullVariables = json_decode($row->o);
 
         $field = $this->getTemplate();
         $fullVariables->$field = $obj;
@@ -166,11 +167,11 @@ class User
         if ($this->isLogged()) {
             $chost = System::getSafeCookieDomainName();
             if (isset($_COOKIE['nerdz_id'])) {
-                setcookie('nerdz_id', '', time() - 3600, '/', $chost, false, true);
+                setcookie('nerdz_id', '', ['expires' => time() - 3600, 'path' => '/', 'domain' => $chost, 'secure' => false, 'httponly' => true]);
                 unset($_COOKIE['nerdz_id']);
             }
             if (isset($_COOKIE['nerdz_u'])) {
-                setcookie('nerdz_u', '', time() - 3600, '/', $chost, false, true);
+                setcookie('nerdz_u', '', ['expires' => time() - 3600, 'path' => '/', 'domain' => $chost, 'secure' => false, 'httponly' => true]);
                 unset($_COOKIE['nerdz_u']);
             }
             session_destroy();
@@ -196,8 +197,8 @@ class User
         if ($cookie) {
             $exp_time = time() + 2592000;
             $chost = System::getSafeCookieDomainName();
-            setcookie('nerdz_id', $o->counter, $exp_time, '/', $chost, false, true);
-            setcookie('nerdz_u', $o->auto_login_pwd, $exp_time, '/', $chost, false, true);
+            setcookie('nerdz_id', $o->counter, ['expires' => $exp_time, 'path' => '/', 'domain' => $chost, 'secure' => false, 'httponly' => true]);
+            setcookie('nerdz_u', $o->auto_login_pwd, ['expires' => $exp_time, 'path' => '/', 'domain' => $chost, 'secure' => false, 'httponly' => true]);
         }
 
         $_SESSION['logged'] = true;
@@ -479,7 +480,7 @@ class User
 
         if (!($stmt = Db::query(
             [
-                'SELECT "username" FROM "followers" f JOIN "users" u ON f.to = u.counter WHERE "from" = :id '.($startsWith !== '' ?  ' AND u.username ILIKE :startsWith ' : '').'ORDER BY u.username'.($limit !== 0 ? " LIMIT {$limit}" : ''),
+                'SELECT "username" FROM "followers" f JOIN "users" u ON f.to = u.counter WHERE "from" = :id '.($startsWith !== '' ? ' AND u.username ILIKE :startsWith ' : '').'ORDER BY u.username'.($limit !== 0 ? " LIMIT {$limit}" : ''),
                 array_merge(
                     $startsWith !== '' ? [':startsWith' => "{$startsWith}%"] : [],
                     [
@@ -766,7 +767,7 @@ class User
             return Utils::$ERROR_DB_MESSAGE;
         }
 
-        $from = isset($from) ? $from : 0;
+        $from ??= 0;
 
         $table = ($prj ? 'groups_' : '');
         if ($from) {
@@ -815,7 +816,7 @@ class User
             return Utils::$ERROR_DB_MESSAGE;
         }
 
-        $from = isset($from) ? $from : 0;
+        $from ??= 0;
 
         $table = ($prj ? 'groups_' : '');
         if ($from) {
@@ -996,7 +997,7 @@ class User
                 ],
                 Db::ROW_COUNT
             ) > 0
-            ;
+        ;
     }
 
     public function hasLurked($post, $project = false)
@@ -1015,7 +1016,7 @@ class User
                 ],
                 Db::ROW_COUNT
             ) > 0
-            ;
+        ;
     }
 
     public function hasBookmarked($post, $project = false)
@@ -1034,7 +1035,7 @@ class User
                 ],
                 Db::ROW_COUNT
             ) > 0
-            ;
+        ;
     }
 
     public function getWhitelist($id)
@@ -1166,7 +1167,7 @@ class User
     }
 
     // template for guests (and fallback): Nerdz Minimal
-    const DEFAULT_TEMPLATE = '1';
+    public const DEFAULT_TEMPLATE = '1';
 
     public function getMobileTemplate($id = null)
     {
@@ -1177,7 +1178,7 @@ class User
             return $default_template;
         } //default
 
-        if (!$id && $logged) {
+        if (!$id) { // logged
             if (!isset($_SESSION['template'])) {
                 if (!($o = Db::query(
                     [
@@ -1226,7 +1227,7 @@ class User
             return static::DEFAULT_TEMPLATE;
         } //default
 
-        if (!$id && $logged) {
+        if (!$id) { // logged
             if (!isset($_SESSION['template'])) {
                 if (!($o = Db::query(
                     [
@@ -1337,7 +1338,7 @@ class User
         $timezone = $this->getTimezone($this->isLogged() ? $_SESSION['id'] : 0);
         $date = new \DateTime();
         $date->setTimestamp(intval($timestamp));
-        $date->setTimeZone(new \DateTimezone($timezone));
+        $date->setTimeZone(new \DateTimeZone($timezone));
 
         return $date->format('H:i');
     }
@@ -1348,10 +1349,10 @@ class User
 
         $date = new \DateTime();
         $date->setTimestamp(intval($timestamp));
-        $date->setTimeZone(new \DateTimezone($timezone));
+        $date->setTimeZone(new \DateTimeZone($timezone));
 
         $today = new \DateTime('now');
-        $today->setTimezone(new \DateTimezone($timezone));
+        $today->setTimezone(new \DateTimeZone($timezone));
 
         $yesterday = new \DateTime();
         $yesterday->setTimestamp($today->getTimestamp() - 86400);
@@ -1408,7 +1409,7 @@ class User
             return $okRet;
         }
 
-        if (strpos($msg, '~') !== false) { // flood with time
+        if (str_contains($msg, '~')) { // flood with time
             $exp = explode('~', $msg);
 
             return ['error', $this->lang('WAIT').' '.trim($exp[1])];

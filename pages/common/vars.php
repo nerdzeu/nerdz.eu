@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -53,7 +54,7 @@ $func = function () use ($user) {
     $commonvars['mylang_n'] = $user->getLanguage();
     $commonvars['flagdir_n'] = NERDZ\Core\System::getResourceDomain().'/static/images/flags/';
 
-    $banners = (new NERDZ\Core\Banners())->getBanners();
+    $banners = new NERDZ\Core\Banners()->getBanners();
     $commonvars['banners_a'] = [];
     shuffle($banners);
     foreach ($banners as $ban) {
@@ -63,9 +64,7 @@ $func = function () use ($user) {
     // querystring_n contains the current GET query string
     // usefull to handle OAuth2 Authorization redirect
     // and to have the GET querystring parameters urlencoded in a key-value map
-    $commonvars['querystring_n'] = isset($_GET) ? urlencode(implode('&', array_map(function ($k, $v) {
-        return "{$k}={$v}";
-    }, array_keys($_GET), array_values($_GET)))) : '';
+    $commonvars['querystring_n'] = urlencode(implode('&', array_map(fn ($k, $v) => "{$k}={$v}", array_keys($_GET), array_values($_GET))));
 
     $user->getTPL()->assign($commonvars);
 };

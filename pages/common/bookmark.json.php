@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -25,7 +26,7 @@ if (!NERDZ\Core\Security::refererControl()) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': referer'));
 }
 
-$hpid = isset($_POST['hpid'])  && is_numeric($_POST['hpid'])  ? $_POST['hpid']  : false;
+$hpid = isset($_POST['hpid'])  && is_numeric($_POST['hpid']) ? $_POST['hpid'] : false;
 
 if (!$hpid) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
@@ -34,12 +35,12 @@ if (!$hpid) {
 $prj = isset($prj);
 
 switch (isset($_GET['action']) ? strtolower(trim($_GET['action'])) : '') {
-case 'add':
-    die(NERDZ\Core\Utils::jsonDbResponse($user->bookmark($hpid, $prj)));
+    case 'add':
+        die(NERDZ\Core\Utils::jsonDbResponse($user->bookmark($hpid, $prj)));
 
-case 'del':
-    die(NERDZ\Core\Utils::jsonDbResponse($user->unbookmark($hpid, $prj)));
+    case 'del':
+        die(NERDZ\Core\Utils::jsonDbResponse($user->unbookmark($hpid, $prj)));
 
-default:
-    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
+    default:
+        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
 }

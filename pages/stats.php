@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -61,7 +62,7 @@ if (!($ret = Utils::apcu_get($cache))) {
 
         $ret[9] = 0;
         $ret[10] = [];
-        if (($uas = Db::query('SELECT http_user_agent FROM guests WHERE last > (NOW() - INTERVAL \'4 MINUTES\')', DB::FETCH_OBJ, true))) {
+        if (($uas = Db::query('SELECT http_user_agent FROM guests WHERE last > (NOW() - INTERVAL \'4 MINUTES\')', Db::FETCH_OBJ, true))) {
             foreach ($uas as $ua) {
                 foreach ($bots as $bot) {
                     if (preg_match('#'.$bot['regex'].'#', $ua->http_user_agent)) {

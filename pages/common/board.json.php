@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -33,70 +34,65 @@ if (!NERDZ\Core\Security::refererControl()) {
 }
 
 switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
-case 'add':
+    case 'add':
 
-    if (empty($_POST['to'])) {
-        if ($prj) {
-            die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').'a'));
-        } else {
-            $_POST['to'] = $_SESSION['id'];
+        if (empty($_POST['to'])) {
+            if ($prj) {
+                die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').'a'));
+            } else {
+                $_POST['to'] = $_SESSION['id'];
+            }
         }
-    }
 
-    die(NERDZ\Core\Utils::jsonDbResponse(
-        $messages->add(
-            $_POST['to'],
-            isset($_POST['message']) ? $_POST['message'] : '',
-            [
-                'news' => !empty($_POST['news']),
-                'issue' => !empty($_POST['issue']),
-                'project' => $prj,
-                'language' => !empty($_POST['language']) ? $_POST['language'] : false,
-            ]
+        die(NERDZ\Core\Utils::jsonDbResponse(
+            $messages->add(
+                $_POST['to'],
+                $_POST['message'] ?? '',
+                [
+                    'news' => !empty($_POST['news']),
+                    'issue' => !empty($_POST['issue']),
+                    'project' => $prj,
+                    'language' => !empty($_POST['language']) ? $_POST['language'] : false,
+                ]
+            )
         )
-    )
         );
-    break;
 
-case 'del':
+    case 'del':
 
-    if (!isset($_SESSION['delpost']) || empty($_POST['hpid']) || !is_numeric($_POST['hpid']) || ($_SESSION['delpost'] != $_POST['hpid']) || !$messages->delete($_POST['hpid'], $prj)) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
-    }
-    unset($_SESSION['delpost']);
-    break;
+        if (!isset($_SESSION['delpost']) || empty($_POST['hpid']) || !is_numeric($_POST['hpid']) || ($_SESSION['delpost'] != $_POST['hpid']) || !$messages->delete($_POST['hpid'], $prj)) {
+            die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
+        }
+        unset($_SESSION['delpost']);
+        break;
 
-case 'delconfirm':
+    case 'delconfirm':
 
-    $_SESSION['delpost'] = isset($_POST['hpid']) && is_numeric($_POST['hpid']) ? $_POST['hpid'] : -1;
-    die(NERDZ\Core\Utils::JSONResponse('ok', $user->lang('ARE_YOU_SURE')));
-    break;
+        $_SESSION['delpost'] = isset($_POST['hpid']) && is_numeric($_POST['hpid']) ? $_POST['hpid'] : -1;
+        die(NERDZ\Core\Utils::JSONResponse('ok', $user->lang('ARE_YOU_SURE')));
 
-case 'get':
+    case 'get':
 
-    if (empty($_POST['hpid']) || !is_numeric($_POST['hpid']) || !($message = Messages::getMessage($_POST['hpid'], $prj))) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').'2'));
-    }
+        if (empty($_POST['hpid']) || !is_numeric($_POST['hpid']) || !($message = Messages::getMessage($_POST['hpid'], $prj))) {
+            die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').'2'));
+        }
 
-    die(NERDZ\Core\Utils::JSONResponse('ok', $message));
-    break;
+        die(NERDZ\Core\Utils::JSONResponse('ok', $message));
 
-case 'edit':
+    case 'edit':
 
-    if (empty($_POST['hpid']) || !is_numeric($_POST['hpid'])) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
-    }
+        if (empty($_POST['hpid']) || !is_numeric($_POST['hpid'])) {
+            die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
+        }
 
-    die(NERDZ\Core\Utils::jsonDbResponse(
-        $messages->edit($_POST['hpid'], $_POST['message'], $prj)
-    )
-);
-    break;
+        die(NERDZ\Core\Utils::jsonDbResponse(
+            $messages->edit($_POST['hpid'], $_POST['message'], $prj)
+        )
+        );
 
-default:
+    default:
 
-    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').' Wrong request'));
-    break;
+        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').' Wrong request'));
 }
 
 die(NERDZ\Core\Utils::JSONResponse('ok', 'OK'));

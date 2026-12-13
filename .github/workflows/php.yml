@@ -1,0 +1,41 @@
+name: PHP
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks (PHP 8.6)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # tools/Dockerfile: the PHP 8.6 image that `tools/ci.sh` also uses locally
+      - name: Build the PHP image and install from composer.lock
+        run: tools/ci.sh -- install
+
+      # the same checks as `composer ci`, one step each for readable logs
+      - name: Validate composer.json and composer.lock
+        run: tools/ci.sh -- validate --strict --no-check-publish
+      - name: Security audit
+        run: tools/ci.sh -- audit --locked
+      - name: Syntax
+        run: tools/ci.sh lint
+      - name: Coding style (PSR-12)
+        run: tools/ci.sh cs
+      - name: Rector (PHP 8.6 features)
+        run: tools/ci.sh rector
+      - name: PHPStan
+        run: tools/ci.sh analyse -- --error-format=github
+      - name: Composer dependencies
+        run: tools/ci.sh deps

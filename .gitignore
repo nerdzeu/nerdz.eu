@@ -17,7 +17,6 @@ NerdzMessenger.apk
 *.swp
 *.orig
 /class/vendor/
-composer.lock
 *.jade
 *.less
 .htaccess
@@ -28,3 +27,4 @@ data/www-error.log
 .php_cs.cache
 tags
 config.json
+.php-cs-fixer.cache

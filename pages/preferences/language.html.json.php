@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -26,7 +27,7 @@ if (!NERDZ\Core\Security::refererControl()) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': referer'));
 }
 
-if (!NERDZ\Core\Security::csrfControl(isset($_POST['tok']) ? $_POST['tok'] : 0)) {
+if (!NERDZ\Core\Security::csrfControl($_POST['tok'] ?? 0)) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': token'));
 }
 
@@ -41,24 +42,23 @@ if (!in_array($lang, System::getAvailableLanguages())) {
 }
 
 switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
-case 'userlang':
-    if (!$user->setLanguage($lang)) {
+    case 'userlang':
+        if (!$user->setLanguage($lang)) {
+            die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
+        }
+
+        $_SESSION['lang'] = $lang;
+        break;
+
+    case 'boardlang':
+        if (!$user->setBoardLanguage($lang)) {
+            die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
+        }
+
+        $_SESSION['board_lang'] = $lang;
+        break;
+
+    default:
         die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
-    }
-
-    $_SESSION['lang'] = $lang;
-    break;
-
-case 'boardlang':
-    if (!$user->setBoardLanguage($lang)) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
-    }
-
-    $_SESSION['board_lang'] = $lang;
-    break;
-
-default:
-    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
-    break;
 }
 die(NERDZ\Core\Utils::JSONResponse('ok', 'OK'));

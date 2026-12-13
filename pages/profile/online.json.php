@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -30,23 +31,23 @@ if (!$user->isLogged()) {
 
 $viewonline = empty($_SESSION['mark_offline']) ? '1' : '0';
 
-if (Db::NO_ERRNO != Db::query(array('UPDATE "users" SET "last" = NOW(), "viewonline" = :on WHERE "counter" = :id', array(':on' => $viewonline, ':id' => $_SESSION['id'])), Db::FETCH_ERRNO)) {
+if (Db::NO_ERRNO != Db::query(['UPDATE "users" SET "last" = NOW(), "viewonline" = :on WHERE "counter" = :id', [':on' => $viewonline, ':id' => $_SESSION['id']]], Db::FETCH_ERRNO)) {
     die(Utils::JSONResponse('error', 'Time'));
 }
 
-if (!($o = Db::query(array('SELECT "remote_addr","http_user_agent" FROM "users" WHERE "counter" = :id', array(':id' => $_SESSION['id'])), Db::FETCH_OBJ))) {
+if (!($o = Db::query(['SELECT "remote_addr","http_user_agent" FROM "users" WHERE "counter" = :id', [':id' => $_SESSION['id']]], Db::FETCH_OBJ))) {
     die(Utils::JSONResponse('error', $user->lang('ERROR')));
 }
 
 if (empty($o->remote_addr) || empty($_SESSION['remote_addr']) || ($o->remote_addr != IpUtils::getIp())) {
-    if (Db::NO_ERRNO != Db::query(array('UPDATE "users" SET "remote_addr" = :addr WHERE "counter" = :id', array(':addr' => IpUtils::getIp(), ':id' => $_SESSION['id'])), Db::FETCH_ERRNO)) {
+    if (Db::NO_ERRNO != Db::query(['UPDATE "users" SET "remote_addr" = :addr WHERE "counter" = :id', [':addr' => IpUtils::getIp(), ':id' => $_SESSION['id']]], Db::FETCH_ERRNO)) {
         die(Utils::JSONResponse('error', 'IP'));
     }
     $_SESSION['remote_addr'] = IpUtils::getIp();
 }
 
 if (empty($o->http_user_agent) || empty($_SESSION['http_user_agent']) || ($o->http_user_agent != $_SERVER['HTTP_USER_AGENT'])) {
-    if (Db::NO_ERRNO != Db::query(array('UPDATE "users" SET "http_user_agent" = :uag WHERE "counter" = :id', array(':uag' => htmlspecialchars($_SERVER['HTTP_USER_AGENT'], ENT_QUOTES, 'UTF-8'), ':id' => $_SESSION['id'])), Db::FETCH_ERRNO)) {
+    if (Db::NO_ERRNO != Db::query(['UPDATE "users" SET "http_user_agent" = :uag WHERE "counter" = :id', [':uag' => htmlspecialchars($_SERVER['HTTP_USER_AGENT'], ENT_QUOTES, 'UTF-8'), ':id' => $_SESSION['id']]], Db::FETCH_ERRNO)) {
         die(Utils::JSONResponse('error', 'UA'));
     }
 

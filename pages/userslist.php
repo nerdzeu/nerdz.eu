@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -17,6 +18,12 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
 use NERDZ\Core\Db;
+
+/**
+ * Provided by the script that includes this file.
+ *
+ * @var \NERDZ\Core\User $user
+ */
 
 $validFields = ['username', 'name', 'surname', 'birth_date', 'last', 'counter', 'registration_time'];
 
@@ -45,11 +52,15 @@ $users = !($stmt = Db::query($query, Db::FETCH_STMT))
     : $stmt->fetchAll(PDO::FETCH_COLUMN);
 
 $type = 'list';
-$dateExtractor = function ($friendId, $registrationDate) {
-    return $registrationDate;
-};
+$dateExtractor = (fn ($friendId, $registrationDate) => $registrationDate);
 // Fetch total users number (from cache if present)
 require_once $_SERVER['DOCUMENT_ROOT'].'/pages/stats.php';
+
+/**
+ * Set by stats.php.
+ *
+ * @var array<string, mixed> $vals
+ */
 // assign $vals['totusers_n'] to $total, required by userslist.html.php
 $total = $vals['totusers_n'];
 require_once $_SERVER['DOCUMENT_ROOT'].'/pages/common/userslist.html.php';

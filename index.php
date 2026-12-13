@@ -28,7 +28,7 @@ if ($user->isLogged()) {
     exit;
 }
 
-ob_start(array('NERDZ\\Core\\Utils', 'minifyHTML'));
+ob_start(\NERDZ\Core\Utils::minifyHTML(...));
 
 ?>
     <!DOCTYPE html>

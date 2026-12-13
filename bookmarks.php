@@ -27,7 +27,7 @@ if (!$user->isLogged()) {
 
 $tplcfg = $user->getTemplateCfg();
 
-ob_start(array('NERDZ\\Core\\Utils', 'minifyHTML'));
+ob_start(\NERDZ\Core\Utils::minifyHTML(...));
 ?>
     <!DOCTYPE html>
     <html lang="<?php echo $user->getBoardLanguage();?>">

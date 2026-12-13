@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -46,7 +47,7 @@ $dateExtractor = function ($friendId) use ($id, $user, $prj) {
         Db::FETCH_OBJ
     );
     if (!$since) {
-        $since = new StdClass();
+        $since = new stdClass();
         $since->time = 0;
     }
 

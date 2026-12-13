@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -22,7 +23,6 @@ require_once __DIR__.'/Autoload.class.php';
 
 class Feed extends Messages
 {
-    private $ssl;
     private $baseurl;
 
     public function __construct()

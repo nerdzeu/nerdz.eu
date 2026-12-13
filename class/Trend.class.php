@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -20,12 +21,10 @@ namespace NERDZ\Core;
 
 class Trend
 {
-    private $tag;
     private $user;
 
-    public function __construct($tag = null)
+    public function __construct(private $tag = null)
     {
-        $this->tag = $tag;
         $this->user = new User();
     }
 

@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -34,11 +35,11 @@ if (!$user->isLogged()) {
 
 $capt = new Captcha();
 
-if (!$capt->check(isset($_POST['captcha']) ? $_POST['captcha'] : '')) {
+if (!$capt->check($_POST['captcha'] ?? '')) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('WRONG_CAPTCHA')));
 }
 
-if (Db::NO_ERRNO != Db::query(array('DELETE FROM "users" WHERE "counter" = ?', array($_SESSION['id'])), Db::FETCH_ERRNO)) {
+if (Db::NO_ERRNO != Db::query(['DELETE FROM "users" WHERE "counter" = ?', [$_SESSION['id']]], Db::FETCH_ERRNO)) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
 }
 

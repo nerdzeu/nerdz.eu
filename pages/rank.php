@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -21,6 +22,12 @@ use NERDZ\Core\Utils;
 use NERDZ\Core\Rank;
 use NERDZ\Core\Db;
 use NERDZ\Core\User;
+
+/**
+ * Provided by the script that includes this file.
+ *
+ * @var \NERDZ\Core\User $user
+ */
 
 $mo = empty($_GET['top']);
 
@@ -53,7 +60,7 @@ if (!($ret = Utils::apcu_get($path))) {
             );
 
             $us = User::getUsername($o->from);
-            $n = $o->cc + $gc->cc;
+            $n = $o->cc + ($gc ? $gc->cc : 0);
             $rank[$us] = $n;
         }
 
