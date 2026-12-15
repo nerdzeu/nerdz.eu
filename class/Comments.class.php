@@ -95,7 +95,7 @@ class Comments extends Messages
         );
     }
 
-    private function getArray($res, $hpid, $luck, $project, $blist, $gravurl, $users, $cg, $times, $lkd, $glue)
+    private function getArray($res, $hpid, $luck, $project, $blist, $gravurl, $users, $cg, $times, $lkd)
     {
         $i = 0;
         $ret = [];
@@ -143,7 +143,8 @@ class Comments extends Messages
         }
 
         if ($this->user->isLogged() && $i > 1) {
-            Db::query(['DELETE FROM "'.$glue.'comments_notify" WHERE "to" = ? AND "hpid" = ?', [$_SESSION['id'], $hpid]], Db::NO_RETURN);
+            // read: into the history, like the notifications read from the list
+            Notification::markCommentsRead($hpid, $project);
         }
 
         return $ret;
@@ -239,7 +240,7 @@ class Comments extends Messages
 
         $cg = $project ? 'gc' : 'pc'; //per txt version code in commenti
 
-        $ret = $this->getArray($res, $hpid, $luck, $project, $blist, $gravurl, $users, $cg, $times, $lkd, $glue);
+        $ret = $this->getArray($res, $hpid, $luck, $project, $blist, $gravurl, $users, $cg, $times, $lkd);
 
         /* Per il beforeHcid, nel caso in cui nella fase di posting si siano uniti gli ultimi messaggi
         allora l'hpid passato dev'essere quello dell'ultimo messaggio e glielo fetcho. Se non lo è ritorna empty */
@@ -247,7 +248,7 @@ class Comments extends Messages
             if (!($res = Db::query(['SELECT "from","to",EXTRACT(EPOCH FROM "time") AS time,"message","hcid", "editable", "hpid" FROM "'.$glue.'comments" WHERE "hpid" = :hpid AND "hcid" = :hcid ORDER BY "hcid"', [':hpid' => $hpid, ':hcid' => $olderThanMe]], Db::FETCH_STMT))) {
                 return false;
             }
-            $ret = $this->getArray($res, $hpid, $luck, $project, $blist, $gravurl, $users, $cg, $times, $lkd, $glue);
+            $ret = $this->getArray($res, $hpid, $luck, $project, $blist, $gravurl, $users, $cg, $times, $lkd);
         }
 
         return $ret;

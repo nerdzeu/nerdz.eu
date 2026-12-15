@@ -25,7 +25,6 @@ require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
 
 class Notification
 {
-    private $cachekey;
     private $user;
 
     public const USER_COMMENT = 'profile_comments';
@@ -42,10 +41,32 @@ class Notification
 
     public const PREVIEW_LENGTH = 140;
 
+    // how many read notifications the history shows
+    public const STORY_LENGTH = 30;
+
+    // the names of the notification types in the API and in notification_history
+    public const API_TYPES = [
+        self::USER_COMMENT => 'user_comment',
+        self::USER_POST => 'user_post',
+        self::USER_FOLLOW => 'follower',
+        self::USER_MENTION => 'user_mention',
+        self::PROJECT_COMMENT => 'project_comment',
+        self::PROJECT_POST => 'project_post',
+        self::PROJECT_FOLLOW => 'project_follower',
+        self::PROJECT_MEMBER => 'project_member',
+        self::PROJECT_OWNER => 'project_owner',
+        self::PROJECT_MENTION => 'project_mention',
+    ];
+
+    // the notifications about a post
+    public const POST_TYPES = [
+        self::USER_COMMENT, self::USER_POST, self::USER_MENTION,
+        self::PROJECT_COMMENT, self::PROJECT_POST, self::PROJECT_MENTION,
+    ];
+
     public function __construct(private $rag = true)
     {
         $this->user = new User();
-        $this->cachekey = $this->user->isLogged() ? "{$_SESSION['id']}notifystory".Config\SITE_HOST : '';
     }
 
     public function countPms()
@@ -264,56 +285,62 @@ class Notification
         return $o->cc;
     }
 
+    /**
+     * The unread notifications. With $del (only for 'all') they are marked read too, and go to
+     * the history.
+     */
     public function show($what = null, $del = true)
     {
         $ret = [];
-        if (empty($what)) {
-            $what = 'all';
-        }
+        $what = empty($what) ? 'all' : trim(strtolower($what));
 
-        switch (trim(strtolower($what))) {
+        switch ($what) {
             case 'users':
-                $ret = $this->getUserComments($del);
+                $ret = $this->getUserComments();
                 break;
             case 'posts':
-                $ret = $this->getUserPosts($del);
+                $ret = $this->getUserPosts();
                 break;
             case 'projects':
-                $ret = $this->getProjectComments($del);
+                $ret = $this->getProjectComments();
                 break;
             case 'projects_posts':
-                $ret = $this->getProjectPosts($del);
+                $ret = $this->getProjectPosts();
                 break;
             case 'follow':
-                $ret = $this->getUserFollowers($del);
+                $ret = $this->getUserFollowers();
                 break;
             case 'projects_follow':
-                $ret = $this->getProjectFollowers($del);
+                $ret = $this->getProjectFollowers();
                 break;
             case 'projects_member':
-                $ret = $this->getProjectMember($del);
+                $ret = $this->getProjectMember();
                 break;
             case 'projects_owner':
-                $ret = $this->getProjectOwner($del);
+                $ret = $this->getProjectOwner();
                 break;
             case 'mentions':
-                $ret = $this->getMentions($del);
+                $ret = $this->getMentions();
                 break;
             case 'all':
                 $ret = array_merge(
-                    $this->getUserComments($del),
-                    $this->getUserPosts($del),
-                    $this->getProjectComments($del),
-                    $this->getProjectPosts($del),
-                    $this->getUserFollowers($del),
-                    $this->getProjectFollowers($del),
-                    $this->getProjectMember($del),
-                    $this->getProjectOwner($del),
-                    $this->getMentions($del)
+                    $this->getUserComments(),
+                    $this->getUserPosts(),
+                    $this->getProjectComments(),
+                    $this->getProjectPosts(),
+                    $this->getUserFollowers(),
+                    $this->getProjectFollowers(),
+                    $this->getProjectMember(),
+                    $this->getProjectOwner(),
+                    $this->getMentions()
                 );
                 break;
         }
         usort($ret, self::echoSort(...));
+
+        if ($del && $what == 'all') {
+            $this->markAllRead();
+        }
 
         return $ret;
     }
@@ -371,7 +398,7 @@ class Notification
         return $ret;
     }
 
-    private function getUserComments($del)
+    private function getUserComments()
     {
         $ret = [];
         $i = 0;
@@ -410,24 +437,11 @@ class Notification
             );
         }
 
-        if ($del) {
-            // deleted, not only read: the comment trigger does not notify a user who still has a
-            // row for the post, so new comments would stay silent until the post was opened
-            Db::query(
-                [
-                    'DELETE FROM "comments_notify" WHERE "to" = :id',
-                    [
-                        ':id' => $_SESSION['id'],
-                    ],
-                ],
-                Db::NO_RETURN
-            );
-        }
 
         return $ret;
     }
 
-    private function getUserPosts($del)
+    private function getUserPosts()
     {
         $ret = [];
         $i = 0;
@@ -466,22 +480,11 @@ class Notification
             );
         }
 
-        if ($del) {
-            Db::query(
-                [
-                    'UPDATE "posts_notify" SET to_notify = FALSE WHERE "to" = :id',
-                    [
-                        ':id' => $_SESSION['id'],
-                    ],
-                ],
-                Db::NO_RETURN
-            );
-        }
 
         return $ret;
     }
 
-    private function getProjectComments($del)
+    private function getProjectComments()
     {
         $ret = [];
         $i = 0;
@@ -520,24 +523,11 @@ class Notification
             );
         }
 
-        if ($del) {
-            // deleted, not only read: the comment trigger does not notify a user who still has a
-            // row for the post, so new comments would stay silent until the post was opened
-            Db::query(
-                [
-                    'DELETE FROM "groups_comments_notify" WHERE "to" = :id',
-                    [
-                        ':id' => $_SESSION['id'],
-                    ],
-                ],
-                Db::NO_RETURN
-            );
-        }
 
         return $ret;
     }
 
-    private function getProjectPosts($del)
+    private function getProjectPosts()
     {
         $ret = [];
         $i = 0;
@@ -574,22 +564,11 @@ class Notification
             );
         }
 
-        if ($del) {
-            Db::query(
-                [
-                    'UPDATE "groups_notify" SET to_notify = FALSE WHERE "to" = :id',
-                    [
-                        ':id' => $_SESSION['id'],
-                    ],
-                ],
-                Db::NO_RETURN
-            );
-        }
 
         return $ret;
     }
 
-    private function getUserFollowers($del)
+    private function getUserFollowers()
     {
         $ret = [];
         $i = 0;
@@ -612,22 +591,11 @@ class Notification
             );
         }
 
-        if ($del) {
-            Db::query(
-                [
-                    'UPDATE "followers" SET "to_notify" = FALSE WHERE "to" = :id',
-                    [
-                        ':id' => $_SESSION['id'],
-                    ],
-                ],
-                Db::NO_RETURN
-            );
-        }
 
         return $ret;
     }
 
-    private function getProjectFollowers($del)
+    private function getProjectFollowers()
     {
         $ret = [];
         $i = 0;
@@ -652,24 +620,11 @@ class Notification
             );
         }
 
-        if ($del) {
-            Db::query(
-                [
-                    'UPDATE "groups_followers" SET "to_notify" = FALSE WHERE "to" IN (
-                        SELECT "to" FROM "groups_owners" WHERE "from" = :id
-                    )',
-                    [
-                        ':id' => $_SESSION['id'],
-                    ],
-                ],
-                Db::NO_RETURN
-            );
-        }
 
         return $ret;
     }
 
-    private function getProjectMember($del)
+    private function getProjectMember()
     {
         $ret = [];
         $i = 0;
@@ -692,22 +647,11 @@ class Notification
             );
         }
 
-        if ($del) {
-            Db::query(
-                [
-                    'UPDATE "groups_members" SET "to_notify" = FALSE WHERE "from" = :id',
-                    [
-                        ':id' => $_SESSION['id'],
-                    ],
-                ],
-                Db::NO_RETURN
-            );
-        }
 
         return $ret;
     }
 
-    private function getProjectOwner($del)
+    private function getProjectOwner()
     {
         $ret = [];
         $i = 0;
@@ -730,22 +674,11 @@ class Notification
             );
         }
 
-        if ($del) {
-            Db::query(
-                [
-                    'UPDATE "groups_owners" SET "to_notify" = FALSE WHERE "from" = :id',
-                    [
-                        ':id' => $_SESSION['id'],
-                    ],
-                ],
-                Db::NO_RETURN
-            );
-        }
 
         return $ret;
     }
 
-    private function getMentions($del)
+    private function getMentions()
     {
         $ret = [];
         $i = 0;
@@ -792,17 +725,6 @@ class Notification
             }
         }
 
-        if ($del) {
-            Db::query(
-                [
-                    'UPDATE "mentions" SET "to_notify" = FALSE WHERE "to" = :id',
-                    [
-                        ':id' => $_SESSION['id'],
-                    ],
-                ],
-                Db::NO_RETURN
-            );
-        }
 
         return $ret;
     }
@@ -876,76 +798,29 @@ class Notification
      * Mark one notification as read. $type is one of the type_n values of show();
      * $hpid identifies the post of the post kinds, $to the project (or user) of the others,
      * $from the follower. A post's notifications are read all together: they lead to the same page.
+     *
+     * The notifications are marked read by the database functions of the API's migration
+     * 003_notification_history.sql, which the API calls too: they copy what is read into
+     * notification_history, the history both show.
      */
     public function markRead($type, $hpid = 0, $from = 0, $to = 0)
     {
-        if (!$this->user->isLogged()) {
+        if (!$this->user->isLogged() || !isset(static::API_TYPES[$type])) {
             return false;
         }
         $me = $_SESSION['id'];
         $hpid = intval($hpid);
-        $from = intval($from);
-        $to = intval($to);
-        $queries = [];
 
-        switch ($type) {
-            case static::USER_COMMENT:
-            case static::USER_POST:
-            case static::USER_MENTION:
-                if (!$hpid) {
-                    return false;
-                }
-                // deleted, as when the comments are read: a row left for the post would silence the next ones
-                $queries[] = ['DELETE FROM "comments_notify" WHERE "to" = :me AND "hpid" = :hpid', [':me' => $me, ':hpid' => $hpid]];
-                $queries[] = ['UPDATE "posts_notify" SET "to_notify" = FALSE WHERE "to" = :me AND "hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
-                $queries[] = ['UPDATE "mentions" SET "to_notify" = FALSE WHERE "to" = :me AND "u_hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
-                break;
-            case static::PROJECT_COMMENT:
-            case static::PROJECT_POST:
-            case static::PROJECT_MENTION:
-                if (!$hpid) {
-                    return false;
-                }
-                $queries[] = ['DELETE FROM "groups_comments_notify" WHERE "to" = :me AND "hpid" = :hpid', [':me' => $me, ':hpid' => $hpid]];
-                $queries[] = ['UPDATE "groups_notify" SET "to_notify" = FALSE WHERE "to" = :me AND "hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
-                $queries[] = ['UPDATE "mentions" SET "to_notify" = FALSE WHERE "to" = :me AND "g_hpid" = :hpid AND "to_notify"', [':me' => $me, ':hpid' => $hpid]];
-                break;
-            case static::USER_FOLLOW:
-                $queries[] = ['UPDATE "followers" SET "to_notify" = FALSE WHERE "to" = :me AND "from" = :from AND "to_notify"', [':me' => $me, ':from' => $from]];
-                break;
-            case static::PROJECT_FOLLOW:
-                $queries[] = ['UPDATE "groups_followers" SET "to_notify" = FALSE WHERE "from" = :from AND "to" = :to AND "to_notify"
-                AND "to" IN (SELECT "to" FROM "groups_owners" WHERE "from" = :me)', [':me' => $me, ':from' => $from, ':to' => $to]];
-                break;
-            case static::PROJECT_MEMBER:
-                $queries[] = ['UPDATE "groups_members" SET "to_notify" = FALSE WHERE "from" = :me AND "to" = :to AND "to_notify"', [':me' => $me, ':to' => $to]];
-                break;
-            case static::PROJECT_OWNER:
-                $queries[] = ['UPDATE "groups_owners" SET "to_notify" = FALSE WHERE "from" = :me AND "to" = :to AND "to_notify"', [':me' => $me, ':to' => $to]];
-                break;
-            default:
-                return false;
-        }
-
-        // what is about to be read goes to the history, like the notifications read all at once
-        $read = array_values(array_filter($this->show('all', false), function ($n) use ($type, $hpid, $from, $to) {
-            if (isset($n['hpid_n'])) {
-                return $hpid && $n['hpid_n'] == $hpid && $this->isProject($n['type_n']) == $this->isProject($type);
-            }
-
-            return $n['type_n'] == $type && $n['toid_n'] == $to && ($type != static::USER_FOLLOW && $type != static::PROJECT_FOLLOW || $n['fromid_n'] == $from);
-        }));
-
-        foreach ($queries as $q) {
-            if (Db::NO_ERRNO != Db::query($q, Db::FETCH_ERRNO)) {
+        if (in_array($type, static::POST_TYPES, true)) {
+            if (!$hpid) {
                 return false;
             }
-        }
-        if ($read) {
-            $this->updateStory($read);
+            $q = ['SELECT notifications_read_post(:me, :hpid, :project)', [':me' => $me, ':hpid' => $hpid, ':project' => $this->isProject($type) ? 'true' : 'false']];
+        } else {
+            $q = ['SELECT notifications_read_one(:me, :type, :from, :to)', [':me' => $me, ':type' => static::API_TYPES[$type], ':from' => intval($from), ':to' => intval($to)]];
         }
 
-        return true;
+        return Db::NO_ERRNO == Db::query($q, Db::FETCH_ERRNO);
     }
 
     // Mark every notification as read, keeping them in the history.
@@ -954,86 +829,99 @@ class Notification
         if (!$this->user->isLogged()) {
             return false;
         }
-        $read = $this->show('all', true);
-        if ($read) {
-            $this->updateStory($read);
-        }
 
-        return true;
+        return Db::NO_ERRNO == Db::query(['SELECT notifications_read_all(:me)', [':me' => $_SESSION['id']]], Db::FETCH_ERRNO);
     }
 
+    // The comment notifications of a post are read: its comments were shown.
+    public static function markCommentsRead($hpid, $project)
+    {
+        if (!isset($_SESSION['id'])) {
+            return false;
+        }
+
+        return Db::NO_ERRNO == Db::query(
+            [
+                'SELECT notifications_read_comments(:me, :hpid, :project)',
+                [':me' => $_SESSION['id'], ':hpid' => intval($hpid), ':project' => $project ? 'true' : 'false'],
+            ],
+            Db::FETCH_ERRNO
+        );
+    }
+
+    /**
+     * The notifications read, newest first, built like the unread ones of show(): the
+     * comments on a post are one notification. At most STORY_LENGTH.
+     */
     public function story()
     {
-        if (!($ret = Utils::apcu_get($this->cachekey))) {
-            return Utils::apcu_set($this->cachekey, function () {
-                if (!($o = Db::query(
-                    [
-                        'SELECT "notify_story" FROM "users" WHERE "counter" = :id',
-                        [
-                            ':id' => $_SESSION['id'],
-                        ],
-                    ],
-                    Db::FETCH_OBJ
-                ))
-                ) {
-                    return [];
-                }
+        if (!$this->user->isLogged()) {
+            return [];
+        }
+        $me = $_SESSION['id'];
+        $result = Db::query(
+            [
+                'SELECT "type", "from", "board", "hpid", EXTRACT(EPOCH FROM "time") AS time
+                FROM "notification_history" WHERE "to" = :me ORDER BY "time" DESC, "id" DESC LIMIT 200',
+                [':me' => $me],
+            ],
+            Db::FETCH_STMT
+        );
+        if (!$result) {
+            return [];
+        }
 
-                return $o->notify_story ? json_decode($o->notify_story, true) : [];
-            }, 300);
+        $ret = [];
+        $seen = [];
+        while (count($ret) < static::STORY_LENGTH && ($h = $result->fetch(PDO::FETCH_OBJ))) {
+            $type = array_search($h->type, static::API_TYPES, true);
+            if ($type === false) {
+                continue;
+            }
+            if ($type == static::USER_COMMENT || $type == static::PROJECT_COMMENT) {
+                $key = $type.':'.$h->hpid;
+                if (isset($seen[$key])) {
+                    continue;
+                }
+                $seen[$key] = true;
+            }
+            if (($item = $this->storyItem($type, $h, $me))) {
+                $ret[] = $item;
+            }
         }
 
         return $ret;
     }
 
-    public function updateStory($new)
+    // a notification of the history as get() builds it, or null when its post no longer exists
+    private function storyItem($type, $h, $me)
     {
-        $old = $this->story();
-        if (empty($old)) {
-            if (Db::NO_ERRNO != Db::query(
-                [
-                    'UPDATE "users" SET "notify_story" = :story WHERE "counter" = :id',
-                    [
-                        ':story' => json_encode($new, JSON_FORCE_OBJECT),
-                        ':id' => $_SESSION['id'],
-                    ],
-                ],
-                Db::FETCH_ERRNO
-            )) {
-                return false;
-            }
-        } else {
-            $new = array_reverse($new);
-            if (($c = count($old)) > 15) {
-                for ($i = 15;$i < $c;++$i) {
-                    unset($old[$i]);
-                }
-                $c = count($new);
-                for ($i = 0;$i < $c;++$i) {
-                    array_unshift($old, $new[$i]);
-                }
-            } else {
-                for ($i = 0, $c = count($new);$i < $c;++$i) {
-                    array_unshift($old, $new[$i]);
-                }
-            }
+        $o = new \stdClass();
+        $o->time = $h->time;
+        if (!in_array($type, static::POST_TYPES, true)) {
+            // the membership and the ownership are shown as the user's, as show() does
+            $o->from = $type == static::PROJECT_MEMBER || $type == static::PROJECT_OWNER ? $me : $h->from;
+            $o->to = $h->board;
 
-            if (Db::NO_ERRNO != Db::query(
-                [
-                    'UPDATE "users" SET "notify_story" = :story WHERE "counter" = :id',
-                    [
-                        ':story' => json_encode($old, JSON_FORCE_OBJECT),
-                        ':id' => $_SESSION['id'],
-                    ],
-                ],
-                Db::FETCH_ERRNO
-            )) {
-                return false;
-            }
+            return $this->get(['row' => $o], $type);
         }
-        apcu_delete($this->cachekey);
 
-        return true;
+        $project = $this->isProject($type);
+        $table = $project ? 'groups_posts' : 'posts';
+        if (!($p = Db::query(['SELECT "from","to","pid","message" FROM "'.$table.'" WHERE "hpid" = :hpid', [':hpid' => $h->hpid]], Db::FETCH_OBJ))) {
+            return null;
+        }
+        $o->from = $h->from;
+        $o->hpid = $h->hpid;
+        if ($type == static::USER_COMMENT || $type == static::PROJECT_COMMENT) {
+            [$o->preview, $o->previewfrom] = $this->commentPreview($project ? 'groups_comments' : 'comments', $h->hpid);
+        } elseif ($type == static::USER_MENTION || $type == static::PROJECT_MENTION) {
+            $o->preview = $this->mentionPreview($table, $o, $p);
+        } else {
+            $o->preview = static::preview($p->message);
+        }
+
+        return $this->get(['row' => $o, 'post' => $p], $type);
     }
 
     private static function echoSort($a, $b) //callback
