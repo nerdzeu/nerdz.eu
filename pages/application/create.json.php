@@ -100,10 +100,19 @@ foreach ($_POST["scopes"] as &$scope) {
 
 $appData["scope"] = implode(' ', $scopes);
 
+// A confidential client (a server) gets a secret. A public client (a mobile, desktop or browser
+// app, which can't keep one) gets none: the API then allows it only the authorization code flow
+// with PKCE.
+$clientType = $_POST['client_type'] ?? 'confidential';
+if (!in_array($clientType, ['confidential', 'public'], true)) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': invalid client type'));
+}
+$secret = $clientType === 'public' ? "''" : "crypt(:description, gen_salt('bf', 7))";
+
 $ret = Db::query(
     [
         'INSERT INTO oauth2_clients ("name","secret", "description","scope","redirect_uri","user_id")
-        VALUES (:name, crypt(:description, gen_salt(\'bf\', 7)),:description , :scope, :redirect_uri, :user_id)
+        VALUES (:name, '.$secret.', :description, :scope, :redirect_uri, :user_id)
         RETURNING oauth2_clients.*',
             [
                 ':name' => $appData['name'],
