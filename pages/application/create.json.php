@@ -63,14 +63,13 @@ if (empty($_POST['redirect_uri']) || !is_string($_POST['redirect_uri'])) { //alw
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('MUST_COMPLETE_FORM')."\n\n".$user->lang('MISSING').":\nRedirect URI"));
 }
 
-if (!Utils::isValidURL($_POST['redirect_uri'])) {
+if (!Utils::isValidRedirectURI($_POST['redirect_uri'])) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': invalid redirect uri'));
 }
 
 
 $appData['description'] = $_POST['description'];
 $appData['name'] = $_POST['name'];
-$appData['redirect_uri'] = $_POST['redirect_uri'];
 $appData['user'] = $_SESSION['id'];
 
 foreach ($appData as &$value) {
@@ -81,6 +80,11 @@ foreach ($appData as &$value) {
 if (count(array_filter($appData)) != count($appData)) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': INVALID UTF-8'));
 }
+
+// stored as it is, not HTML-escaped: the authorize page compares it with the one the client
+// sends, so "&" must stay "&". isValidRedirectURI admits no "<", ">", '"' nor spaces, and the
+// pages that show it escape it.
+$appData['redirect_uri'] = $_POST['redirect_uri'];
 
 if (empty($_POST["scopes"]) || !is_array($_POST["scopes"])) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('MUST_COMPLETE_FORM')."\n\n".$user->lang('MISSING').":\nScope"));

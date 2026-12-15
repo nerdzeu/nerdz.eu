@@ -47,7 +47,8 @@ if (!$info || $info->user_id != $_SESSION['id']) {
 $appData = [];
 $appData["id"] = $id;
 
-if (!empty($_POST['redirect_uri']) && !Utils::isValidURL($_POST['redirect_uri'])) {
+$redirectURI = isset($_POST['redirect_uri']) && is_string($_POST['redirect_uri']) ? trim($_POST['redirect_uri']) : '';
+if (!Utils::isValidRedirectURI($redirectURI)) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': invalid redirect uri'));
 }
 
@@ -55,7 +56,6 @@ if (empty($_POST["description"])) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': description'));
 }
 
-$appData["redirect_uri"] = trim($_POST['redirect_uri']);
 $appData["description"] = trim($_POST['description']);
 
 foreach ($appData as &$value) {
@@ -66,6 +66,9 @@ foreach ($appData as &$value) {
 if (count(array_filter($appData)) != count($appData)) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': INVALID UTF-8'));
 }
+
+// stored as it is, not HTML-escaped: see pages/application/create.json.php
+$appData["redirect_uri"] = $redirectURI;
 
 
 switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {

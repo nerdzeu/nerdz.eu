@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 use NERDZ\Core\Db;
 use NERDZ\Core\OAuth2;
 use NERDZ\Core\Config;
+use NERDZ\Core\Utils;
 
 /**
  * Provided by the script that includes this file.
@@ -58,6 +59,9 @@ if (!$client_id || !$redirect_uri || !$response_type || !$scopes) {
         } else {
             if ($client->redirect_uri !== $redirect_uri) {
                 $vals['error_n'] = 'redirect_uri: mismatch';
+            } elseif (!Utils::isValidRedirectURI($redirect_uri)) {
+                // a client inserted in the database by hand: the cancel link must not run code
+                $vals['error_n'] = 'redirect_uri: invalid';
             } else {
                 $vals['client_n'] = $client->name;
                 $vals['description_n'] = $client->description;

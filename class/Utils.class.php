@@ -64,6 +64,38 @@ class Utils
             filter_var($value, FILTER_VALIDATE_URL) !== false;
     }
 
+    /**
+     * Schemes that run code or read local data where a browser opens them. The consent page
+     * links to the redirect URI (to deny), so a client registered with one of them could run
+     * script on this site.
+     */
+    private const array UNSAFE_REDIRECT_SCHEMES = ['javascript', 'vbscript', 'data', 'file', 'blob', 'about', 'filesystem'];
+
+    /**
+     * Whether $uri can be the redirect URI of an OAuth2 client (RFC 6749 3.1.2): an absolute URI
+     * without a fragment. Besides http(s) it accepts the schemes of native apps (RFC 8252), such
+     * as eu.nerdz.app://oauth2redirect or com.example.app:/callback, and loopback addresses such
+     * as http://127.0.0.1:8080/callback.
+     */
+    public static function isValidRedirectURI(string $uri): bool
+    {
+        // the scheme (RFC 3986 3.1), then only characters a URI can hold, without "#"
+        if (!preg_match('/^([a-z][a-z0-9+.-]*):[a-z0-9\-._~:\/?\[\]@!$&\'()*+,;=%]+$/iD', $uri, $m)) {
+            return false;
+        }
+
+        $scheme = strtolower($m[1]);
+        if (in_array($scheme, self::UNSAFE_REDIRECT_SCHEMES, true)) {
+            return false;
+        }
+
+        if ($scheme === 'http' || $scheme === 'https') {
+            return filter_var($uri, FILTER_VALIDATE_URL) !== false && parse_url($uri, PHP_URL_HOST);
+        }
+
+        return true;
+    }
+
     public static function getValidImageURL($url)
     {
         $url = strip_tags(trim($url));
