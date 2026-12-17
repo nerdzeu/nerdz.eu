@@ -86,7 +86,7 @@ class OAuth2
      * an access token of the website's client (Config\STREAM_CLIENT_ID), or null when that is
      * not configured. The API checks a token only by finding it in oauth2_access, so the
      * website issues it itself; it can only read the notifications, and it is kept in the
-     * session until shortly before it expires. Returns ['url' => …, 'token' => …, 'expires_in' => seconds].
+     * session until shortly before it expires (as the database says), or until it is gone. Returns ['url' => …, 'token' => …, 'expires_in' => seconds].
      */
     public static function streamToken(): ?array
     {
@@ -96,6 +96,19 @@ class OAuth2
         }
 
         $saved = $_SESSION['stream_token'] ?? null;
+        if (is_array($saved) && ($saved['user'] ?? 0) == $_SESSION['id']) {
+            // what the API will see: the token may have gone (deleted, revoked) before the
+            // session's idea of its expiry, and a dead token would be handed out until then
+            $left = Db::query(
+                [
+                    'SELECT EXTRACT(EPOCH FROM "created_at" + "expires_in" * INTERVAL \'1 second\' - timezone(\'utc\', now())) AS "left"
+                    FROM "oauth2_access" WHERE "access_token" = :token AND "client_id" = :client AND "user_id" = :me',
+                    [':token' => $saved['token'], ':client' => $client, ':me' => $_SESSION['id']],
+                ],
+                Db::FETCH_OBJ
+            );
+            $saved['expires'] = $left ? time() + (int) $left->left : 0;
+        }
         if (!is_array($saved) || ($saved['user'] ?? 0) != $_SESSION['id'] || $saved['expires'] - time() < self::STREAM_TOKEN_MARGIN) {
             $c = Db::query(['SELECT "redirect_uri" FROM "oauth2_clients" WHERE "id" = :id', [':id' => $client]], Db::FETCH_OBJ);
             if (!$c) {

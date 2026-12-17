@@ -1672,13 +1672,14 @@ $(document).ready(function() {
     // down) they are polled as before, until the stream is back.
     // The stream announces only new notifications, not the ones read in another tab or in the
     // app: the counters are refreshed also when the page is shown again, and every 2 minutes.
+    // It keeps the user online too (the subprotocol nerdz.online): the online ping runs once,
+    // for what only the website knows (appear offline, IP, browser), then only while polling.
 
-    // runs every 60 seconds, sets the user online
+    // sets the user online: every 60 seconds while polling
     var updateOnlineStatus = function() {
         N.json.post ('/pages/profile/online.json.php', {}, function(){});
     };
     updateOnlineStatus();
-    setInterval (updateOnlineStatus, 60000);
 
     var updatePmCounter = function() {
             N.json.post ('/pages/pm/notify.json.php', {}, function (obj) {
@@ -1700,7 +1701,7 @@ $(document).ready(function() {
     var polls = [], live = null, liveRetry = 0, liveTimer = null, liveOff = false, refreshTimers = {},
         startPolling = function() {
             if (!polls.length)
-                polls = [ setInterval (updatePmCounter, 16000), setInterval (updateNotifyCounter, 12000) ];
+                polls = [ setInterval (updatePmCounter, 16000), setInterval (updateNotifyCounter, 12000), setInterval (updateOnlineStatus, 60000) ];
         },
         stopPolling = function() {
             $.each (polls, function (i, id) { clearInterval (id); });
@@ -1740,7 +1741,7 @@ $(document).ready(function() {
                 }
                 var ws, opened = false;
                 try {
-                    ws = new WebSocket (d.message.url, [ 'nerdz', 'access_token.' + d.message.token ]);
+                    ws = new WebSocket (d.message.url, [ 'nerdz', 'nerdz.online', 'access_token.' + d.message.token ]);
                 } catch (e) {
                     reconnectLater();
                     return;
