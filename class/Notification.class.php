@@ -88,6 +88,44 @@ class Notification
         return $o->cc;
     }
 
+    /**
+     * The newest unread private message of each sender, newest first: at most $limit,
+     * one for each sender countPms() counts. Each has pmid, from (the id), username,
+     * preview (as preview() makes it) and time (a UNIX timestamp).
+     */
+    public function latestPms($limit = 3)
+    {
+        if (!isset($_SESSION['id'])) {
+            return [];
+        }
+        $stmt = Db::query(
+            [
+                'SELECT * FROM (
+                    SELECT DISTINCT ON ("from") "pmid", "from", "message", EXTRACT(EPOCH FROM "time") AS time
+                    FROM "pms" WHERE "to" = :id AND "to_read" = TRUE
+                    ORDER BY "from", "pmid" DESC
+                ) AS last ORDER BY "pmid" DESC LIMIT :limit',
+                [
+                    ':id' => $_SESSION['id'],
+                    ':limit' => max(1, intval($limit)),
+                ],
+            ],
+            Db::FETCH_STMT
+        );
+        $ret = [];
+        while ($stmt && ($o = $stmt->fetch(PDO::FETCH_OBJ))) {
+            $ret[] = [
+                'pmid' => $o->pmid,
+                'from' => $o->from,
+                'username' => User::getUsername($o->from),
+                'preview' => static::preview($o->message),
+                'time' => $o->time,
+            ];
+        }
+
+        return $ret;
+    }
+
     public function count($what = null, $rag = null)
     {
         $c = -1;
