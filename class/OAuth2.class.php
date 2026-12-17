@@ -101,12 +101,13 @@ class OAuth2
             if (!$c) {
                 return null;
             }
-            // the expired tokens of the user for this client go away
+            // the expired tokens of this client go away, of every user: the ones of the users who
+            // don't come back would stay forever. A token is issued once a session every few hours.
             Db::query(
                 [
-                    'DELETE FROM "oauth2_access" WHERE "client_id" = :client AND "user_id" = :me
+                    'DELETE FROM "oauth2_access" WHERE "client_id" = :client
                     AND "created_at" + "expires_in" * INTERVAL \'1 second\' < timezone(\'utc\', now())',
-                    [':client' => $client, ':me' => $_SESSION['id']],
+                    [':client' => $client],
                 ],
                 Db::NO_RETURN
             );

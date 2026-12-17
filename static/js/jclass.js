@@ -1696,7 +1696,8 @@ $(document).ready(function() {
     updatePmCounter();
     updateNotifyCounter();
 
-    var polls = [], live = null, liveRetry = 0, liveTimer = null, refreshTimers = {},
+    // liveOff: the stream can't work on this page (not configured, logged out): no more attempts
+    var polls = [], live = null, liveRetry = 0, liveTimer = null, liveOff = false, refreshTimers = {},
         startPolling = function() {
             if (!polls.length)
                 polls = [ setInterval (updatePmCounter, 16000), setInterval (updateNotifyCounter, 12000) ];
@@ -1725,13 +1726,15 @@ $(document).ready(function() {
             liveTimer = setTimeout (connectLive, delay);
         },
         connectLive = function() {
-            if (live || typeof WebSocket === 'undefined')
+            if (live || liveOff || typeof WebSocket === 'undefined')
                 return;
             $.ajax ({ type: 'POST', url: '/pages/profile/stream.json.php', dataType: 'json' }).done (function (d) {
                 if (!d || d.status !== 'ok' || !d.message || !d.message.url || !d.message.token) {
-                    // not configured: polling only
-                    if (d && d.message === 'disabled')
+                    // not configured, or the session ended: polling only, no more attempts
+                    if (d && (d.message === 'disabled' || d.message === 'logged_out')) {
+                        liveOff = true;
                         return;
+                    }
                     reconnectLater();
                     return;
                 }
