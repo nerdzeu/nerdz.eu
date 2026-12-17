@@ -74,4 +74,82 @@ class OAuth2
 
         return $ret;
     }
+
+    // the scope of the website's own tokens: the stream of the notifications, nothing else
+    public const STREAM_SCOPE = 'notifications:read';
+    // how long a token of the stream lasts, in seconds; it is renewed 10 minutes before
+    public const STREAM_TOKEN_LIFETIME = 21600;
+    private const int STREAM_TOKEN_MARGIN = 600;
+
+    /**
+     * The address of the API's stream of notifications (a websocket) for the logged user, with
+     * an access token of the website's client (Config\STREAM_CLIENT_ID), or null when that is
+     * not configured. The API checks a token only by finding it in oauth2_access, so the
+     * website issues it itself; it can only read the notifications, and it is kept in the
+     * session until shortly before it expires. Returns ['url' => …, 'expires_in' => seconds].
+     */
+    public static function streamToken(): ?array
+    {
+        $client = intval(Config\STREAM_CLIENT_ID);
+        if ($client <= 0 || Config\API_URL === '' || !isset($_SESSION['id'])) {
+            return null;
+        }
+
+        $saved = $_SESSION['stream_token'] ?? null;
+        if (!is_array($saved) || ($saved['user'] ?? 0) != $_SESSION['id'] || $saved['expires'] - time() < self::STREAM_TOKEN_MARGIN) {
+            $c = Db::query(['SELECT "redirect_uri" FROM "oauth2_clients" WHERE "id" = :id', [':id' => $client]], Db::FETCH_OBJ);
+            if (!$c) {
+                return null;
+            }
+            // the expired tokens of the user for this client go away
+            Db::query(
+                [
+                    'DELETE FROM "oauth2_access" WHERE "client_id" = :client AND "user_id" = :me
+                    AND "created_at" + "expires_in" * INTERVAL \'1 second\' < timezone(\'utc\', now())',
+                    [':client' => $client, ':me' => $_SESSION['id']],
+                ],
+                Db::NO_RETURN
+            );
+            $token = bin2hex(random_bytes(32));
+            if (Db::NO_ERRNO != Db::query(
+                [
+                    'INSERT INTO "oauth2_access" ("client_id", "access_token", "expires_in", "redirect_uri", "scope", "user_id")
+                    VALUES (:client, :token, :expires, :redirect, :scope, :me)',
+                    [
+                        ':client' => $client,
+                        ':token' => $token,
+                        ':expires' => self::STREAM_TOKEN_LIFETIME,
+                        ':redirect' => $c->redirect_uri,
+                        ':scope' => self::STREAM_SCOPE,
+                        ':me' => $_SESSION['id'],
+                    ],
+                ],
+                Db::FETCH_ERRNO
+            )) {
+                return null;
+            }
+            $saved = ['token' => $token, 'user' => $_SESSION['id'], 'expires' => time() + self::STREAM_TOKEN_LIFETIME];
+            $_SESSION['stream_token'] = $saved;
+        }
+
+        return [
+            'url' => preg_replace('#^http#i', 'ws', rtrim(Config\API_URL, '/')).'/v1/stream/me/notifications?access_token='.$saved['token'],
+            'expires_in' => $saved['expires'] - time(),
+        ];
+    }
+
+    // Revoke the token of the stream of this session (at logout).
+    public static function revokeStreamToken(): void
+    {
+        if (!empty($_SESSION['stream_token']['token'])) {
+            Db::query(
+                [
+                    'DELETE FROM "oauth2_access" WHERE "access_token" = :token AND "client_id" = :client',
+                    [':token' => $_SESSION['stream_token']['token'], ':client' => intval(Config\STREAM_CLIENT_ID)],
+                ],
+                Db::NO_RETURN
+            );
+        }
+        unset($_SESSION['stream_token']);
+    }
 }

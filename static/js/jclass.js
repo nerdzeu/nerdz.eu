@@ -1667,56 +1667,128 @@ $(document).ready(function() {
 
     var $pmCounter = $('#pmcounter'), $notifyCounter = $('#notifycounter');
 
-    // If the browser supports SSE
-    /* disabled. php-fpm locks everything.
-     * I really need to enable this thing only when an API will be ready
-     * and a server will be created for this purpose
-     *
-    if(typeof(EventSource) !== "undefined") { /
-        var notificationSource = new EventSource("/pages/profile/notifyEvent.json.php");
-        notificationSource.addEventListener("pm", function(e) {
-            var obj = JSON.parse(e.data);
-            console.log(obj);
-            var sval = obj.status === 'ok' ? obj.message : '0';
-            $pmCounter.html (sval);
-            handleUpdate ('pm', sval);
-        });
+    // The counters follow the API's live stream of notifications (a websocket): every event
+    // refreshes them at once. Without the stream (not configured, no WebSocket, the API is
+    // down) they are polled as before, until the stream is back.
+    // The stream announces only new notifications, not the ones read in another tab or in the
+    // app: the counters are refreshed also when the page is shown again, and every 2 minutes.
 
-        notificationSource.addEventListener("notification", function(e) {
-            var obj = JSON.parse(e.data);
-            console.log(obj);
-            $notifyCounter.html (obj.message);
-            handleUpdate ('notification', obj.message);
-        });
+    // runs every 60 seconds, sets the user online
+    var updateOnlineStatus = function() {
+        N.json.post ('/pages/profile/online.json.php', {}, function(){});
+    };
+    updateOnlineStatus();
+    setInterval (updateOnlineStatus, 60000);
 
-    } else { // use old legacy polling
-    */
-        // runs every 60 seconds, sets the user online
-        var updateOnlineStatus = function() {
-            N.json.post ('/pages/profile/online.json.php', {}, function(){});
+    var updatePmCounter = function() {
+            N.json.post ('/pages/pm/notify.json.php', {}, function (obj) {
+                var sval = obj.status === 'ok' ? obj.message : '0';
+                $pmCounter.html (sval);
+                handleUpdate ('pm', sval);
+            });
+        },
+        updateNotifyCounter = function() {
+            N.json.post ('/pages/profile/notify.json.php', {}, function (obj) {
+                $notifyCounter.html (obj.message);
+                handleUpdate ('notification', obj.message);
+            });
         };
-        updateOnlineStatus();
-        setInterval (updateOnlineStatus, 60000);
+    updatePmCounter();
+    updateNotifyCounter();
 
-        // runs every 16 seconds, updates the PM counter
-        var updatePmCounter = function() {
-                N.json.post ('/pages/pm/notify.json.php', {}, function (obj) {
-                    var sval = obj.status === 'ok' ? obj.message : '0';
-                    $pmCounter.html (sval);
-                    handleUpdate ('pm', sval);
-                });
-            };
-        updatePmCounter();
-        setInterval (updatePmCounter, 16000);
+    var polls = [], live = null, liveRetry = 0, liveTimer = null, refreshTimers = {},
+        startPolling = function() {
+            if (!polls.length)
+                polls = [ setInterval (updatePmCounter, 16000), setInterval (updateNotifyCounter, 12000) ];
+        },
+        stopPolling = function() {
+            $.each (polls, function (i, id) { clearInterval (id); });
+            polls = [];
+        },
+        // several events at once (a comment notifies the post's followers in one go) are one request
+        refreshSoon = function (what) {
+            if (refreshTimers[what])
+                return;
+            refreshTimers[what] = setTimeout (function() {
+                refreshTimers[what] = null;
+                (what === 'pm' ? updatePmCounter : updateNotifyCounter)();
+            }, 300);
+        },
+        refreshAll = function() {
+            refreshSoon ('pm');
+            refreshSoon ('notification');
+        },
+        reconnectLater = function() {
+            // 2, 4, 8 … seconds, at most 5 minutes
+            var delay = Math.min (300, Math.pow (2, ++liveRetry)) * 1000;
+            clearTimeout (liveTimer);
+            liveTimer = setTimeout (connectLive, delay);
+        },
+        connectLive = function() {
+            if (live || typeof WebSocket === 'undefined')
+                return;
+            $.ajax ({ type: 'POST', url: '/pages/profile/stream.json.php', dataType: 'json' }).done (function (d) {
+                if (!d || d.status !== 'ok' || !d.message || !d.message.url) {
+                    // not configured: polling only
+                    if (d && d.message === 'disabled')
+                        return;
+                    reconnectLater();
+                    return;
+                }
+                var ws, opened = false;
+                try {
+                    ws = new WebSocket (d.message.url);
+                } catch (e) {
+                    reconnectLater();
+                    return;
+                }
+                live = ws;
+                ws.onopen = function() {
+                    opened = true;
+                    liveRetry = 0;
+                    stopPolling();
+                    // what arrived while connecting
+                    refreshAll();
+                };
+                ws.onmessage = function (e) {
+                    var type;
+                    try {
+                        type = JSON.parse (e.data).data.type;
+                    } catch (ignore) {
+                        return;
+                    }
+                    if (type === 'ping')
+                        return;
+                    refreshSoon (type === 'pm' ? 'pm' : 'notification');
+                };
+                ws.onclose = function() {
+                    if (live !== ws)
+                        return;
+                    live = null;
+                    startPolling();
+                    if (opened)
+                        refreshAll(); // events in between are lost
+                    reconnectLater();
+                };
+            }).fail (reconnectLater);
+        };
 
-        // runs every 12 seconds, updates the notifications counter
-        var updateNotifyCounter = function() {
-                N.json.post ('/pages/profile/notify.json.php', {}, function (obj) {
-                    $notifyCounter.html (obj.message);
-                    handleUpdate ('notification', obj.message);
-                });
-            };
-        updateNotifyCounter();
-        setInterval (updateNotifyCounter, 12000);
-    //} // else of if SSE
+    startPolling();
+    connectLive();
+    // the stream says only what is new: what was read elsewhere shows when the page is shown again
+    setInterval (function() {
+        if (live)
+            refreshAll();
+    }, 120000);
+    $(document).on ('visibilitychange.nerdz', function() {
+        if (document.visibilityState !== 'visible')
+            return;
+        if (live)
+            refreshAll();
+        else if (liveRetry) {
+            // back on the page: try the stream now rather than at the end of the backoff
+            clearTimeout (liveTimer);
+            connectLive();
+        }
+    });
 });

@@ -60,6 +60,9 @@ class Config
             'SMTP_PASS' => -1,
             'TRUSTED_PROXIES' => [],
             'API_URL' => '',
+            // the OAuth2 client of the website's own tokens for the live notifications of the API
+            // (OAuth2::streamToken): 0 keeps the notifications on polling
+            'STREAM_CLIENT_ID' => 0,
             // https in production; http only for a local development stack
             'SITE_SCHEME' => 'https',
         ];
