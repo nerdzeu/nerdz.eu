@@ -25,12 +25,13 @@ use NERDZ\Core\Utils;
 
 // The address of the API's websocket of live notifications and a token that can only read
 // them: {url, token, expires_in}. The page offers the token as a subprotocol of the websocket,
-// not in the URL, that ends up in the logs. An error when the live notifications are not
-// configured: the page keeps polling the counters.
+// not in the URL, that ends up in the logs. On error the page keeps polling the counters; it
+// stops asking for the stream when the message is 'disabled' (not configured) or 'logged_out'
+// (the session ended while the page was open).
 $user = new User();
 
 if (!$user->isLogged()) {
-    die(Utils::JSONResponse('error', $user->lang('REGISTER')));
+    die(Utils::JSONResponse('error', 'logged_out'));
 }
 
 if (!Security::refererControl()) {
