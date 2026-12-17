@@ -32,7 +32,7 @@ if (!$user->isLogged()) {
     die(Utils::JSONResponse('error', $user->lang('REGISTER')));
 }
 
-$limit = isset($_POST['limit']) && is_numeric($_POST['limit']) ? min(max(intval($_POST['limit']), 1), 10) : 3;
+$limit = isset($_POST['limit']) && is_numeric($_POST['limit']) ? clamp(intval($_POST['limit']), 1, 10) : 3;
 $notification = new Notification();
 // lang() and preview() escape for HTML: these strings are plain text
 $text = fn ($s) => html_entity_decode(strip_tags((string) $s), ENT_QUOTES, 'UTF-8');
