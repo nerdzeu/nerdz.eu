@@ -86,7 +86,7 @@ class OAuth2
      * an access token of the website's client (Config\STREAM_CLIENT_ID), or null when that is
      * not configured. The API checks a token only by finding it in oauth2_access, so the
      * website issues it itself; it can only read the notifications, and it is kept in the
-     * session until shortly before it expires. Returns ['url' => …, 'expires_in' => seconds].
+     * session until shortly before it expires. Returns ['url' => …, 'token' => …, 'expires_in' => seconds].
      */
     public static function streamToken(): ?array
     {
@@ -132,8 +132,11 @@ class OAuth2
             $_SESSION['stream_token'] = $saved;
         }
 
+        // the token is not in the URL, that ends up in the logs: the page offers it as a
+        // subprotocol of the websocket, new WebSocket(url, ['nerdz', 'access_token.' + token])
         return [
-            'url' => preg_replace('#^http#i', 'ws', rtrim(Config\API_URL, '/')).'/v1/stream/me/notifications?access_token='.$saved['token'],
+            'url' => preg_replace('#^http#i', 'ws', rtrim(Config\API_URL, '/')).'/v1/stream/me/notifications',
+            'token' => $saved['token'],
             'expires_in' => $saved['expires'] - time(),
         ];
     }

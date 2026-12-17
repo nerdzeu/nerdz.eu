@@ -23,9 +23,10 @@ use NERDZ\Core\Security;
 use NERDZ\Core\User;
 use NERDZ\Core\Utils;
 
-// The address of the API's websocket of live notifications, with a token that can only read
-// them: {url, expires_in}. An error when the live notifications are not configured: the page
-// keeps polling the counters.
+// The address of the API's websocket of live notifications and a token that can only read
+// them: {url, token, expires_in}. The page offers the token as a subprotocol of the websocket,
+// not in the URL, that ends up in the logs. An error when the live notifications are not
+// configured: the page keeps polling the counters.
 $user = new User();
 
 if (!$user->isLogged()) {

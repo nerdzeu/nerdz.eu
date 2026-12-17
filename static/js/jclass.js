@@ -1728,7 +1728,7 @@ $(document).ready(function() {
             if (live || typeof WebSocket === 'undefined')
                 return;
             $.ajax ({ type: 'POST', url: '/pages/profile/stream.json.php', dataType: 'json' }).done (function (d) {
-                if (!d || d.status !== 'ok' || !d.message || !d.message.url) {
+                if (!d || d.status !== 'ok' || !d.message || !d.message.url || !d.message.token) {
                     // not configured: polling only
                     if (d && d.message === 'disabled')
                         return;
@@ -1737,7 +1737,7 @@ $(document).ready(function() {
                 }
                 var ws, opened = false;
                 try {
-                    ws = new WebSocket (d.message.url);
+                    ws = new WebSocket (d.message.url, [ 'nerdz', 'access_token.' + d.message.token ]);
                 } catch (e) {
                     reconnectLater();
                     return;
