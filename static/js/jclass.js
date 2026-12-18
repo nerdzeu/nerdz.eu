@@ -1670,8 +1670,9 @@ $(document).ready(function() {
     // The counters follow the API's live stream of notifications (a websocket): every event
     // refreshes them at once. Without the stream (not configured, no WebSocket, the API is
     // down) they are polled as before, until the stream is back.
-    // The stream announces only new notifications, not the ones read in another tab or in the
-    // app: the counters are refreshed also when the page is shown again, and every 2 minutes.
+    // The stream announces the new notifications and, with the subprotocol nerdz.read, the ones
+    // read in another tab or in the app. In case an event is lost (the API restarting) the
+    // counters are refreshed also when the page is shown again, and every 2 minutes.
     // It keeps the user online too (the subprotocol nerdz.online): the online ping runs once,
     // for what only the website knows (appear offline, IP, browser), then only while polling.
 
@@ -1741,7 +1742,8 @@ $(document).ready(function() {
                 }
                 var ws, opened = false;
                 try {
-                    ws = new WebSocket (d.message.url, [ 'nerdz', 'nerdz.online', 'access_token.' + d.message.token ]);
+                    // nerdz.online: keep the user online; nerdz.read: the read events too
+                    ws = new WebSocket (d.message.url, [ 'nerdz', 'nerdz.online', 'nerdz.read', 'access_token.' + d.message.token ]);
                 } catch (e) {
                     reconnectLater();
                     return;
@@ -1755,15 +1757,16 @@ $(document).ready(function() {
                     refreshAll();
                 };
                 ws.onmessage = function (e) {
-                    var type;
+                    var data;
                     try {
-                        type = JSON.parse (e.data).data.type;
+                        data = JSON.parse (e.data).data;
                     } catch (ignore) {
                         return;
                     }
-                    if (type === 'ping')
+                    if (!data || data.type === 'ping')
                         return;
-                    refreshSoon (type === 'pm' ? 'pm' : 'notification');
+                    // a new notification or PM, or one read elsewhere ({type: 'read', what: 'notification' | 'pm'})
+                    refreshSoon (data.type === 'pm' || (data.type === 'read' && data.what === 'pm') ? 'pm' : 'notification');
                 };
                 ws.onclose = function() {
                     if (live !== ws)
