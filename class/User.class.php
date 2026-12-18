@@ -131,15 +131,17 @@ class User
      */
     public function langText(string $index): string
     {
-        // we don't worrie about language file modifications, since this ones shouldn't occur often
-        $cache = "language-file-{$this->lang}-{$this->tpl_no}".Config\SITE_HOST;
+        $file = $_SERVER['DOCUMENT_ROOT']."/data/langs/{$this->lang}/default.json";
+        $tplFile = $_SERVER['DOCUMENT_ROOT']."/tpl/{$this->tpl_no}/langs/{$this->lang}/json/default.json";
+        // the modification times are in the key: a deploy that changes a language file is
+        // seen at once, instead of serving the old strings (without the new keys) for an hour
+        $cache = "language-file-{$this->lang}-{$this->tpl_no}-".@filemtime($file).'-'.@filemtime($tplFile).Config\SITE_HOST;
         if (!($_LANG = Utils::apcu_get($cache))) {
-            $_LANG = Utils::apcu_set($cache, function () {
+            $_LANG = Utils::apcu_set($cache, function () use ($file, $tplFile) {
                 // first load default language file
-                $defaultLang = json_decode(file_get_contents($_SERVER['DOCUMENT_ROOT']."/data/langs/{$this->lang}/default.json"), true);
+                $defaultLang = json_decode(file_get_contents($file), true);
 
                 // then we add eventually merge template additions
-                $tplFile = $_SERVER['DOCUMENT_ROOT']."/tpl/{$this->tpl_no}/langs/{$this->lang}/json/default.json";
                 if (is_readable($tplFile)) {
                     $defaultLang = array_merge($defaultLang, json_decode(file_get_contents($tplFile), true));
                 }
