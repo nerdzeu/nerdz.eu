@@ -23,156 +23,109 @@ use NERDZ\Core\User;
 use NERDZ\Core\Config;
 use NERDZ\Core\Captcha;
 use NERDZ\Core\Db;
+use NERDZ\Core\Mailer;
+use NERDZ\Core\PasswordReset;
 use NERDZ\Core\Security;
 use NERDZ\Core\IpUtils;
+use NERDZ\Core\Utils;
 
 $user = new User();
-$cptcka = new Captcha();
+
+if ($user->isLogged()) {
+    die(Utils::JSONResponse('error', $user->lang('ERROR')));
+}
 
 $captcha = $_POST['captcha'] ?? false;
-$email = isset($_POST['email']) ? trim($_POST['email']) : false;
-$password = $_POST['password'] ?? false;
+$email = isset($_POST['email']) && is_string($_POST['email']) ? trim($_POST['email']) : false;
+$password = isset($_POST['password']) && is_string($_POST['password']) ? $_POST['password'] : false;
 $token = $_POST['token'] ?? false;
-$key = isset($_POST['key']) && is_numeric($_POST['key']) ? $_POST['key'] : false;
+$key = $_POST['key'] ?? false;
 
-if ($email !== false && $captcha !== false) { // 1st step
+if ($email !== false && $captcha !== false) {
+    // 1st step: the link to choose a new password, by email
     if (!$captcha) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('MISSING').': '.$user->lang('CAPTCHA')));
+        die(Utils::JSONResponse('error', $user->lang('MISSING').': '.$user->lang('CAPTCHA')));
     }
-    if (!$cptcka->check($captcha)) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('WRONG_CAPTCHA')));
+    if (!new Captcha()->check($captcha)) {
+        die(Utils::JSONResponse('error', $user->lang('WRONG_CAPTCHA')));
     }
-
     if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('MAIL_NOT_VALID')));
+        die(Utils::JSONResponse('error', $user->lang('MAIL_NOT_VALID')));
     }
 
-    if (!($obj = Db::query(
+    // The same answer whether an account uses the address or not, and whether it has too
+    // many links pending: the form doesn't tell who is registered.
+    $sent = Utils::JSONResponse('ok', $user->lang('RESET_MAIL_SENT'));
+
+    $account = Db::query(
         [
-            'SELECT "username","counter" FROM "users" WHERE "email" = :email',
-            [
-                ':email' => $email,
-            ],
+            // the index uniquemail: at most one account per address, whatever its case
+            'SELECT "username", "counter", "email" FROM "users" WHERE lower("email") = lower(:email)',
+            [':email' => $email],
         ],
         Db::FETCH_OBJ
-    ))) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('USER_NOT_FOUND')));
+    );
+    if (!$account) {
+        die($sent);
     }
 
-    $vals = [];
-    $vals['username_n'] = $obj->username;
-    $vals['usernamelink_n'] = 'http://'.Config\SITE_HOST.'/'.\NERDZ\Core\Utils::userLink($obj->username);
-    $vals['account_n'] = "{$obj->username} - ID: {$obj->counter}";
-    $vals['ip_n'] = IpUtils::getIp();
-    $token = md5(openssl_random_pseudo_bytes(random_int(7, 21)));
-    if (Db::NO_ERRNO != Db::query(
-        [
-            'INSERT INTO reset_requests(remote_addr,token,"to") VALUES(:remote_addr,:token,:to)',
-                [
-                    ':remote_addr' => IpUtils::getIp(),
-                    ':token' => $token,
-                    ':to' => $obj->counter,
-                ],
-            ],
-        Db::FETCH_ERRNO
-    )) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').'(1): '.$user->lang('TRY_LATER')));
+    $ip = IpUtils::getIp();
+    $link = PasswordReset::create((int) $account->counter, $ip);
+    if ($link === null) {
+        die($sent);
     }
 
-    if (!($key = Db::query(
-        [
-            'SELECT counter FROM reset_requests WHERE token = :token AND "to" = :to AND remote_addr = :remote_addr',
-            [
-                ':remote_addr' => IpUtils::getIp(),
-                ':token' => $token,
-                ':to' => $obj->counter,
-            ],
-        ],
-        Db::FETCH_OBJ
-    ))) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').'(4): '.$user->lang('TRY_LATER')));
+    $body = strtr($user->langText('RESET_MAIL_BODY'), [
+        '{username}' => $account->username,
+        '{site}' => Config\SITE_NAME,
+        '{ip}' => $ip,
+        '{link}' => PasswordReset::url($link['id'], $link['token']),
+    ]);
+    // to the address of the account, not to the one typed: they may differ in case
+    if (!new Mailer()->send($account->email, Config\SITE_NAME.' - '.$user->langText('RESET_YOUR_PASSWORD'), $body)) {
+        // nobody can use the link: it doesn't count among the pending ones
+        PasswordReset::delete($link['id']);
+        die(Utils::JSONResponse('error', $user->lang('ERROR').': '.$user->lang('TRY_LATER')));
     }
 
-    $vals['reseturl_n'] = 'http://'.Config\SITE_HOST.'/reset.php?tok='.$token.'&amp;id='.$key->counter;
+    die($sent);
+}
 
-    require_once $_SERVER['DOCUMENT_ROOT'].'/class/vendor/autoload.php';
-    try {
-        $mail = new PHPMailer\PHPMailer\PHPMailer();
-        $mail->IsSMTP();
-        $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
-        $mail->SMTPAuth = true;
-        $mail->Port = (int) Config\SMTP_PORT; // config.json stores it as a string
-        $mail->Host = Config\SMTP_SERVER;
-        $mail->Username = Config\SMTP_USER;
-        $mail->Password = Config\SMTP_PASS;
-        $mail->SMTPDebug = PHPMailer\PHPMailer\SMTP::DEBUG_OFF;
-
-        $mail->SetFrom(Config\SMTP_USER, Config\SITE_NAME);
-        $mail->Subject = $user->lang('RESET_YOUR_PASSWORD');
-        $user->getTPL()->assign($vals);
-        $mail->MsgHTML($user->getTPL()->draw("langs/{$user->getLanguage()}/reset-mail", true));
-        $mail->AddAddress($email);
-        if ($mail->Send()) {
-            die(NERDZ\Core\Utils::JSONResponse('ok', 'OK'));
-        }
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': '.$mail->ErrorInfo));
-    } catch (PHPMailer\PHPMailer\Exception $e) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': '.$e->errorMessage()."\n contact support@nerdz.eu or retry"));
-    }
-} elseif ($password !== false && $token !== false && $key !== false) {
-    //3rd step
+if ($password !== false && $token !== false && $key !== false) {
+    // 2nd step (the 1st one is the link opened from the email): the new password
     switch (Security::passwordControl($password)) {
         case 'PASSWORD_SHORT':
-            die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('PASSWORD_SHORT')."\n".$user->lang('MIN_LENGTH').': '.Config\MIN_LENGTH_PASS));
+            die(Utils::JSONResponse('error', $user->lang('PASSWORD_SHORT')."\n".$user->lang('MIN_LENGTH').': '.Config\MIN_LENGTH_PASS));
         case 'PASSWORD_LONG':
-            die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('PASSWORD_LONG')));
+            die(Utils::JSONResponse('error', $user->lang('PASSWORD_LONG')));
     }
 
-    if (!($obj = Db::query(
-        [
-            'SELECT r.*, u.username FROM reset_requests r JOIN users u ON r.to = u.counter WHERE r.counter = :key',
-            [
-                ':key' => $key,
-            ],
-        ],
-        Db::FETCH_OBJ
-    ))) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').'(2): '.$user->lang('TRY_LATER')));
-    }
-
-    if ($obj->token !== $token) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': Token'));
-    }
-
-    if (Db::NO_ERRNO != Db::query(
-        [
-            'DELETE FROM reset_requests WHERE "to" = :to AND counter <= :key',
-            [
-                ':to' => $obj->to,
-                ':key' => $key,
-            ],
-        ],
-        Db::FETCH_ERRNO
-    )) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').'(3): '.$user->lang('TRY_LATER')));
+    $account = PasswordReset::find($key, $token);
+    if ($account === null) {
+        die(Utils::JSONResponse('error', $user->lang('RESET_LINK_EXPIRED')));
     }
 
     if (Db::NO_ERRNO != Db::query(
         [
             'UPDATE "users" SET "password" = crypt(:pass, gen_salt(\'bf\', 7)) WHERE "counter" = :id',
-                [
-                    ':pass' => $password,
-                    ':id' => $obj->to,
-                ],
+            [
+                ':pass' => $password,
+                ':id' => $account->to,
             ],
+        ],
         Db::FETCH_ERRNO
     )) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': retry'));
+        die(Utils::JSONResponse('error', $user->lang('ERROR').': '.$user->lang('TRY_LATER')));
     }
 
-    if (!$user->login($obj->username, $password, $setCookie = true)) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': Login'));
+    // the password changed: no link works any more, this one included
+    PasswordReset::deleteAll($account->to);
+
+    if (!$user->login($account->username, $password, $setCookie = true)) {
+        die(Utils::JSONResponse('error', $user->lang('ERROR').': Login'));
     }
 
-    die(NERDZ\Core\Utils::JSONResponse('ok', 'OK'));
+    die(Utils::JSONResponse('ok', 'OK'));
 }
+
+die(Utils::JSONResponse('error', $user->lang('ERROR')));
