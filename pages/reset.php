@@ -16,7 +16,7 @@ GNU Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-use NERDZ\Core\Db;
+use NERDZ\Core\PasswordReset;
 
 /**
  * Provided by the script that includes this file.
@@ -28,28 +28,21 @@ if ($user->isLogged()) {
     header('Location: /home.php');
     exit;
 }
-$token = isset($_GET['tok']) && is_string($_GET['tok']) && strlen($_GET['tok']) == 32 ? $_GET['tok'] : '';
-$id = isset($_GET['id'])  && is_numeric($_GET['id']) && $_GET['id'] > 0 ? $_GET['id'] : false;
-if (!$token || !$id) {
+
+if (!isset($_GET['tok'], $_GET['id'])) {
+    // the form that asks for the link
     $user->getTPL()->draw('base/reset');
+} elseif (($account = PasswordReset::find($_GET['id'], $_GET['tok'])) === null) {
+    // a link that doesn't work (any more): the form to ask for a new one, saying why
+    $user->getTPL()->draw('base/reset');
+    $why = json_encode($user->langText('RESET_LINK_EXPIRED'), JSON_HEX_TAG | JSON_HEX_AMP);
+    echo "<script>document.getElementById('error').textContent = {$why};</script>";
 } else {
-    if (!is_object($obj = Db::query(
-        [
-            'SELECT u.username FROM reset_requests r INNER JOIN users u ON u.counter = r."to" WHERE r."counter" = :id AND r.token = :token',
-            [
-                ':id' => $id,
-                ':token' => $token,
-            ],
-        ],
-        Db::FETCH_OBJ
-    ))) {
-        echo 'Invalid request';
-    } else {
-        $vals = [];
-        $vals['username_n'] = $obj->username;
-        $vals['resettoken_n'] = $token;
-        $vals['resetkey_n'] = $id;
-        $user->getTPL()->assign($vals);
-        $user->getTPL()->draw('base/reset-token');
-    }
+    // the form for the new password
+    $user->getTPL()->assign([
+        'username_n' => $account->username,
+        'resettoken_n' => $_GET['tok'],
+        'resetkey_n' => (int) $_GET['id'],
+    ]);
+    $user->getTPL()->draw('base/reset-token');
 }

@@ -34,10 +34,10 @@ parameters:
         - NERDZ\Core\Config\SITE_NAME
         - NERDZ\Core\Config\MOBILE_HOST
         - NERDZ\Core\Config\ISSUE_GIT_KEY
-        - NERDZ\Core\Config\SMTP_SERVER
-        - NERDZ\Core\Config\SMTP_PORT
-        - NERDZ\Core\Config\SMTP_USER
-        - NERDZ\Core\Config\SMTP_PASS
+        - NERDZ\Core\Config\SES_FROM_ADDRESS
+        - NERDZ\Core\Config\SES_REGION
+        - NERDZ\Core\Config\AWS_ACCESS_KEY_ID
+        - NERDZ\Core\Config\AWS_SECRET_ACCESS_KEY
         - NERDZ\Core\Config\TRUSTED_PROXIES
         - NERDZ\Core\Config\API_URL
         - NERDZ\Core\Config\STREAM_CLIENT_ID

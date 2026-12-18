@@ -122,6 +122,15 @@ class User
 
     public function lang($index)
     {
+        return nl2br(htmlspecialchars($this->langText($index), ENT_QUOTES, 'UTF-8'));
+    }
+
+    /**
+     * The string $index of the user's language as the language file has it, neither escaped
+     * for HTML nor with <br />: for plain text, such as the body of an email.
+     */
+    public function langText(string $index): string
+    {
         // we don't worrie about language file modifications, since this ones shouldn't occur often
         $cache = "language-file-{$this->lang}-{$this->tpl_no}".Config\SITE_HOST;
         if (!($_LANG = Utils::apcu_get($cache))) {
@@ -139,7 +148,7 @@ class User
             }, 3600);
         }
 
-        return nl2br(htmlspecialchars($_LANG[$index], ENT_QUOTES, 'UTF-8'));
+        return $_LANG[$index];
     }
 
     public function isFromMobileDevice()

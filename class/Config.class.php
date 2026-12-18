@@ -54,10 +54,12 @@ class Config
             'SITE_NAME' => -1,
             'MOBILE_HOST' => -1,
             'ISSUE_GIT_KEY' => '',
-            'SMTP_SERVER' => -1,
-            'SMTP_PORT' => -1,
-            'SMTP_USER' => -1,
-            'SMTP_PASS' => -1,
+            // Amazon SES (Mailer): an empty sender address logs the emails instead of sending them
+            'SES_FROM_ADDRESS' => '',
+            'SES_REGION' => 'eu-central-1',
+            // empty: the AWS SDK looks for the credentials itself (environment, ~/.aws, instance role)
+            'AWS_ACCESS_KEY_ID' => '',
+            'AWS_SECRET_ACCESS_KEY' => '',
             'TRUSTED_PROXIES' => [],
             'API_URL' => '',
             // the OAuth2 client of the website's own tokens for the live notifications of the API
@@ -67,7 +69,13 @@ class Config
             'SITE_SCHEME' => 'https',
         ];
 
+        // settings of features that no longer exist: ignored, so that an old config.json still works
+        $RETIRED = ['SMTP_SERVER', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASS'];
+
         foreach ($config as $const_key => $const_val) {
+            if (in_array($const_key, $RETIRED, true)) {
+                continue;
+            }
             if (!isset($CONSTANTS[$const_key])) {
                 throw new \RuntimeException('Unknown constant: '.$const_key);
             }
