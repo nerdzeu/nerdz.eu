@@ -30,11 +30,6 @@ return $config
     // The project's own classes and the constants Config defines at runtime
     // are loaded by class/Autoload.class.php, not by Composer.
     ->ignoreUnknownClassesRegex('~^NERDZ\\\\Core\\\\~')
-    // knplabs/github-api finds its HTTP client through php-http/discovery:
-    // Guzzle (and the PSR-17 factory in guzzlehttp/psr7) is that client, never
-    // referenced by name.
-    ->ignoreErrorsOnPackages(
-        ['guzzlehttp/guzzle'],
-        [ErrorType::UNUSED_DEPENDENCY]
-    )
+    // Guzzle is also the HTTP client knplabs/github-api finds through
+    // php-http/discovery; WebPush uses it by name.
     ->ignoreErrorsOnExtensions($unseenExtensions, [ErrorType::UNUSED_DEPENDENCY]);

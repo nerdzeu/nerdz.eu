@@ -174,6 +174,7 @@ class User
                 setcookie('nerdz_u', '', ['expires' => time() - 3600, 'path' => '/', 'domain' => $chost, 'secure' => false, 'httponly' => true]);
                 unset($_COOKIE['nerdz_u']);
             }
+            WebPush::unsubscribeSession();
             OAuth2::revokeStreamToken();
             session_destroy();
         }
