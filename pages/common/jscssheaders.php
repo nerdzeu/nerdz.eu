@@ -51,11 +51,15 @@ $static_domain = System::getResourceDomain();
 if ($uagdata['platform'] == 'Windows' && (float) $uagdata['version'] >= 10) {
     ?>
     <meta name="application-name" content="NERDZ" /> 
-    <meta name="msapplication-TileColor" content="#1D1B1B" /> 
+    <meta name="msapplication-TileColor" content="#171A21" />
     <meta name="msapplication-TileImage" content="/static/images/winicon.png" />
 <?php
 } /* END WINDOWS_META_TAGS */
-/* BEGIN FAVICON */
+/* BEGIN FAVICON: the icon of the app (nerdzeu/nerdz-app) */
+?>
+    <link rel="icon" type="image/png" sizes="192x192" href="<?php echo $static_domain; ?>/static/images/icon-192.png" />
+    <link rel="apple-touch-icon" href="<?php echo $static_domain; ?>/static/images/apple-touch-icon.png" />
+<?php
 if (User::isOnMobileHost()) {
     ?>
     <link rel="manifest" href="<?php echo $static_domain; ?>/static/webapp/manifest.json" />
