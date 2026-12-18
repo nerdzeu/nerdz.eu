@@ -18,7 +18,10 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
-use NERDZ\Core\Db;
+use NERDZ\Core\Config;
+use NERDZ\Core\EmailVerification;
+use NERDZ\Core\Mailer;
+use NERDZ\Core\System;
 use NERDZ\Core\User;
 use NERDZ\Core\Captcha;
 use NERDZ\Core\IpUtils;
@@ -48,32 +51,52 @@ require_once $_SERVER['DOCUMENT_ROOT'].'/pages/common/validateuser.php';
  * @var array<string, mixed> $birth
  */
 
-$ret = Db::query(
-    [
-        'INSERT INTO users ("username","password","name","surname","email","birth_date","lang","board_lang","timezone","remote_addr", "http_user_agent")
-        VALUES (:username, crypt(:password, gen_salt(\'bf\', 7)) , :name, :surname, :email, :date, :lang, :lang, :timezone, :remote_addr, :http_user_agent)',
-            [
-                ':username' => $userData['username'],
-                ':password' => $userData['password'],
-                ':name' => $userData['name'],
-                ':surname' => $userData['surname'],
-                ':email' => $userData['email'],
-                ':timezone' => $userData['timezone'],
-                ':date' => $birth['date'],
-                ':lang' => $user->getLanguage(),
-                ':remote_addr' => IpUtils::getIp(),
-                ':http_user_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? htmlspecialchars($_SERVER['HTTP_USER_AGENT'], ENT_QUOTES, 'UTF-8') : '',
-          ],
-      ],
-    Db::FETCH_ERRSTR
+// The account is created only once its address is confirmed (EmailVerification): the answer
+// says to open the email, and "pending" tells the page not to reload as for a login.
+$pending = NERDZ\Core\Utils::JSONResponse(['status' => 'ok', 'message' => $user->lang('REGISTER_MAIL_SENT'), 'pending' => true]);
+
+if (EmailVerification::usernameTaken($userData['username'], $userData['email'])) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('USERNAME_EXISTS')));
+}
+
+$ip = IpUtils::getIp();
+// validateuser.php escapes the values for HTML, as they are stored: the email is plain text
+$text = static fn (string $value): string => html_entity_decode($value, ENT_QUOTES, 'UTF-8');
+$address = $text($userData['email']);
+
+if (($account = EmailVerification::accountOf($userData['email'])) !== null) {
+    // The address already has an account: its owner is told, and the form answers as for a
+    // new address, so that it doesn't tell who is registered.
+    $body = strtr($user->langText('REGISTER_EXISTING_MAIL_BODY'), [
+        '{username}' => $text($account->username),
+        '{site}' => Config\SITE_NAME,
+        '{ip}' => $ip,
+        '{link}' => System::getScheme().'://'.Config\SITE_HOST.'/reset.php',
+    ]);
+    new Mailer()->send($text($account->email), Config\SITE_NAME.' - '.$user->langText('REGISTER'), $body);
+    die($pending);
+}
+
+$link = EmailVerification::startRegistration(
+    $userData,
+    $birth['date'],
+    $user->getLanguage(),
+    $ip,
+    isset($_SERVER['HTTP_USER_AGENT']) ? htmlspecialchars($_SERVER['HTTP_USER_AGENT'], ENT_QUOTES, 'UTF-8') : ''
 );
-
-if ($ret != Db::NO_ERRSTR) {
-    die(NERDZ\Core\Utils::jsonDbResponse($ret));
+if ($link === null) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': '.$user->lang('TRY_LATER')));
 }
 
-if (!$user->login($userData['username'], $userData['password'], $setCookie = true)) {
-    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': Login'));
+$body = strtr($user->langText('REGISTER_MAIL_BODY'), [
+    '{username}' => $text($userData['username']),
+    '{site}' => Config\SITE_NAME,
+    '{link}' => EmailVerification::url($link['id'], $link['token']),
+]);
+if (!new Mailer()->send($address, Config\SITE_NAME.' - '.$user->langText('VERIFY_YOUR_EMAIL'), $body)) {
+    // nobody can confirm it: the username is free again
+    EmailVerification::delete($link['id']);
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': '.$user->lang('TRY_LATER')));
 }
 
-die(NERDZ\Core\Utils::JSONResponse('ok', $user->lang('LOGIN_OK')));
+die($pending);
