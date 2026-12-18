@@ -18,6 +18,10 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
+use NERDZ\Core\Config;
+use NERDZ\Core\EmailVerification;
+use NERDZ\Core\IpUtils;
+use NERDZ\Core\Mailer;
 use NERDZ\Core\User;
 use NERDZ\Core\Db;
 
@@ -44,11 +48,32 @@ require_once $_SERVER['DOCUMENT_ROOT'].'/pages/common/validateuser.php';
  * @var array<string, mixed> $birth
  * @var bool $updatedPassword
  */
+// A new address is used only once it is confirmed (EmailVerification): until then the account
+// keeps its own, which is saved again below with the rest of the form.
+$current = Db::query(
+    [
+        'SELECT "email" FROM users WHERE counter = :id',
+        [':id' => $_SESSION['id']],
+    ],
+    Db::FETCH_OBJ
+);
+if (!$current) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
+}
+// the same address in other letter case is the same mailbox: saved at once
+$newAddress = mb_strtolower($userData['email'], 'UTF-8') !== mb_strtolower($current->email, 'UTF-8');
+if ($newAddress) {
+    $taken = EmailVerification::accountOf($userData['email']);
+    if ($taken !== null && $taken->counter != $_SESSION['id']) {
+        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('MAIL_EXISTS')));
+    }
+}
+
 $params = [
     ':timezone' => $userData['timezone'],
     ':name' => $userData['name'],
     ':surname' => $userData['surname'],
-    ':email' => $userData['email'],
+    ':email' => $newAddress ? $current->email : $userData['email'],
     ':date' => $birth['date'],
     ':id' => $_SESSION['id'],
 ];
@@ -76,4 +101,38 @@ if ($updatedPassword && ($cookie = isset($_COOKIE['nerdz_u']))) {
     }
 }
 
-die(NERDZ\Core\Utils::JSONResponse('error', 'OK'));
+if (!$newAddress) {
+    die(NERDZ\Core\Utils::JSONResponse('error', 'OK'));
+}
+
+$ip = IpUtils::getIp();
+$link = EmailVerification::startChange((int) $_SESSION['id'], $userData['email'], $ip);
+if ($link === null) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': '.$user->lang('TRY_LATER')));
+}
+
+// the addresses and the username are stored escaped for HTML: the emails are plain text
+$text = static fn (string $value): string => html_entity_decode($value, ENT_QUOTES, 'UTF-8');
+$username = $text(User::getUsername());
+$mailer = new Mailer();
+
+$body = strtr($user->langText('EMAIL_CHANGE_MAIL_BODY'), [
+    '{username}' => $username,
+    '{site}' => Config\SITE_NAME,
+    '{link}' => EmailVerification::url($link['id'], $link['token']),
+]);
+if (!$mailer->send($text($userData['email']), Config\SITE_NAME.' - '.$user->langText('VERIFY_YOUR_EMAIL'), $body)) {
+    EmailVerification::delete($link['id']);
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': '.$user->lang('TRY_LATER')));
+}
+
+// the owner of the current address learns of the change, in case it is not them
+$notice = strtr($user->langText('EMAIL_CHANGE_NOTICE_BODY'), [
+    '{username}' => $username,
+    '{site}' => Config\SITE_NAME,
+    '{ip}' => $ip,
+    '{email}' => $text($userData['email']),
+]);
+$mailer->send($text($current->email), Config\SITE_NAME.' - '.$user->langText('EMAIL_CHANGE_NOTICE_SUBJECT'), $notice);
+
+die(NERDZ\Core\Utils::JSONResponse('ok', $user->lang('EMAIL_CHANGE_SENT')));

@@ -22,9 +22,8 @@ namespace NERDZ\Core;
 /**
  * The password-reset links (table reset_requests).
  *
- * A link is /reset.php?tok=<token>&id=<counter>. The token is 128 random bits
- * shown only in the email: the database keeps a hash of it, so its rows don't
- * work as links. A link works once, for VALIDITY after it was asked for.
+ * A link is /reset.php?tok=<token>&id=<counter> (LinkToken). A link works once,
+ * for VALIDITY after it was asked for.
  */
 class PasswordReset
 {
@@ -33,9 +32,6 @@ class PasswordReset
 
     /** At most this many working links per account: the rest are not sent. */
     public const MAX_PENDING = 3;
-
-    /** Length of a token, in hexadecimal digits (the column is varchar(32)). */
-    public const TOKEN_LENGTH = 32;
 
     /**
      * Creates a link for the account $userId, asked for from $ip.
@@ -58,13 +54,13 @@ class PasswordReset
             return null;
         }
 
-        $token = bin2hex(random_bytes(self::TOKEN_LENGTH / 2));
+        $token = LinkToken::generate();
         $row = Db::query(
             [
                 'INSERT INTO reset_requests(remote_addr, token, "to") VALUES(:remote_addr, :token, :to) RETURNING counter',
                 [
                     ':remote_addr' => $ip,
-                    ':token' => self::hash($token),
+                    ':token' => LinkToken::hash($token),
                     ':to' => $userId,
                 ],
             ],
@@ -85,7 +81,7 @@ class PasswordReset
      */
     public static function find(mixed $id, mixed $token): ?object
     {
-        if (!is_numeric($id) || !is_string($token) || strlen($token) !== self::TOKEN_LENGTH) {
+        if (!is_numeric($id)) {
             return null;
         }
 
@@ -99,7 +95,7 @@ class PasswordReset
             ],
             Db::FETCH_OBJ
         );
-        if (!$row || !hash_equals($row->token, self::hash($token))) {
+        if (!$row || !LinkToken::matches($token, $row->token)) {
             return null;
         }
 
@@ -132,7 +128,7 @@ class PasswordReset
     /** The link to send by email. */
     public static function url(int $id, string $token): string
     {
-        return System::getScheme().'://'.Config\SITE_HOST.'/reset.php?'.http_build_query(['tok' => $token, 'id' => $id]);
+        return LinkToken::url('reset.php', $id, $token);
     }
 
     private static function deleteExpired(): void
@@ -140,11 +136,5 @@ class PasswordReset
         Db::query(
             'DELETE FROM reset_requests WHERE "time" <= (now() at time zone \'utc\') - interval \''.self::VALIDITY.'\''
         );
-    }
-
-    /** What the database keeps of a token: 128 bits of its SHA-256, to fit varchar(32). */
-    private static function hash(string $token): string
-    {
-        return substr(hash('sha256', $token), 0, self::TOKEN_LENGTH);
     }
 }

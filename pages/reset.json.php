@@ -61,7 +61,8 @@ if ($email !== false && $captcha !== false) {
         [
             // the index uniquemail: at most one account per address, whatever its case
             'SELECT "username", "counter", "email" FROM "users" WHERE lower("email") = lower(:email)',
-            [':email' => $email],
+            // stored escaped for HTML, as validateuser.php leaves it
+            [':email' => htmlspecialchars($email, ENT_QUOTES, 'UTF-8')],
         ],
         Db::FETCH_OBJ
     );
@@ -76,13 +77,14 @@ if ($email !== false && $captcha !== false) {
     }
 
     $body = strtr($user->langText('RESET_MAIL_BODY'), [
-        '{username}' => $account->username,
+        '{username}' => html_entity_decode($account->username, ENT_QUOTES, 'UTF-8'),
         '{site}' => Config\SITE_NAME,
         '{ip}' => $ip,
         '{link}' => PasswordReset::url($link['id'], $link['token']),
     ]);
     // to the address of the account, not to the one typed: they may differ in case
-    if (!new Mailer()->send($account->email, Config\SITE_NAME.' - '.$user->langText('RESET_YOUR_PASSWORD'), $body)) {
+    // (stored escaped for HTML, as validateuser.php leaves it)
+    if (!new Mailer()->send(html_entity_decode($account->email, ENT_QUOTES, 'UTF-8'), Config\SITE_NAME.' - '.$user->langText('RESET_YOUR_PASSWORD'), $body)) {
         // nobody can use the link: it doesn't count among the pending ones
         PasswordReset::delete($link['id']);
         die(Utils::JSONResponse('error', $user->lang('ERROR').': '.$user->lang('TRY_LATER')));
