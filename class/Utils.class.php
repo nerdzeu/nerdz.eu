@@ -155,10 +155,15 @@ class Utils
         return self::getLink($name).':';
     }
 
+    // the output buffer of the pages: a page the minifier can't handle goes out as it is, instead
+    // of a fatal error
     public static function minifyHTML($str)
     {
-        $htmlMin = new HtmlMin();
-        return $htmlMin->minify($str);
+        try {
+            return new HtmlMin()->minify($str);
+        } catch (\Throwable) {
+            return $str;
+        }
     }
 
     public static function toJsonResponse($status, $message = '')

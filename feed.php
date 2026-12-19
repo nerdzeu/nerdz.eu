@@ -18,9 +18,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
 
-
-ob_start(\NERDZ\Core\Utils::minifyHTML(...));
-header('Content-type: application/rss+xml');
+// not through Utils::minifyHTML: it is an HTML minifier, and it turned the feeds into invalid XML
+header('Content-type: application/rss+xml; charset=utf-8');
 
 $feed = new NERDZ\Core\Feed();
 

@@ -44,17 +44,22 @@ class Feed extends Messages
             </rss>';
     }
 
-    private function getValidFeedMessage($message) //40 words
+    /**
+     * The first $words words of a post (its HTML, as Messages formats it), as plain text escaped
+     * for XML. Cutting the HTML itself split tags (the "..." became an attribute name, and the
+     * minifier threw on it), and a "]]>" in a post would have closed a CDATA section.
+     */
+    public static function excerpt(string $html, int $words = 40): string
     {
-        $m = explode(' ', $message);
-        $i = 40;
-        if (count($m) > $i) {
-            while (isset($m[$i])) {
-                unset($m[$i++]);
-            }
-        }
+        $text = strip_tags(preg_replace('#<br\s*/?>#i', ' ', $html));
+        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = mb_convert_encoding($text, 'UTF-8', 'UTF-8');
+        // only the characters XML 1.0 allows
+        $text = preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', $text);
+        $parts = preg_split('/\s+/u', trim($text), -1, PREG_SPLIT_NO_EMPTY);
+        $text = implode(' ', array_slice($parts, 0, $words)).(count($parts) > $words ? '...' : '');
 
-        return implode(' ', $m).'...';
+        return htmlspecialchars($text, ENT_QUOTES | ENT_XML1 | ENT_SUBSTITUTE, 'UTF-8');
     }
 
     private function getProfileItem($post)
@@ -66,7 +71,7 @@ class Feed extends Messages
 
         return "<item>
             <title>{$from} =&gt; {$to} - {$post['pid_n']}</title>
-            <description><![CDATA[".$this->getValidFeedMessage($post['message_n'])."]]></description>
+            <description>".self::excerpt($post['message_n'])."</description>
             <link>{$url}</link>
             <pubDate>".date('r', intval($post['timestamp_n']))."</pubDate>
             <guid>{$url}</guid>
@@ -82,7 +87,7 @@ class Feed extends Messages
 
         return "<item>
             <title>{$from} =&gt; {$to} - {$post['pid_n']}</title>
-            <description><![CDATA[".$this->getValidFeedMessage($post['message_n'])."]]></description>
+            <description>".self::excerpt($post['message_n'])."</description>
             <link>{$url}</link>
             <pubDate>".date('r', intval($post['timestamp_n']))."</pubDate>
             <guid>{$url}</guid>
@@ -101,7 +106,7 @@ class Feed extends Messages
             <atom:link href="'.$this->baseurl.'feed.php" rel="self" type="application/rss+xml" />
             <title>Homepage [Users] - '.Config\SITE_NAME.' RSS</title>
             <description>Homepage [Users] - '.Config\SITE_NAME.' RSS</description>
-            <link>'.$this->baseurl.'/home.php</link>';
+            <link>'.$this->baseurl.'home.php</link>';
 
         if (($m = parent::getHome(['limit' => 15]))) {
             foreach ($m as $post) {
@@ -126,7 +131,7 @@ class Feed extends Messages
             <atom:link href="'.$this->baseurl.'feed.php" rel="self" type="application/rss+xml" />
             <title>Homepage [Projects] - '.Config\SITE_NAME.' RSS</title>
             <description>Homepage [Projects] - '.Config\SITE_NAME.' RSS</description>
-            <link>'.$this->baseurl.'/home.php?project=1</link>';
+            <link>'.$this->baseurl.'home.php?project=1</link>';
 
         if (($m = parent::getHome(['project' => true, 'limit' => 15]))) {
             foreach ($m as $post) {
