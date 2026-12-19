@@ -1055,7 +1055,10 @@ N.html = function()
         }).done(function(data) {
                 done(data);
                 N.reloadCaptcha();
-                MathJax.Hub.Queue(['Typeset',MathJax.Hub,'body']);
+                // MathJax loads async (jscssheaders.php): until it is there, skip it, as
+                // it typesets the whole page once loaded; throwing here would skip the rest
+                if (window.MathJax && MathJax.Hub)
+                    MathJax.Hub.Queue(['Typeset',MathJax.Hub,'body']);
                 N.html.eval(data);
                 if (typeof initGist == 'function')
                     initGist();
