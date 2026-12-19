@@ -47,6 +47,16 @@ class User
         $this->autoLogin(); //set template value on autologin (according to mobile or destktop version)
         $this->lang = $this->getBoardLanguage();
 
+        // The templates decide whether a post is from today with date(), which uses
+        // the default timezone: it must be the user's, the one getDate() uses, or
+        // a post from after the user's midnight but before the server's shows "Today"
+        // with no time.
+        try {
+            date_default_timezone_set((new \DateTimeZone($this->getTimezone()))->getName());
+        } catch (\Exception $e) {
+            date_default_timezone_set('UTC');
+        }
+
         $this->tpl = new RainTPL();
         $this->tpl->configure('tpl_dir', "{$_SERVER['DOCUMENT_ROOT']}/tpl/{$_SESSION['template']}/");
 
