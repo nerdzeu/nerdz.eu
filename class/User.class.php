@@ -52,7 +52,7 @@ class User
         // a post from after the user's midnight but before the server's shows "Today"
         // with no time.
         try {
-            date_default_timezone_set((new \DateTimeZone($this->getTimezone()))->getName());
+            date_default_timezone_set(new \DateTimeZone($this->getTimezone())->getName());
         } catch (\Exception $e) {
             date_default_timezone_set('UTC');
         }
