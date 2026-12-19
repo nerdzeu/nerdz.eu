@@ -44,7 +44,8 @@
         "phpstan/phpstan-deprecation-rules": "^2.0",
         "shipmonk/composer-dependency-analyser": "^1.8",
         "rector/rector": "^2.9",
-        "phpunit/phpunit": "^13.5"
+        "phpunit/phpunit": "^13.5",
+        "ext-dom": "*"
     },
     "prefer-stable": true,
     "scripts": {
