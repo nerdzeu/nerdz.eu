@@ -134,6 +134,75 @@ class Messages
         );
     }
 
+    /**
+     * The items of a [list]: the text between the [*] markers, without the line breaks
+     * (<br />, from the newlines) and spaces around it; empty items are dropped.
+     */
+    private static function listItems($body)
+    {
+        $items = [];
+        foreach (explode('[*]', $body) as $item) {
+            $item = preg_replace('#^(?:\s|<br />)+|(?:\s|<br />)+$#', '', $item);
+            if ($item !== '') {
+                $items[] = $item;
+            }
+        }
+
+        return $items;
+    }
+
+    /**
+     * [quote]text[/quote] and [quote=name]text[/quote], nested in any way. Each [/quote]
+     * closes the innermost open quote: the last [quote] or [quote=name] before it, so the
+     * quotes are rendered from the inside out. A scan of the string, not a regular
+     * expression: PCRE's limits failed on long quotes. Unpaired tags stay as they are.
+     */
+    private static function quotes($str, $domain)
+    {
+        $from = 0; // where the next opener can be: before it, only unpaired [/quote]s
+        while (($close = stripos($str, '[/quote]', $from)) !== false) {
+            $before = substr($str, $from, $close - $from);
+            $plain = strripos($before, '[quote]');
+            $named = strripos($before, '[quote=');
+            if ($plain === false && $named === false) {
+                $from = $close + 8; // nothing opens it
+                continue;
+            }
+            $open = $from + max($plain === false ? -1 : $plain, $named === false ? -1 : $named);
+            $name = null;
+            $start = $open + 7; // after "[quote]" or "[quote="
+            if ($named !== false && $open === $from + $named) {
+                $end = strpos($str, ']', $start);
+                if ($end === false || $end >= $close || $end === $start) {
+                    $from = $close + 8; // [quote= without a name
+                    continue;
+                }
+                $name = substr($str, $start, $end - $start);
+                $start = $end + 1;
+            }
+            $text = substr($str, $start, $close - $start);
+            if ($text === '') {
+                $from = $close + 8;
+                continue;
+            }
+            $html = '<div class="quote">'.($name === null ? '' : '
+                    <div style="font-weight: bold">'.$name.':</div>').'
+                    <span style="float: left; margin-top: 5px">
+                    <img src="'.$domain.'/static/images/oquotes.gif" alt="quote" width="20" height="11" />
+                    </span>
+                    <div style="font-style:italic">
+                    <blockquote style="margin-left: 3%">'.trim($text).'</blockquote>
+                    </div>
+                    <span style="float: right">
+                    <img src="'.$domain.'/static/images/cquotes.gif" alt="cquote" width="20" height="11" />
+                    </span>
+                    </div>';
+            $str = substr($str, 0, $open).$html.substr($str, $close + 8);
+        }
+
+        return $str;
+    }
+
     public function bbcode($str, $truncate = null, $type = null, $pid = null, $id = null)
     {
         $str = str_replace([static::CODE_MARK, static::MATH_MARK], '', $str);
@@ -214,14 +283,14 @@ class Messages
             return '<a href="https://'.$m[1].'.wikipedia.org/wiki/'.urlencode(str_replace(' ', '_', html_entity_decode($m[2], ENT_QUOTES, 'UTF-8')))."\" onclick=\"window.open(this.href); return false\">{$m[2]} @Wikipedia - {$m[1]}</a>";
         }, $str);
         $str = preg_replace_callback('#\[list\](.+?)\[\/list\]#i', function ($m) {
-            $arr = array_filter(explode('[*]', trim(trim($m[1]), '<br />')));
+            $arr = self::listItems($m[1]);
             if (empty($arr)) {
                 return $m[0];
             }
 
             $ret = '<ul>';
             foreach ($arr as $v) {
-                $ret .= '<li>'.trim($v).'</li>';
+                $ret .= '<li>'.$v.'</li>';
             }
             $ret .= '</ul>';
 
@@ -229,14 +298,14 @@ class Messages
         }, $str, 20); //ok
 
         $str = preg_replace_callback('#\[list[\s]+type=&quot;(1|a|i)&quot;\](.+?)\[\/list\]#i', function ($m) {
-            $arr = array_filter(explode('[*]', trim(trim($m[2]), '<br />')));
+            $arr = self::listItems($m[2]);
             if (empty($arr)) {
                 return $m[0];
             }
 
             $ret = '<ol type="'.$m[1].'">';
             foreach ($arr as $v) {
-                $ret .= '<li>'.trim($v).'</li>';
+                $ret .= '<li>'.$v.'</li>';
             }
             $ret .= '</ol>';
 
@@ -244,14 +313,14 @@ class Messages
         }, $str, 10); //ok
 
         $str = preg_replace_callback('#\[list[\s]+start=&quot;(\-?\d+)&quot;\](.+?)\[\/list\]#i', function ($m) {
-            $arr = array_filter(explode('[*]', trim(trim($m[2]), '<br />')));
+            $arr = self::listItems($m[2]);
             if (empty($arr)) {
                 return $m[0];
             }
 
             $ret = '<ol start="'.$m[1].'">';
             foreach ($arr as $v) {
-                $ret .= '<li>'.trim($v).'</li>';
+                $ret .= '<li>'.$v.'</li>';
             }
             $ret .= '</ol>';
 
@@ -259,14 +328,14 @@ class Messages
         }, $str, 10);//ok
 
         $str = preg_replace_callback('#\[list[\s]+start=&quot;(\-?\d+)&quot;[\s]+type=&quot;(1|a|i)&quot;\](.+?)\[\/list\]#i', function ($m) {
-            $arr = array_filter(explode('[*]', trim(trim($m[3]), '<br />')));
+            $arr = self::listItems($m[3]);
             if (empty($arr)) {
                 return $m[0];
             }
 
             $ret = '<ol start="'.$m[1].'" type="'.$m[2].'">';
             foreach ($arr as $v) {
-                $ret .= '<li>'.trim($v).'</li>';
+                $ret .= '<li>'.$v.'</li>';
             }
             $ret .= '</ol>';
 
@@ -274,14 +343,14 @@ class Messages
         }, $str, 10);//ok
 
         $str = preg_replace_callback('#\[list[\s]+type=&quot;(1|a|i)&quot;[\s]+start=&quot;(\-?\d+)&quot;\](.+?)\[\/list\]#i', function ($m) {
-            $arr = array_filter(explode('[*]', trim(trim($m[3]), '<br />')));
+            $arr = self::listItems($m[3]);
             if (empty($arr)) {
                 return $m[0];
             }
 
             $ret = '<ol start="'.$m[2].'" type="'.$m[1].'">';
             foreach ($arr as $v) {
-                $ret .= '<li>'.trim($v).'</li>';
+                $ret .= '<li>'.$v.'</li>';
             }
             $ret .= '</ol>';
 
@@ -293,34 +362,7 @@ class Messages
             $str = preg_replace_callback('#\[commentquote=(.+?)\](.+?)\[/commentquote\]#i', fn ($m) => '<div class="qu_main"><div class="qu_user">'.$m[1].'</div>'.$m[2].'</div>', $str, 1);
         }
 
-        while (preg_match('#\[quote=(.+?)\](.+?)\[/quote\]#i', $str)) {
-            $str = preg_replace_callback('#\[quote=(.+?)\](.+?)\[/quote\]#i', fn ($m) => '<div class="quote">
-                    <div style="font-weight: bold">'.$m[1].':</div>
-                    <span style="float: left; margin-top: 5px">
-                    <img src="'.$domain.'/static/images/oquotes.gif" alt="quote" width="20" height="11" />
-                    </span>
-                    <div style="font-style:italic">
-                    <blockquote style="margin-left: 3%">'.trim($m[2]).'</blockquote>
-                    </div>
-                    <span style="float: right">
-                    <img src="'.$domain.'/static/images/cquotes.gif" alt="cquote" width="20" height="11" />
-                    </span>
-                    </div>', $str, 1);
-        }
-
-        while (preg_match('#\[quote\](.+?)\[/quote\]#i', $str)) {
-            $str = preg_replace_callback('#\[quote\](.+?)\[/quote\]#i', fn ($m) => '<div class="quote">
-                    <span style="float: left; margin-top: 5px">
-                    <img src="'.$domain.'/static/images/oquotes.gif" alt="quote" width="20" height="11" />
-                    </span>
-                    <div style="font-style:italic">
-                    <blockquote style="margin-left: 3%">'.trim($m[1]).'</blockquote>
-                    </div>
-                    <span style="float: right">
-                    <img src="'.$domain.'/static/images/cquotes.gif" alt="cquote" width="20" height="11" />
-                    </span>
-                    </div>', $str, 1);
-        }
+        $str = self::quotes($str, $domain);
 
         while (preg_match('#\[spoiler\](.+?)\[/spoiler\]#i', $str)) {
             $str = preg_replace(

@@ -130,7 +130,9 @@ class Utils
         // If here, host is not a trusted host
         return Config\CAMO_KEY === '' || Config\MEDIA_HOST === ''
             ? 'https://i0.wp.com/'.preg_replace('#^https?://|^ftp://#i', '', $url)
-            : Camo::url($url, Config\MEDIA_HOST, Config\CAMO_KEY);
+            // camo fetches the URL itself: the one the user wrote, not its HTML (posts are
+            // stored escaped: & is &amp;). Hex and a signature: nothing in it needs escaping.
+            : Camo::url(html_entity_decode($url, ENT_QUOTES, 'UTF-8'), Config\MEDIA_HOST, Config\CAMO_KEY);
     }
 
     public static function getHMAC($message, $key)
