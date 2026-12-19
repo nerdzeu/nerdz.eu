@@ -40,7 +40,7 @@ class User
         $this->browser = new Browser($_SERVER['HTTP_USER_AGENT'] ?? '');
 
         if ($this->isFromMobileDevice() && !static::isOnMobileHost()) {
-            header('Location: http://'.Config\MOBILE_HOST.($_SERVER['REQUEST_URI'] ?? ''));
+            header('Location: '.System::getScheme().'://'.Config\MOBILE_HOST.($_SERVER['REQUEST_URI'] ?? ''));
             exit;
         }
 
@@ -63,7 +63,7 @@ class User
         $this->tpl_no = $this->tpl->getActualTemplateNumber();
         $this->templateConfig = new TemplateConfig($this);
 
-        if ($this->isLogged() && (($motivation = $this->isInBanList($_SESSION['id'])))) {
+        if ($this->isLogged() && (($motivation = $this->checkSession()))) {
             require_once $_SERVER['DOCUMENT_ROOT'].'/data/bannedUser.php';
             die();
         }
@@ -206,14 +206,11 @@ class User
     public function logout()
     {
         if ($this->isLogged()) {
-            $chost = System::getSafeCookieDomainName();
-            if (isset($_COOKIE['nerdz_id'])) {
-                setcookie('nerdz_id', '', ['expires' => time() - 3600, 'path' => '/', 'domain' => $chost, 'secure' => false, 'httponly' => true]);
-                unset($_COOKIE['nerdz_id']);
-            }
-            if (isset($_COOKIE['nerdz_u'])) {
-                setcookie('nerdz_u', '', ['expires' => time() - 3600, 'path' => '/', 'domain' => $chost, 'secure' => false, 'httponly' => true]);
-                unset($_COOKIE['nerdz_u']);
+            foreach (['nerdz_id', 'nerdz_u'] as $name) {
+                if (isset($_COOKIE[$name])) {
+                    setcookie($name, '', System::cookieOptions(time() - 3600));
+                    unset($_COOKIE[$name]);
+                }
             }
             WebPush::unsubscribeSession();
             OAuth2::revokeStreamToken();
@@ -221,11 +218,47 @@ class User
         }
     }
 
-    public function login($username, $pass, $cookie = null, $setOffline = null, $autologinPassword = false)
+    /**
+     * The value of the "remember me" cookie (nerdz_u) of account $id, whose password hash is
+     * $hash: it changes with the password. Keyed with AUTOLOGIN_KEY, so that the hashes alone
+     * (a dump of the database) don't make one; without the key, the old value, md5($hash).
+     */
+    public static function autoLoginToken(int $id, string $hash, ?string $key = null): string
+    {
+        $key ??= Config\AUTOLOGIN_KEY;
+
+        return $key === '' ? md5($hash) : hash_hmac('sha256', "{$id}:{$hash}", $key);
+    }
+
+    /**
+     * Whether $cookie is the "remember me" cookie of account $id. Until LEGACY_AUTOLOGIN_UNTIL
+     * the cookies made before AUTOLOGIN_KEY (md5 of the hash) work too, and are replaced:
+     * nobody is logged out by the change.
+     */
+    public static function isAutoLoginToken(string $cookie, int $id, string $hash, ?string $key = null, ?int $now = null): bool
+    {
+        $key ??= Config\AUTOLOGIN_KEY;
+        if (hash_equals(static::autoLoginToken($id, $hash, $key), $cookie)) {
+            return true;
+        }
+
+        return $key !== '' && ($now ?? time()) < strtotime(self::LEGACY_AUTOLOGIN_UNTIL) && hash_equals(md5($hash), $cookie);
+    }
+
+    /** Until when the "remember me" cookies made before AUTOLOGIN_KEY are accepted (30 days of a cookie). */
+    public const string LEGACY_AUTOLOGIN_UNTIL = '2027-01-20';
+
+    /** What the session keeps of the password, to end itself once it changes (sessionIsValid). */
+    private static function passwordFingerprint(string $hash): string
+    {
+        return hash('sha256', $hash);
+    }
+
+    public function login($username, $pass, $cookie = null, $setOffline = null)
     {
         if (!($o = Db::query(
             [
-                'SELECT login(:user, :pass) AS logged_in, counter, username, encode(digest("password",\'MD5\'), \'HEX\') as auto_login_pwd
+                'SELECT login(:user, :pass) AS logged_in, counter, username, "password"
                 FROM users
                 WHERE LOWER(username) = LOWER(:user)', [
                     ':user' => $username,
@@ -233,20 +266,51 @@ class User
                 ],
             ],
             Db::FETCH_OBJ
-        )) || ($autologinPassword ? $pass !== $o->auto_login_pwd : !$o->logged_in)) {
+        )) || !$o->logged_in) {
             return false;
         }
 
+        $this->startSession($o, $cookie, $setOffline);
+
+        return true;
+    }
+
+    /**
+     * Logs in account $id without its password: for a caller that has another proof (the link
+     * of an email verification).
+     */
+    public function loginAccount(int $id, $cookie = null): bool
+    {
+        if (!($o = Db::query(
+            ['SELECT counter, username, "password" FROM users WHERE counter = :id', [':id' => $id]],
+            Db::FETCH_OBJ
+        ))) {
+            return false;
+        }
+
+        $this->startSession($o, $cookie, null);
+
+        return true;
+    }
+
+    /** @param object{counter: int, username: string, password: string} $o the account */
+    private function startSession(object $o, $cookie, $setOffline): void
+    {
+        // a new session id: one the browser had before (fixation) doesn't become a logged one
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
+
         if ($cookie) {
-            $exp_time = time() + 2592000;
-            $chost = System::getSafeCookieDomainName();
-            setcookie('nerdz_id', $o->counter, ['expires' => $exp_time, 'path' => '/', 'domain' => $chost, 'secure' => false, 'httponly' => true]);
-            setcookie('nerdz_u', $o->auto_login_pwd, ['expires' => $exp_time, 'path' => '/', 'domain' => $chost, 'secure' => false, 'httponly' => true]);
+            $options = System::cookieOptions(time() + 2592000);
+            setcookie('nerdz_id', (string) $o->counter, $options);
+            setcookie('nerdz_u', static::autoLoginToken((int) $o->counter, $o->password), $options);
         }
 
         $_SESSION['logged'] = true;
         $_SESSION['id'] = $o->counter;
         $_SESSION['username'] = $o->username;
+        $_SESSION['auth'] = self::passwordFingerprint($o->password);
         $_SESSION['lang'] = $this->getLanguage($o->counter);
         $_SESSION['board_lang'] = $this->getBoardLanguage($o->counter);
         $_SESSION['template'] = $this->getTemplate($o->counter);
@@ -262,25 +326,44 @@ class User
             ],
             Db::NO_RETURN
         );
-
-        return true;
     }
 
-    private function isInBanList($id)
+    /**
+     * Run on every page of a logged user: the session ends when its account is gone or its
+     * password changed (a reset, the preferences: the other sessions of the account end with
+     * it). Answers the motivation of the ban of the account, or false.
+     */
+    private function checkSession()
     {
-        if (!($o = Db::query(
+        $o = Db::query(
             [
-                'SELECT "motivation" FROM "ban" WHERE "user" = :id',
-                [
-                    ':id' => $id,
-                ],
+                'SELECT u."password", b."motivation" FROM "users" u LEFT JOIN "ban" b ON b."user" = u.counter
+                WHERE u.counter = :id',
+                [':id' => $_SESSION['id']],
             ],
             Db::FETCH_OBJ
-        ))) {
-            return false;
+        );
+        if ($o === null) {
+            return false; // the query failed: not a reason to log everybody out
         }
 
-        return $o->motivation;
+        if ($o !== false) {
+            $fingerprint = self::passwordFingerprint($o->password);
+            // a session started before the fingerprints: it gets the current one
+            $_SESSION['auth'] ??= $fingerprint;
+            if (hash_equals($_SESSION['auth'], $fingerprint)) {
+                return $o->motivation ?: false;
+            }
+        }
+
+        $this->logout();
+        // the rest of the page is a guest's, in a new session
+        $_SESSION = [];
+        session_id(session_create_id());
+        session_start();
+        $_SESSION['template'] = $this->getTemplate();
+
+        return false;
     }
 
     public function setBoardLanguage($lang)
@@ -1407,17 +1490,24 @@ class User
             return false;
         }
 
+        if (!is_string($_COOKIE['nerdz_u'])) {
+            return false;
+        }
+
         if (($obj = Db::query(
             [
-                'SELECT "username", encode(digest("password",\'MD5\'), \'HEX\') as auto_login_pwd FROM "users" WHERE "counter" = :id',
+                'SELECT counter, username, "password" FROM "users" WHERE "counter" = :id',
                 [
                     ':id' => $_COOKIE['nerdz_id'],
                 ],
             ],
             Db::FETCH_OBJ
-        )) && $obj->auto_login_pwd === $_COOKIE['nerdz_u']
+        )) && static::isAutoLoginToken($_COOKIE['nerdz_u'], (int) $obj->counter, $obj->password)
         ) {
-            return $this->login($obj->username, $obj->auto_login_pwd, true, false, $autologinPassword = true);
+            // the cookie is made again: one of before AUTOLOGIN_KEY becomes a keyed one
+            $this->startSession($obj, true, false);
+
+            return true;
         }
 
         return false;

@@ -95,8 +95,9 @@ if ($ret != Db::NO_ERRSTR) {
     die(NERDZ\Core\Utils::jsonDbResponse($ret));
 }
 
-if ($updatedPassword && ($cookie = isset($_COOKIE['nerdz_u']))) {
-    if (!$user->login(User::getUsername(), $userData['password'], $cookie, $_SESSION['mark_offline'])) {
+// a new password ends every session of the account (User::checkSession): this one logs in again
+if ($updatedPassword) {
+    if (!$user->login(User::getUsername(), $userData['password'], isset($_COOKIE['nerdz_u']), $_SESSION['mark_offline'])) {
         die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': Login'));
     }
 }

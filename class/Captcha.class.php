@@ -55,14 +55,17 @@ final class Captcha
         imagepng($image);
     }
 
+    /**
+     * Whether $var is the text of the captcha shown. A captcha is good for one answer, right or
+     * wrong: solved once, it doesn't let a script send the form again and again (the emails
+     * of the registration and of the password reset). The forms show a new one after an error.
+     */
     public function check($var)
     {
-        if (!isset($_SESSION['captcha'])) {
-            return false;
-        }
-        $c = $var == $_SESSION['captcha'];
+        $captcha = $_SESSION['captcha'] ?? null;
+        unset($_SESSION['captcha']);
 
-        return $c;
+        return is_string($captcha) && $captcha !== '' && is_string($var) && hash_equals($captcha, $var);
     }
 
     public static function randomString($len)

@@ -71,28 +71,37 @@ class IpUtils
      */
     private static function getForwardedIp()
     {
-        foreach ([
-            'HTTP_CLIENT_IP', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_FORWARDED',
-            'HTTP_X_CLUSTER_CLIENT_IP', 'HTTP_FORWARDED_FOR', 'HTTP_FORWARDED', ] as $key) {
-            if (array_key_exists($key, $_SERVER) === true) {
-                foreach (explode(',', $_SERVER[$key]) as $ip) {
-                    return trim($ip);
-                }
-            }
-        }
-
-        return $_SERVER['REMOTE_ADDR'];
+        return static::forwardedFor(
+            $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '',
+            Config\TRUSTED_PROXIES,
+            $_SERVER['REMOTE_ADDR']
+        );
     }
 
     /**
-     * Compares two IPv4 addresses.
-     * In case a subnet is given, it checks if it contains the request IP.
+     * The client of a request that $remote, a trusted proxy, forwarded: the last address of
+     * X-Forwarded-For ($header) that isn't one of the $trusted proxies. Each proxy appends the
+     * address it was connected by, so the addresses before it are whatever the client wrote:
+     * the first one (and Client-IP, that no proxy sets) could be any address. $remote when
+     * there is none.
      *
-     * @param string $requestIp IPv4 address to check
-     * @param string $ip        IPv4 address or subnet in CIDR notation
-     *
-     * @return bool Whether the request IP matches the IP, or whether the request IP is within the CIDR subnet.
+     * @param list<string> $trusted
      */
+    public static function forwardedFor(string $header, array $trusted, string $remote): string
+    {
+        $hops = array_reverse(array_map(trim(...), explode(',', $header)));
+        foreach ($hops as $ip) {
+            if (filter_var($ip, FILTER_VALIDATE_IP) === false) {
+                return $remote; // not what a proxy writes: nothing before it is to be believed
+            }
+            if (empty($trusted) || !static::checkIp($ip, $trusted)) {
+                return $ip;
+            }
+        }
+
+        return $remote;
+    }
+
     public static function checkIp4($requestIp, $ip)
     {
         if (str_contains($ip, '/')) {

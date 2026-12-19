@@ -198,8 +198,8 @@ class EmailVerification
      * Creates the account of the sign-up $id and deletes the link, in one statement: the link
      * stays when the account can't be created.
      *
-     * @return object|string the account ("counter", "username", "auto_login_pwd": what
-     *                       User::login takes as an auto-login password), or the key of the
+     * @return object|string the account ("counter", "username": what User::loginAccount
+     *                       takes), or the key of the
      *                       language string that says why it failed (MAIL_EXISTS,
      *                       USERNAME_EXISTS: taken meanwhile, ERROR)
      */
@@ -215,7 +215,7 @@ class EmailVerification
                     (data->>\'birth_date\')::date, data->>\'lang\', data->>\'lang\', data->>\'timezone\',
                     (data->>\'remote_addr\')::inet, data->>\'http_user_agent\'
                 FROM v
-                RETURNING counter, username, encode(digest("password", \'MD5\'), \'HEX\') AS auto_login_pwd',
+                RETURNING counter, username',
                 [':id' => $id],
             ],
             Db::FETCH_STMT

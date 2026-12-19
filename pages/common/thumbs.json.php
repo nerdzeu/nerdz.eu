@@ -24,6 +24,10 @@ use NERDZ\Core\User;
 
 $user = new User();
 
+if (!NERDZ\Core\Security::refererControl()) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': referer'));
+}
+
 if (isset($_POST['comment'])) {
     $message = new NERDZ\Core\Comments();
     if (!isset($_POST['hcid']) || !is_numeric($_POST['hcid'])) {

@@ -14,6 +14,7 @@ const MIN_LENGTH_NAME = 2;
 const MIN_LENGTH_SURNAME = 2;
 const CAPTCHA_LEVEL = 5;
 const CAMO_KEY = '';
+const AUTOLOGIN_KEY = '';
 const MEDIA_HOST = '';
 const STATIC_HOST = '';
 const POSTGRESQL_HOST = '';

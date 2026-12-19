@@ -93,6 +93,13 @@ final class MessagesBbcodeTest extends TestCase
         );
     }
 
+    public function testALinkToAHostEndingLikeTheSiteGoesThroughOutPhp(): void
+    {
+        // evilnerdz.test ends with nerdz.test, the domain of the site, without being one of its hosts
+        $url = 'http://evil'.Site::HOST.'/x';
+        $this->assertStringContainsString('/out.php?url='.urlencode($url).'&amp;', self::html("[url]{$url}[/url]"));
+    }
+
     public function testAnInvalidLinkIsSaidSo(): void
     {
         $this->assertSame('<b>The URL format is incorrect</b>', self::html('[url=javascript:alert(1)]x[/url]'));

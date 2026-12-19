@@ -48,6 +48,25 @@ class System
         return count($chost) > 1 ? implode('.', $chost) : null;
     }
 
+    /**
+     * The options of every cookie of the site: on the domain of both hosts, never for scripts,
+     * only over https when the site is (SITE_SCHEME), and not sent by the requests of other
+     * sites but the links to this one (SameSite=Lax).
+     *
+     * @return array{expires: int, path: string, domain: ?string, secure: bool, httponly: bool, samesite: string}
+     */
+    public static function cookieOptions(int $expires = 0): array
+    {
+        return [
+            'expires' => $expires,
+            'path' => '/',
+            'domain' => static::getSafeCookieDomainName(),
+            'secure' => static::getScheme() === 'https',
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ];
+    }
+
     public static function getScheme()
     {
         return Config\SITE_SCHEME === 'http' ? 'http' : 'https';
