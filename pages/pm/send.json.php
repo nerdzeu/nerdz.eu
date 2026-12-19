@@ -36,12 +36,17 @@ if (empty($_POST['to'])) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('SOMETHING_MISS')));
 }
 
-if (!($toid = $user->getId(trim($_POST['to'])))) { //getId DON'T what htmlspecialchars in parameter
+if (!is_string($_POST['to']) || !($toid = $user->getId(trim($_POST['to'])))) { //getId DON'T what htmlspecialchars in parameter
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('USER_NOT_FOUND')));
 }
 
 foreach ($_POST as &$val) {
-    $val = htmlspecialchars(trim($val), ENT_QUOTES, 'UTF-8');
+    $val = is_string($val) ? htmlspecialchars(trim($val), ENT_QUOTES, 'UTF-8') : '';
+}
+unset($val);
+
+if (!isset($_POST['message'])) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('SOMETHING_MISS')));
 }
 
 die(NERDZ\Core\Utils::jsonDbResponse($pms->send($toid, $_POST['message'])));

@@ -203,7 +203,7 @@ class Feed extends Messages
             return $this->error('Undefined error');
         }
 
-        if ($p->private && (!$this->user->isLogged() || (!in_array($_SESSION['id'], $this->project->getMembers($id)) && $_SESSION['id'] != $this->project->getOwner()))) {
+        if ($p->private && (!$this->user->isLogged() || (!in_array($_SESSION['id'], $this->project->getMembers($id)) && $_SESSION['id'] != $this->project->getOwner($id)))) {
             return $this->error('Closed project');
         }
 
