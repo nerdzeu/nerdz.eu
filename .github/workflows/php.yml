@@ -39,3 +39,50 @@ jobs:
         run: tools/ci.sh analyse -- --error-format=github
       - name: Composer dependencies
         run: tools/ci.sh deps
+      - name: Unit tests
+        run: tools/ci.sh test
+
+  # The site rendered with each template, at the commit this repository pins
+  # (tpl/0, tpl/1: what a deploy serves): every page as a guest and logged in,
+  # no HTTP, JS or console error, an empty PHP error log, valid HTML.
+  # The checks are the templates' own `ci/check.sh site`.
+  templates:
+    name: Template ${{ matrix.template }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - template: black
+            path: tpl/0
+          - template: minimal
+            path: tpl/1
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ matrix.path }}/package-lock.json
+
+      - run: npm ci
+        working-directory: ${{ matrix.path }}
+
+      - name: ci/check.sh site (stack, render, PHP log, HTML validation)
+        run: ${{ matrix.path }}/ci/check.sh site
+        env:
+          NERDZ_SRC: ${{ github.workspace }}
+          NERDZ_CI_DIR: ${{ runner.temp }}/nerdz-template-ci
+          CHROME_PATH: /usr/bin/google-chrome
+
+      - name: Upload screenshots and HTML
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: template-${{ matrix.template }}
+          path: ${{ matrix.path }}/.ci-out/
+          if-no-files-found: ignore

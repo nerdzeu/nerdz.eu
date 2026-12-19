@@ -1368,26 +1368,9 @@ class User
 
     public function getDate($timestamp)
     {
-        $timezone = $this->getTimezone($this->isLogged() ? $_SESSION['id'] : 0);
+        $id = $this->isLogged() ? $_SESSION['id'] : 0;
 
-        $date = new \DateTime();
-        $date->setTimestamp(intval($timestamp));
-        $date->setTimeZone(new \DateTimeZone($timezone));
-
-        $today = new \DateTime('now');
-        $today->setTimezone(new \DateTimeZone($timezone));
-
-        $yesterday = new \DateTime();
-        $yesterday->setTimestamp($today->getTimestamp() - 86400);
-
-        $format4compare = 'Y-m-d';
-        $tmp = $date->format($format4compare);
-
-        if ($tmp == $today->format($format4compare)) {
-            return $this->lang('TODAY');
-        }
-
-        return $date->format($this->getDateFormat($this->isLogged() ? $_SESSION['id'] : 0));
+        return Dates::label(intval($timestamp), $this->getTimezone($id), $this->getDateFormat($id), $this->lang('TODAY'));
     }
 
     private function autoLogin()

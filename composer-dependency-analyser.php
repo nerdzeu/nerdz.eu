@@ -18,6 +18,7 @@ foreach (['apcu', 'gd'] as $extension) {
 return $config
     // No Composer autoload section: list the code to scan.
     ->addPathToScan(__DIR__, isDev: false)
+    ->addPathToScan(__DIR__.'/tests', isDev: true)
     ->addPathsToExclude([
         __DIR__.'/class/vendor',
         __DIR__.'/tpl',
