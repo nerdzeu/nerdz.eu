@@ -39,6 +39,8 @@
     "CREATE" : "Create",
     "CREATED" : "Created",
     "CREATE_PROJECT_DESCR" : "Completing the form below, you'll create a project. Then you can manage you project in Preferences => Projects.\nAdding members, a goal and much more",
+    "CURRENT_PASSWORD" : "Current password",
+    "CURRENT_PASSWORD_NEEDED" : "Needed to change the password or the email address",
     "DATE_FORMAT" : "Date format",
     "DATE_FORMAT_DESCR" : "The syntax used is identical to the PHP date() function",
     "DATE_NOT_VALID" : "The Date is not valid",
