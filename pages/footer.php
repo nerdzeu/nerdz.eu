@@ -37,7 +37,7 @@ $user->getTPL()->draw('base/footer');
 <script>
 (function() {
     var gi = document.createElement('script'); gi.type = 'application/javascript'; gi.async = true;
-    gi.src = '<?php echo System::getResourceDomain().'/static/js/gistBlogger.min.js';?>';
+    gi.src = '<?php echo NERDZ\Core\Assets::url(System::getResourceDomain(), $_SERVER['DOCUMENT_ROOT'], '/static/js/gistBlogger.min.js');?>';
     var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(gi,s);
 })();
 </script>
