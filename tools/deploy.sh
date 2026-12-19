@@ -46,7 +46,7 @@ changed=$(git diff --name-only "$before" "$after")
 # The production packages of composer.lock (name and version): dev packages
 # (the CI tools) are not installed here.
 packages() { git show "$1:composer.lock" | jq -c '[.packages[] | {name, version}]'; }
-if grep -qx composer.lock <<< "$changed" && [[ $(packages "$before") != $(packages "$after") ]]; then
+if grep -qx composer.lock <<< "$changed" && [[ $(packages "$before") != "$(packages "$after")" ]]; then
     step "composer install --no-dev (the production packages changed)"
     compose run --rm --no-deps --user "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer \
         -w /srv/http/nerdz.eu php composer install --no-dev --no-interaction
