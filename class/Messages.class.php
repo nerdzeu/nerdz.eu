@@ -963,6 +963,52 @@ class Messages
         );
     }
 
+    /**
+     * Whether the user of this session (or the guest) can read post $hpid: the post of a
+     * project as its page shows it (Project::canSee), the post of a profile if it is not a
+     * private profile or the reader is logged. False when the post doesn't exist.
+     */
+    public function canSeePost($hpid, $project = false): bool
+    {
+        if (!is_numeric($hpid)) {
+            return false;
+        }
+
+        if ($project) {
+            $o = Db::query(
+                ['SELECT "to" FROM "groups_posts" WHERE "hpid" = :hpid', [':hpid' => $hpid]],
+                Db::FETCH_OBJ
+            );
+
+            return $o && $this->project->isVisibleToMe($o->to);
+        }
+
+        $o = Db::query(
+            [
+                'SELECT u."private" FROM "posts" p JOIN "users" u ON u.counter = p."to" WHERE p."hpid" = :hpid',
+                [':hpid' => $hpid],
+            ],
+            Db::FETCH_OBJ
+        );
+
+        return $o && ($this->user->isLogged() || !$o->private);
+    }
+
+    /** Whether the user of this session (or the guest) can read comment $hcid: if they can read its post. */
+    public function canSeeComment($hcid, $project = false): bool
+    {
+        if (!is_numeric($hcid)) {
+            return false;
+        }
+
+        $o = Db::query(
+            ['SELECT "hpid" FROM "'.($project ? 'groups_' : '').'comments" WHERE "hcid" = :hcid', [':hcid' => $hcid]],
+            Db::FETCH_OBJ
+        );
+
+        return $o && $this->canSeePost($o->hpid, $project);
+    }
+
     public function canClose($post, $project = false)
     {
         return $this->canRemove($post, $project);

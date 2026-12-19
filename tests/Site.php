@@ -6,7 +6,8 @@ namespace NERDZ\Core\Tests;
  * The site's own classes, for the tests of code that reads the configuration (Config,
  * System, Utils, Messages): class/Autoload.class.php loaded with a document root of
  * its own, a temporary directory with a test config.json (config.json.sample with
- * test hosts and keys) and links to the repository's class/, data/, static/ and tpl/.
+ * test hosts and keys), links to the repository's class/, static/ and tpl/ and a data/
+ * of links to the repository's files.
  * No database: what needs one is not tested here.
  */
 final class Site
@@ -28,9 +29,19 @@ final class Site
         if (!is_dir($root)) {
             mkdir($root, 0o700, true);
         }
-        foreach (['class', 'data', 'static', 'tpl'] as $dir) {
+        foreach (['class', 'static', 'tpl'] as $dir) {
             if (!file_exists("{$root}/{$dir}")) {
                 symlink("{$repo}/{$dir}", "{$root}/{$dir}");
+            }
+        }
+        // data/ is a directory of links: what the site writes there (error.log,
+        // System::dumpError) stays in the test's directory, not the repository
+        if (!is_dir("{$root}/data")) {
+            mkdir("{$root}/data", 0o700);
+        }
+        foreach (scandir("{$repo}/data") as $entry) {
+            if ($entry !== '.' && $entry !== '..' && $entry !== 'error.log' && !file_exists("{$root}/data/{$entry}")) {
+                symlink("{$repo}/data/{$entry}", "{$root}/data/{$entry}");
             }
         }
         $config = json_decode((string) file_get_contents("{$repo}/config.json.sample"), true, flags: JSON_THROW_ON_ERROR);
@@ -52,9 +63,15 @@ final class Site
 
         register_shutdown_function(static function () use ($root): void {
             @unlink("{$root}/config.json");
-            foreach (['class', 'data', 'static', 'tpl'] as $dir) {
+            foreach (['class', 'static', 'tpl'] as $dir) {
                 @unlink("{$root}/{$dir}");
             }
+            foreach (scandir("{$root}/data") ?: [] as $entry) {
+                if ($entry !== '.' && $entry !== '..') {
+                    @unlink("{$root}/data/{$entry}");
+                }
+            }
+            @rmdir("{$root}/data");
             @rmdir($root);
         });
         self::$root = $root;

@@ -619,36 +619,29 @@ class Comments extends Messages
 
     public static function parseQuote($message)
     {
-        $i = 0;
-        $pattern = '#\[quote=([0-9]+)\|p\]#i';
-        while (preg_match($pattern, $message) && (++$i < 11)) {
-            $message = preg_replace_callback($pattern, function ($m) {
-                $username = Comments::getUsernameFromCid($m[1], true);
+        // a quote copies the comment into the message, for everyone who reads it: only the
+        // comments the writer can read themselves (Messages::canSeeComment) are quoted
+        $reader = null;
+        foreach (['p' => true, 'u' => false] as $type => $project) {
+            $i = 0;
+            $pattern = '#\[quote=([0-9]+)\|'.$type.'\]#i';
+            while (preg_match($pattern, $message) && (++$i < 11)) {
+                $message = preg_replace_callback($pattern, function ($m) use ($project, &$reader) {
+                    $reader ??= new Messages();
+                    if (!$reader->canSeeComment($m[1], $project)) {
+                        return '';
+                    }
+                    $username = Comments::getUsernameFromCid($m[1], $project);
 
-                return $username
-                    ? '[commentquote=[user]'.$username.'[/user] [small][url=&quot;'.Comments::getURLFromCid($m[1], true).'&quot;]→ c'.$m[1].'[/url][/small]]'.Comments::getMessage($m[1], true).'[/commentquote]'
-                    : '';
-            }, $message, 1);
-        }
+                    return $username
+                        ? '[commentquote=[user]'.$username.'[/user] [small][url=&quot;'.Comments::getURLFromCid($m[1], $project).'&quot;]→ c'.$m[1].'[/url][/small]]'.Comments::getMessage($m[1], $project).'[/commentquote]'
+                        : '';
+                }, $message, 1);
+            }
 
-        if ($i == 11) {
-            $message = preg_replace('#\[quote=([0-9]+)\|p\]#i', '', $message);
-        }
-
-        $i = 0;
-        $pattern = '#\[quote=([0-9]+)\|u\]#i';
-        while (preg_match($pattern, $message) && (++$i < 11)) {
-            $message = preg_replace_callback($pattern, function ($m) {
-                $username = Comments::getUsernameFromCid($m[1]);
-
-                return $username
-                    ? '[commentquote=[user]'.$username.'[/user] [small][url=&quot;'.Comments::getURLFromCid($m[1]).'&quot;]→ c'.$m[1].'[/url][/small]]'.Comments::getMessage($m[1]).'[/commentquote]'
-                    : '';
-            }, $message, 1);
-        }
-
-        if ($i == 11) {
-            $message = preg_replace('#\[quote=([0-9]+)\|u\]#i', '', $message);
+            if ($i == 11) {
+                $message = preg_replace($pattern, '', $message);
+            }
         }
 
         //Brought back quotes

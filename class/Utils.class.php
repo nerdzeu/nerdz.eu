@@ -26,7 +26,7 @@ use voku\helper\HtmlMin;
 class Utils
 {
     public static $REGISTER_DB_MESSAGE = ['error', 'REGISTER'];
-    public static $ERROR_DB_MESSAGE = ['error', 'ERRROR'];
+    public static $ERROR_DB_MESSAGE = ['error', 'ERROR'];
 
     public static function apcu_getLastModified($key)
     {

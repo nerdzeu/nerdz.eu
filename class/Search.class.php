@@ -93,10 +93,15 @@ class Search
 
         $query .= ' SELECT * FROM ( (SELECT p.hpid, p.from, p.to, p.closed, p.lang, p.news, EXTRACT(EPOCH FROM p."time") AS time, p.message, p.pid, false as "group"
                     FROM posts p INNER JOIN (select u_hpid FROM tagged_posts) AS pc
-                    ON pc.u_hpid = p.hpid ';
+                    ON pc.u_hpid = p.hpid WHERE TRUE ';
 
         if (!empty($imp_blist)) {
-            $query .= ' WHERE p."from" NOT IN ('.$imp_blist.') AND p."to" NOT IN ('.$imp_blist.') ';
+            $query .= ' AND p."from" NOT IN ('.$imp_blist.') AND p."to" NOT IN ('.$imp_blist.') ';
+        }
+        // the posts these readers could not open (Messages::canSeePost, Project::canSee)
+        $viewer = $this->user->isLogged() ? (int) $_SESSION['id'] : 0;
+        if ($viewer === 0) {
+            $query .= ' AND p."to" NOT IN (SELECT counter FROM users WHERE private IS TRUE) ';
         }
 
         $query .= ') union (
@@ -110,7 +115,14 @@ class Search
             $query .= ' WHERE TRUE';
         }
 
-        $query .= ' AND gp.to NOT IN (SELECT counter FROM groups WHERE private IS TRUE) )) AS t ';
+        $query .= ' AND gp.to IN (SELECT g.counter FROM groups g WHERE '.(
+            $viewer === 0
+            ? 'g.visible IS TRUE AND g.private IS FALSE'
+            : 'g.visible IS TRUE OR g.counter IN (
+                SELECT "to" FROM groups_members WHERE "from" = :viewer
+                UNION ALL
+                SELECT "to" FROM groups_owners WHERE "from" = :viewer)'
+        ).') )) AS t ';
 
         if ($hpid) {
             $query .= ' WHERE t.hpid < :hpid ';
@@ -122,6 +134,7 @@ class Search
                 $query,
                 array_merge(
                     [':tag' => $tag],
+                    $viewer === 0 ? [] : [':viewer' => $viewer],
                     $hpid ? [':hpid' => $hpid] : []
                 ),
             ],

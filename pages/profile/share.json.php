@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
 use NERDZ\Core\Messages;
+use NERDZ\Core\UrlFetcher;
 use NERDZ\Core\Utils;
 use NERDZ\Core\User;
 
@@ -73,12 +74,14 @@ $share = function ($to, $url, $message = null) use ($messages) {
         return $messages->add($to, $message);
     }
 
-    $h = get_headers($url, true);
-    if (false === $h) {
-        return false;
+    // the page is fetched by the server: only from a public address
+    $fetcher = new UrlFetcher();
+    $h = $fetcher->fetch($url, false);
+    if ($h === null) {
+        return null;
     }
 
-    foreach ((array) $h['Content-Type'] as $ct) {
+    foreach ((array) ($h['headers']['content-type'] ?? []) as $ct) {
         if (preg_match('#(image)#i', $ct)) {
             $message = "[img]{$url}[/img]".$message;
 
@@ -86,7 +89,7 @@ $share = function ($to, $url, $message = null) use ($messages) {
         }
 
         if (preg_match('#(htm)#i', $ct)) {
-            $file = file_get_contents($url);
+            $file = $fetcher->fetch($url)['body'] ?? '';
             $arr = explode('<img src="', $file);
             $flag = false;
             if (!empty($arr[0])) {
@@ -106,8 +109,11 @@ $share = function ($to, $url, $message = null) use ($messages) {
     }
 };
 
-if ($share($to, $url, $comment)) {
-    die(NERDZ\Core\Utils::JSONResponse('ok', 'OK'));
+// $share answers what Messages::add() does (false or Db::NO_ERRSTR when the post is written,
+// else the error of the database), or null when the URL couldn't be read or shared
+$ret = $share($to, $url, $comment);
+if ($ret === null) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
 }
 
-die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
+die(NERDZ\Core\Utils::jsonDbResponse($ret));

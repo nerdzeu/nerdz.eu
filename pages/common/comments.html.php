@@ -36,7 +36,7 @@ if (!$user->isLogged()) {
 switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
     case 'get':
         $hcid = isset($_POST['hcid']) && is_numeric($_POST['hcid']) ? $_POST['hcid'] : false;
-        if (!$hcid) {
+        if (!$hcid || !$comments->canSeeComment($hcid, $prj)) {
             die($user->lang('ERROR').': no hcid');
         }
 
@@ -54,7 +54,7 @@ switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
 
     case 'show':
         $hpid = isset($_POST['hpid']) && is_numeric($_POST['hpid']) ? $_POST['hpid'] : false;
-        if (!$hpid) {
+        if (!$hpid || !$comments->canSeePost($hpid, $prj)) {
             die($user->lang('ERROR').': no hpid');
         }
         $_list = null;

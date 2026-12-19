@@ -56,10 +56,13 @@ if (($info->private && !$vals['logged_b']) ||
     $user->getTPL()->draw('project/private');
 } else {
     $mem = $project->getMembers($info->counter);
-    $icansee = true;
-    if ($vals['logged_b'] && !$info->visible) {
-        $icansee = $_SESSION['id'] == $project->getOwner() || in_array($_SESSION['id'], $mem);
-    }
+    $icansee = Project::canSee(
+        (bool) $info->visible,
+        (bool) $info->private,
+        $vals['logged_b'] ? (int) $_SESSION['id'] : 0,
+        (int) $project->getOwner(),
+        $mem
+    );
 
     if (!$icansee) {
         $user->getTPL()->assign($vals);
