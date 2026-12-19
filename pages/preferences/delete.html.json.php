@@ -39,6 +39,13 @@ if (!$capt->check($_POST['captcha'] ?? '')) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('WRONG_CAPTCHA')));
 }
 
+// a session alone (stolen, or a computer left logged in) doesn't delete the account: five wrong
+// answers log it out (User::isCurrentPassword)
+$currentPassword = $_POST['current_password'] ?? '';
+if (!is_string($currentPassword) || !$user->isCurrentPassword($currentPassword)) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('CURRENT_PASSWORD').': '.$user->lang('WRONG_PASSWORD')));
+}
+
 if (Db::NO_ERRNO != Db::query(['DELETE FROM "users" WHERE "counter" = ?', [$_SESSION['id']]], Db::FETCH_ERRNO)) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
 }
