@@ -33,6 +33,10 @@ use NERDZ\Core\Messages;
 
 $prj = isset($prj);
 $messages = new Messages();
+// board.html.php?action=get renders any hpid it is sent
+if (!$messages->canSeePost($hpid, $prj)) {
+    die($user->lang('ERROR'));
+}
 $user->getTPL()->assign($messages->getPost($hpid, ['project' => $prj]));
 
 if (isset($draw)) {

@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
 use NERDZ\Core\Config;
 use NERDZ\Core\Utils;
+use NERDZ\Core\UrlFetcher;
 use NERDZ\Core\Project;
 use NERDZ\Core\User;
 use NERDZ\Core\Messages;
@@ -107,11 +108,12 @@ if (!empty($_POST['photo'])) {
         die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('PHOTO').': '.$user->lang('INVALID_URL')));
     }
 
-    if (!($head = get_headers($_POST['photo'], true)) || !isset($head['Content-Type'])) {
+    // only the headers, and only from a public address (no request to the server's network)
+    if (!($head = new UrlFetcher()->fetch($_POST['photo'], false)) || !isset($head['headers']['content-type'])) {
         die(NERDZ\Core\Utils::JSONResponse('error', 'Something wrong with your project image'));
     }
 
-    if (!str_contains($head['Content-Type'], 'image')) {
+    if (!str_contains($head['headers']['content-type'], 'image')) {
         die(NERDZ\Core\Utils::JSONResponse('error', 'Your project image, is not a photo or is protected, change it'));
     }
 } else {

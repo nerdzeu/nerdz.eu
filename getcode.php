@@ -50,14 +50,14 @@ if ((isset($id) || isset($gid)) && isset($pid)) {
     $new = $id ?? $gid;
     if (!($o = Db::query(
         [
-            'SELECT "message" FROM "'.(isset($id) ? '' : 'groups_').'posts" WHERE "pid" = :pid AND "to" = :new',
+            'SELECT "hpid", "message" FROM "'.(isset($id) ? '' : 'groups_').'posts" WHERE "pid" = :pid AND "to" = :new',
                 [
                     ':pid' => $pid,
                     ':new' => $new,
                 ],
             ],
         Db::FETCH_OBJ
-    ))) {
+    )) || !$user->canSeePost($o->hpid, isset($gid))) {
         die('Error');
     }
 } elseif (isset($pcid) || isset($gcid)) {
@@ -70,7 +70,7 @@ if ((isset($id) || isset($gid)) && isset($pid)) {
                 ],
             ],
         Db::FETCH_OBJ
-    ))) {
+    )) || !$user->canSeeComment($new, !isset($pcid))) {
         die('error');
     }
 } else {
@@ -78,11 +78,15 @@ if ((isset($id) || isset($gid)) && isset($pid)) {
 }
 $codes = $user->getCodes($o->message);
 if (isset($codes[$ncode]['code']) && isset($codes[$ncode]['lang'])) {
+    // A feature: users host their userscripts and styles here, at a permanent URL. It makes
+    // this origin serve user-written scripts: a Content-Security-Policy with script-src 'self'
+    // would have to exclude this path.
     match (strtolower(trim($codes[$ncode]['lang']))) {
         'js', 'javascript', 'jquery' => header('Content-type: application/javascript; charset=utf-8'),
         'css' => header('Content-Type: text/css; charset=utf-8'),
         default => header('Content-Type: text/plain; charset=utf-8'),
     };
+    header('X-Content-Type-Options: nosniff');
     die(html_entity_decode($codes[$ncode]['code'], ENT_QUOTES, 'UTF-8'));
 }
 header('Content-Type: text/plain; charset=utf-8');

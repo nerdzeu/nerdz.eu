@@ -141,6 +141,26 @@ class User
      */
     public function langText(string $index): string
     {
+        $text = $this->strings()[$index] ?? null;
+        if ($text === null) {
+            // a missing string is a bug, but not one to answer with a fatal error
+            System::dumpError("Missing language string {$index} ({$this->lang})");
+
+            return $index;
+        }
+
+        return $text;
+    }
+
+    /** Whether the language files have the string $index. */
+    public function hasLang(string $index): bool
+    {
+        return isset($this->strings()[$index]);
+    }
+
+    /** @return array<string, string> the strings of the user's language and template */
+    private function strings(): array
+    {
         $file = $_SERVER['DOCUMENT_ROOT']."/data/langs/{$this->lang}/default.json";
         $tplFile = $_SERVER['DOCUMENT_ROOT']."/tpl/{$this->tpl_no}/langs/{$this->lang}/json/default.json";
         // the modification times are in the key: a deploy that changes a language file is
@@ -160,7 +180,7 @@ class User
             }, 3600);
         }
 
-        return $_LANG[$index];
+        return is_array($_LANG) ? $_LANG : [];
     }
 
     public function isFromMobileDevice()
@@ -1405,7 +1425,13 @@ class User
 
     public function parseDbMessage($msg, $otherInfo = '')
     {
-        $msg = trim($msg);
+        // [status, language string]: what the methods that need a login answer to a guest
+        // (Utils::$REGISTER_DB_MESSAGE, Utils::$ERROR_DB_MESSAGE)
+        if (is_array($msg)) {
+            return [$msg[0] ?? 'error', $this->lang(is_string($msg[1] ?? null) ? $msg[1] : 'ERROR').($otherInfo != '' ? ': '.$otherInfo : '')];
+        }
+
+        $msg = trim((string) $msg);
         if ($otherInfo != '') {
             $otherInfo = ': '.$otherInfo;
         }
@@ -1434,7 +1460,11 @@ class User
             }
         }
 
-        return ['error', htmlspecialchars($this->lang($match ? $matches[1] : 'ERROR'), ENT_QUOTES, 'UTF-8').$otherInfo];
+        // the triggers raise language strings (CLOSED_FIELD, ...); any other error of the
+        // database (a foreign key, a type) is the generic one, not a string to look up
+        $key = $match ? trim($matches[1]) : 'ERROR';
+
+        return ['error', htmlspecialchars($this->lang($this->hasLang($key) ? $key : 'ERROR'), ENT_QUOTES, 'UTF-8').$otherInfo];
     }
 
     public function setPush($id, $value)

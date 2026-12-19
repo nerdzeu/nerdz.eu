@@ -46,6 +46,11 @@ if (!$user->isLogged()) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('REGISTER')));
 }
 
+$visible = isset($_POST['comment']) ? $message->canSeeComment($id, isset($prj)) : $message->canSeePost($id, isset($prj));
+if (!$visible) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
+}
+
 $rev = $message->getRevision($id, $revNo, isset($prj));
 
 die(is_object($rev) ?

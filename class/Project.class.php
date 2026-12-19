@@ -81,6 +81,43 @@ class Project
         return $ret;
     }
 
+    /**
+     * Whether $viewer (a user id, 0 for a guest) can see what is posted in a project, as
+     * pages/project.php decides: a private project is only for logged users, an invisible
+     * one only for its owner and its members.
+     *
+     * @param array<int|string> $members
+     */
+    public static function canSee(bool $visible, bool $private, int $viewer, int $owner, array $members): bool
+    {
+        if ($viewer <= 0) {
+            return $visible && !$private;
+        }
+
+        return $visible || $viewer === $owner || in_array($viewer, array_map(intval(...), $members), true);
+    }
+
+    /** Whether the user of this session (or the guest) can see what is posted in project $id. */
+    public function isVisibleToMe($id): bool
+    {
+        if (!is_numeric($id) || !($o = Db::query(
+            [
+                'SELECT "visible", "private" FROM "groups" WHERE "counter" = :id',
+                [':id' => $id],
+            ],
+            Db::FETCH_OBJ
+        ))) {
+            return false;
+        }
+
+        $viewer = $this->user->isLogged() ? (int) $_SESSION['id'] : 0;
+        if ($viewer <= 0 || $o->visible) {
+            return static::canSee((bool) $o->visible, (bool) $o->private, $viewer, 0, []);
+        }
+
+        return static::canSee(false, (bool) $o->private, $viewer, (int) $this->getOwner($id), $this->getMembers($id));
+    }
+
     public function getMembersAndOwnerFromHpid($hpid)
     {
         if (!($info = Db::query(['SELECT "to" FROM "groups_posts" WHERE "hpid" = :hpid', [':hpid' => $hpid]], Db::FETCH_OBJ))) {
