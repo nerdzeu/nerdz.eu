@@ -62,6 +62,19 @@ if (!$current) {
 }
 // the same address in other letter case is the same mailbox: saved at once
 $newAddress = mb_strtolower($userData['email'], 'UTF-8') !== mb_strtolower($current->email, 'UTF-8');
+
+// the password and the address take the account: a session alone (stolen, or a computer left
+// logged in) doesn't change them. Five wrong answers log the session out (User::isCurrentPassword).
+if ($updatedPassword || $newAddress) {
+    $currentPassword = $_POST['current_password'] ?? '';
+    if (!is_string($currentPassword) || $currentPassword === '') {
+        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('CURRENT_PASSWORD').': '.$user->lang('CURRENT_PASSWORD_NEEDED')));
+    }
+    if (!$user->isCurrentPassword($currentPassword)) {
+        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('CURRENT_PASSWORD').': '.$user->lang('WRONG_PASSWORD')));
+    }
+}
+
 if ($newAddress) {
     $taken = EmailVerification::accountOf($userData['email']);
     if ($taken !== null && $taken->counter != $_SESSION['id']) {

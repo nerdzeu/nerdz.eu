@@ -293,6 +293,44 @@ class User
         return true;
     }
 
+    /**
+     * Wrong current passwords (isCurrentPassword) that a session may send: then it's logged
+     * out, so that a session alone (stolen, or a computer left logged in) can't guess it.
+     */
+    public const MAX_WRONG_CURRENT_PASSWORDS = 5;
+
+    /**
+     * Whether $pass is the password of the logged account: asked to change the password or the
+     * email address. Unlike the login() of the database, it doesn't migrate an old SHA1 hash: a
+     * new hash would end this session (checkSession).
+     */
+    public function isCurrentPassword(string $pass): bool
+    {
+        if (!$this->isLogged() || $pass === '') {
+            return false;
+        }
+        $o = Db::query(
+            [
+                'SELECT "password" = crypt(:pass, "password")
+                    OR (length("password") = 40 AND "password" = encode(digest(:pass, \'SHA1\'), \'HEX\')) AS ok
+                FROM users WHERE counter = :id',
+                [':pass' => $pass, ':id' => $_SESSION['id']],
+            ],
+            Db::FETCH_OBJ
+        );
+        if ($o && $o->ok) {
+            unset($_SESSION['wrong_current_passwords']);
+
+            return true;
+        }
+        $_SESSION['wrong_current_passwords'] = ($_SESSION['wrong_current_passwords'] ?? 0) + 1;
+        if ($_SESSION['wrong_current_passwords'] >= self::MAX_WRONG_CURRENT_PASSWORDS) {
+            $this->logout();
+        }
+
+        return false;
+    }
+
     /** @param object{counter: int, username: string, password: string} $o the account */
     private function startSession(object $o, $cookie, $setOffline): void
     {
