@@ -1,0 +1,61 @@
+name: Deploy
+
+# Deploys master to production, by hand only (Actions → Deploy → Run workflow).
+# The server runs tools/deploy.sh (pull, templates, composer when needed, smoke test):
+# the SSH key of this workflow can run nothing else there (authorized_keys:
+# command="…/tools/deploy.sh",restrict), like the F-Droid upload of nerdzeu/nerdz-app.
+#
+# Needs: the secret DEPLOY_SSH_KEY (the private key) and the variables
+# DEPLOY_KNOWN_HOSTS (the server's host key line) and DEPLOY_TARGET (user@host).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+# explicit bash: -o pipefail (ssh | tee fails when ssh does)
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  deploy:
+    name: Production
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # what is deployed is master as it is now: its CI must have passed
+      - name: CI passed on master
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          conclusion=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/php.yml/runs?branch=master&event=push&head_sha=$GITHUB_SHA" \
+            --jq '.workflow_runs[0].conclusion // "none"')
+          echo "PHP workflow on $GITHUB_SHA: $conclusion"
+          [[ $conclusion == success ]] || { echo "deploy only a master whose CI passed"; exit 1; }
+
+      - name: SSH key
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          [[ -n $DEPLOY_SSH_KEY && -n $DEPLOY_KNOWN_HOSTS ]] || { echo "set DEPLOY_SSH_KEY and DEPLOY_KNOWN_HOSTS"; exit 1; }
+          umask 077
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$RUNNER_TEMP/deploy-key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/known-hosts"
+
+      - name: tools/deploy.sh on the server
+        env:
+          TARGET: ${{ vars.DEPLOY_TARGET }}
+        run: |
+          ssh -i "$RUNNER_TEMP/deploy-key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/known-hosts" -o StrictHostKeyChecking=yes \
+            "$TARGET" | tee "$RUNNER_TEMP/deploy.log"
+          { echo '```'; cat "$RUNNER_TEMP/deploy.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
