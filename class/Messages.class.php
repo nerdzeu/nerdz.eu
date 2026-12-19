@@ -241,8 +241,7 @@ class Messages
             if (!$url_info) {
                 return '<b>'.$this->user->lang('INVALID_URL').'</b>';
             }
-            $host = parse_url($url)['host'];
-            $local = Utils::endsWith($host, System::getSafeCookieDomainName());
+            $local = Utils::isHostIn($url_info['host'] ?? '', System::getSafeCookieDomainName());
             $url = static::stripTags($url);
             if (!$local) {
                 $url = html_entity_decode($url, ENT_QUOTES, 'UTF-8');

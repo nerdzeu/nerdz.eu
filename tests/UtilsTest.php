@@ -82,6 +82,34 @@ final class UtilsTest extends TestCase
         $this->assertSame(Camo::url($url, Site::MEDIA_HOST, Site::CAMO_KEY), Utils::getValidImageURL($url));
     }
 
+    public function testFacebookImagesAreTrustedOnlyOnItsHosts(): void
+    {
+        $this->assertSame('https://scontent.xx.fbcdn.net/a.jpg', Utils::getValidImageURL('https://scontent.xx.fbcdn.net/a.jpg'));
+        $this->assertSame('https://fbcdn-sphotos-a.akamaihd.net/a.jpg', Utils::getValidImageURL('http://fbcdn-sphotos-a.akamaihd.net/a.jpg'));
+        // fbcdn\.net$ had no ^: any host ending with "fbcdn.net" bypassed camo
+        $url = 'https://evilfbcdn.net/a.jpg';
+        $this->assertSame(Camo::url($url, Site::MEDIA_HOST, Site::CAMO_KEY), Utils::getValidImageURL($url));
+    }
+
+    public static function hostsInDomains(): array
+    {
+        return [
+            'the domain' => ['nerdz.eu', 'nerdz.eu', true],
+            'a subdomain' => ['www.nerdz.eu', 'nerdz.eu', true],
+            'any case, a final dot' => ['WWW.Nerdz.EU.', 'nerdz.eu', true],
+            'a host ending like it' => ['evilnerdz.eu', 'nerdz.eu', false],
+            'the domain inside another' => ['nerdz.eu.evil.example', 'nerdz.eu', false],
+            'no domain (localhost)' => ['localhost', null, false],
+            'an empty domain' => ['e.com', '', false],
+        ];
+    }
+
+    #[DataProvider('hostsInDomains')]
+    public function testIsHostIn(string $host, ?string $domain, bool $in): void
+    {
+        $this->assertSame($in, Utils::isHostIn($host, $domain));
+    }
+
     public function testAnInvalidImageUrlIsThePlaceholder(): void
     {
         $this->assertSame('https://'.Site::STATIC_HOST.'/static/images/invalidImgUrl.php', Utils::getValidImageURL('javascript:alert(1)'));

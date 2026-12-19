@@ -42,6 +42,8 @@ class Config
             'CAPTCHA_LEVEL' => 5,
 
             'CAMO_KEY' => '',
+            // the key of the "remember me" cookies (User::autoLoginToken); empty: md5 of the hash
+            'AUTOLOGIN_KEY' => '',
             'MEDIA_HOST' => '',
             'STATIC_HOST' => '',
 

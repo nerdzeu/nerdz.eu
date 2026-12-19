@@ -59,16 +59,11 @@ spl_autoload_register(__NAMESPACE__.'\\Autoload::load');
 // Define NERDZ constants
 Config::init();
 
-// even session_set_cookie_params is shit, thus we have to set session cookie
-// parameters (secure and httponly) after session_start().
-// We use session_set_cookie_params only to set the same domain
-session_set_cookie_params(0, '/', System::getSafeCookieDomainName());
-
-// Start session
+// the session lasts until the browser is closed (expires 0); System::cookieOptions
+$sessionCookie = System::cookieOptions();
+unset($sessionCookie['expires']);
+session_set_cookie_params(['lifetime' => 0] + $sessionCookie);
 session_start();
 
-
-// lifetime = 0 (until the browser is closed)
-// path = /, domain = System::getSafeCookieDomainName()
-// secure = false, httponly = true
-setcookie(session_name(), session_id(), ['expires' => 0, 'path' => '/', 'domain' => System::getSafeCookieDomainName(), 'secure' => false, 'httponly' => true]);
+// sent again on every page: the cookies of the sessions started before these options get them
+setcookie(session_name(), session_id(), System::cookieOptions());

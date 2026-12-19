@@ -23,6 +23,7 @@ parameters:
         - NERDZ\Core\Config\MIN_LENGTH_SURNAME
         - NERDZ\Core\Config\CAPTCHA_LEVEL
         - NERDZ\Core\Config\CAMO_KEY
+        - NERDZ\Core\Config\AUTOLOGIN_KEY
         - NERDZ\Core\Config\MEDIA_HOST
         - NERDZ\Core\Config\STATIC_HOST
         - NERDZ\Core\Config\POSTGRESQL_HOST

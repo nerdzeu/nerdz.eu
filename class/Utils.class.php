@@ -135,6 +135,18 @@ class Utils
             : Camo::url(html_entity_decode($url, ENT_QUOTES, 'UTF-8'), Config\MEDIA_HOST, Config\CAMO_KEY);
     }
 
+    /**
+     * Whether $host is $domain or one of its subdomains: www.nerdz.eu is in nerdz.eu,
+     * evilnerdz.eu isn't. Never for an empty domain (a local setup without one).
+     */
+    public static function isHostIn(string $host, ?string $domain): bool
+    {
+        $host = strtolower(rtrim($host, '.'));
+        $domain = strtolower((string) $domain);
+
+        return $domain !== '' && ($host === $domain || str_ends_with($host, '.'.$domain));
+    }
+
     public static function getHMAC($message, $key)
     {
         return hash_hmac('sha1', $message, $key);

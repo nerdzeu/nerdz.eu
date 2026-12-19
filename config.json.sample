@@ -19,6 +19,7 @@
     "MOBILE_HOST": "mobile.example.com",
     "ISSUE_GIT_KEY": "...",
     "CAMO_KEY": "THAT-CAMO-KEY",
+    "AUTOLOGIN_KEY": "A-LONG-RANDOM-STRING",
     "MEDIA_HOST": "media.example.com",
     "TRUSTED_PROXIES": [],
     "API_URL": "https://api.example.com",

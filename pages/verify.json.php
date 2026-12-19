@@ -38,7 +38,7 @@ if ($link->kind === EmailVerification::KIND_REGISTER) {
         die(Utils::JSONResponse('error', $user->lang($account)));
     }
     // the new account is logged in, as it was at once before the verification
-    if (!$user->login($account->username, $account->auto_login_pwd, $setCookie = true, null, $autologinPassword = true)) {
+    if (!$user->loginAccount((int) $account->counter, $setCookie = true)) {
         die(Utils::JSONResponse(['status' => 'ok', 'message' => $user->lang('EMAIL_VERIFIED'), 'redirect' => '/']));
     }
     die(Utils::JSONResponse(['status' => 'ok', 'message' => $user->lang('EMAIL_VERIFIED'), 'redirect' => '/home.php']));
