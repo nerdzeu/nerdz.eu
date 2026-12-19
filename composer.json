@@ -43,7 +43,8 @@
         "phpstan/phpstan": "^2.4",
         "phpstan/phpstan-deprecation-rules": "^2.0",
         "shipmonk/composer-dependency-analyser": "^1.8",
-        "rector/rector": "^2.9"
+        "rector/rector": "^2.9",
+        "phpunit/phpunit": "^13.5"
     },
     "prefer-stable": true,
     "scripts": {
@@ -55,6 +56,7 @@
         "deps": "composer-dependency-analyser",
         "rector": "rector process --dry-run",
         "rector-fix": "rector process",
+        "test": "phpunit",
         "ci": [
             "@composer validate --strict --no-check-publish",
             "@composer audit --locked",
@@ -62,7 +64,8 @@
             "@cs",
             "@rector",
             "@analyse",
-            "@deps"
+            "@deps",
+            "@test"
         ]
     },
     "scripts-descriptions": {
@@ -73,6 +76,7 @@
         "deps": "Find unused, missing and shadow Composer dependencies",
         "rector": "Check that the code uses the PHP 8.6 features Rector knows",
         "rector-fix": "Rewrite the code to use them",
+        "test": "Run the unit tests (tests/)",
         "ci": "Run every check the CI runs"
     },
     "extra": {
