@@ -16,6 +16,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
+use NERDZ\Core\Assets;
 use NERDZ\Core\Browser;
 use NERDZ\Core\Config;
 use NERDZ\Core\Db;
@@ -71,7 +72,7 @@ if (User::isOnMobileHost()) {
 } /* END FAVICON */
 ?>
 <link rel="image_src" href="<?php echo $static_domain;?>/static/images/N.png">
-<link rel="stylesheet" type="text/css" href="<?php echo $static_domain;?>/static/css/pgwmodal.min.css" />
+<link rel="stylesheet" type="text/css" href="<?php echo Assets::url($static_domain, $_SERVER['DOCUMENT_ROOT'], '/static/css/pgwmodal.min.css');?>" />
 <?php
 /* BEGIN STYLESHEETS */
 foreach ($headers['css'] as $var) {
@@ -85,7 +86,7 @@ foreach ($headers['css'] as $var) {
 /* BEGIN JQUERY */
 ?>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.0/jquery.min.js"></script>
-<script src="<?php echo $static_domain;?>/static/js/pgwmodal.min.js"></script>
+<script src="<?php echo Assets::url($static_domain, $_SERVER['DOCUMENT_ROOT'], '/static/js/pgwmodal.min.js');?>"></script>
 <?php
 /* END JQUERY */
 foreach ($headers['js'] as $var) {
@@ -99,7 +100,8 @@ foreach ($headers['js'] as $var) {
     }
 }
 ?>
-<script src="<?php echo $static_domain;?>/static/js/api.php"></script>
+<?php /* api.php serves jclass.js, minified: both version it */ ?>
+<script src="<?php echo Assets::url($static_domain, $_SERVER['DOCUMENT_ROOT'], '/static/js/api.php', '/static/js/jclass.js');?>"></script>
 <script type="text/x-mathjax-config">
 MathJax.Hub.Config({
 extensions: ["tex2jax.js", "Safe.js"],
