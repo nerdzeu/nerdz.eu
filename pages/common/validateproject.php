@@ -31,9 +31,11 @@ if (!$user->isLogged()) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('REGISTER')));
 }
 
+// a field sent as an array (name[]=x) is not one of this form: empty
 foreach ($_POST as &$val) {
-    $val = trim($val);
+    $val = is_string($val) ? trim($val) : '';
 }
+unset($val);
 
 if (empty($_POST['description']) || !is_string($_POST['description'])) { //always required
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('MUST_COMPLETE_FORM')."\n\n".$user->lang('MISSING').":\n".$user->lang('DESCRIPTION')));

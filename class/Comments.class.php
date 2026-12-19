@@ -313,7 +313,7 @@ class Comments extends Messages
             Db::FETCH_OBJ
         ))
         ) {
-            return '(null)';
+            return '';
         }
 
         return $o->message;
@@ -447,11 +447,10 @@ class Comments extends Messages
                 return false;
             }
 
-            $canremovecomment = array_merge($this->project->getMembersAndOwnerFromHpid($o->hpid), (array) $o->from);
-
             if ($this->canRemove((array) $o, $project)) {
                 if (
-                    Db::NO_ERRNO != Db::query(['DELETE FROM "groups_comments" WHERE "from" = :from AND "to" = :to AND "time" = TO_TIMESTAMP(:time)', [':from' => $o->from, ':to' => $o->to, ':time' => $o->time]], Db::FETCH_ERRNO) ||
+                    // this comment: by "from", "to" and "time" it was any of the author's in the project at that time
+                    Db::NO_ERRNO != Db::query(['DELETE FROM "groups_comments" WHERE "hcid" = :hcid', [':hcid' => $hcid]], Db::FETCH_ERRNO) ||
                     Db::NO_ERRNO != Db::query(['DELETE FROM "groups_comments_notify" WHERE "from" = :from AND "hpid" = :hpid AND "time" = TO_TIMESTAMP(:time)', [':from' => $o->from, ':hpid' => $o->hpid, ':time' => $o->time]], Db::FETCH_ERRNO)
                 ) {
                     return false;
@@ -460,12 +459,12 @@ class Comments extends Messages
                 return false;
             }
 
-            if (!($c = Db::query(['SELECT COUNT("hcid") AS cc FROM "groups_comments" WHERE "hpid" = :hpid AND "from" = :id', [':hpid' => $o->hpid, ':id' => $_SESSION['id']]], Db::FETCH_OBJ))) {
+            if (!($c = Db::query(['SELECT COUNT("hcid") AS cc FROM "groups_comments" WHERE "hpid" = :hpid AND "from" = :id', [':hpid' => $o->hpid, ':id' => $o->from]], Db::FETCH_OBJ))) {
                 return false;
             }
 
             if ($c->cc == 0) {
-                if (Db::NO_ERRNO != Db::query(['DELETE FROM "groups_comments_no_notify" WHERE "to" = :id AND "hpid" = :hpid', [':id' => $_SESSION['id'], ':hpid' => $o->hpid]], Db::FETCH_ERRNO)) {
+                if (Db::NO_ERRNO != Db::query(['DELETE FROM "groups_comments_no_notify" WHERE "to" = :id AND "hpid" = :hpid', [':id' => $o->from, ':hpid' => $o->hpid]], Db::FETCH_ERRNO)) {
                     return false;
                 }
             }
@@ -486,12 +485,12 @@ class Comments extends Messages
             );
 
             if ($ok) {
-                if (!($c = Db::query(['SELECT COUNT("hcid") AS cc FROM "comments" WHERE "hpid" = :hpid AND "from" = :id', [':hpid' => $o->hpid, ':id' => $_SESSION['id']]], Db::FETCH_OBJ))) {
+                if (!($c = Db::query(['SELECT COUNT("hcid") AS cc FROM "comments" WHERE "hpid" = :hpid AND "from" = :id', [':hpid' => $o->hpid, ':id' => $o->from]], Db::FETCH_OBJ))) {
                     return false;
                 }
 
                 if ($c->cc == 0) {
-                    if (Db::NO_ERRNO != Db::query(['DELETE FROM "comments_no_notify" WHERE "to" = :id AND "hpid" = :hpid', [':id' => $_SESSION['id'], ':hpid' => $o->hpid]], Db::FETCH_ERRNO)) {
+                    if (Db::NO_ERRNO != Db::query(['DELETE FROM "comments_no_notify" WHERE "to" = :id AND "hpid" = :hpid', [':id' => $o->from, ':hpid' => $o->hpid]], Db::FETCH_ERRNO)) {
                         return false;
                     }
                 }

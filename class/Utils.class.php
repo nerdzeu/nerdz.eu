@@ -119,9 +119,9 @@ class Utils
         $urlInfo = parse_url($url);
         foreach ($trusted_hosts as $host) {
             if (preg_match($host['regex'], $urlInfo['host'])) {
-                if ($urlInfo['scheme'] !== 'https') {
-                    $count = 1; // str_replace wants the count parameter passed by referece (mfw)
-                    return str_replace('http', 'https', $url, $count);
+                if (($urlInfo['scheme'] ?? '') !== 'https') {
+                    // the scheme only: str_replace changed every "http" of the URL
+                    return preg_replace('#^(?:https?:)?//#i', 'https://', $url);
                 }
 
                 return $url;

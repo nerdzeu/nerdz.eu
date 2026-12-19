@@ -31,6 +31,9 @@ class Db
 
     public const NO_ERRSTR = '';
     public const NO_ERRNO = -1;
+    /** What FETCH_ERRSTR and FETCH_ERRNO answer for a query that failed without a statement's error. */
+    public const FAILED_ERRSTR = 'error: ERROR';
+    public const FAILED_ERRNO = 0;
 
     public const FETCH_OBJ = 1;
     public const FETCH_STMT = 2;
@@ -109,7 +112,7 @@ class Db
      * @param self::FETCH_*|self::ROW_COUNT|self::NO_RETURN $action
      * @param bool $all with FETCH_OBJ: fetch every row instead of the first one
      *
-     * @return ($action is self::FETCH_STMT ? \PDOStatement|null : ($action is self::FETCH_OBJ ? ($all is false ? object|false|null : list<object>|null) : ($action is self::ROW_COUNT ? int|null : ($action is self::NO_RETURN ? true|null : int|string|false|null))))
+     * @return ($action is self::FETCH_STMT ? \PDOStatement|null : ($action is self::FETCH_OBJ ? ($all is false ? object|false|null : list<object>|null) : ($action is self::ROW_COUNT ? int|null : ($action is self::NO_RETURN ? true|null : ($action is self::FETCH_ERRSTR ? string : int|string|false|null)))))
      */
     public static function query($query, $action = self::NO_RETURN, $all = false)
     {
@@ -125,11 +128,15 @@ class Db
         } catch (PDOException $e) {
             static::dumpException($e, $_SERVER['REQUEST_URI'].', '.$e->getTraceAsString());
 
-            if ($action == static::FETCH_ERRNO && $stmt !== null) {
-                return $stmt->errorInfo()[1];
+            // an error must never read as a success: the callers compare with NO_ERRNO and
+            // NO_ERRSTR, and null == '' (a connection that failed, no statement, was "OK")
+            if ($action == static::FETCH_ERRNO) {
+                return $stmt?->errorInfo()[1] ?? static::FAILED_ERRNO;
             }
-            if ($action == static::FETCH_ERRSTR && $stmt !== null) {
-                return $stmt->errorInfo()[2];
+            if ($action == static::FETCH_ERRSTR) {
+                $error = $stmt?->errorInfo()[2] ?? null;
+
+                return is_string($error) && $error !== '' ? $error : static::FAILED_ERRSTR;
             }
 
             return null;
@@ -140,6 +147,7 @@ class Db
             static::FETCH_OBJ => ($all === false) ? $stmt->fetch(PDO::FETCH_OBJ) : $stmt->fetchAll(PDO::FETCH_OBJ),
             static::ROW_COUNT => $stmt->rowCount(),
             static::NO_RETURN => true,
+            static::FETCH_ERRSTR => static::NO_ERRSTR,
             default => false,
         };
     }

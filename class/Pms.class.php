@@ -177,7 +177,8 @@ final class Pms extends Messages
 
     public function count($from, $to)
     {
-        if (!is_numeric($from) || !is_numeric($to) || !($res = Db::query(
+        // only one of the two may know how many messages they have
+        if (!is_numeric($from) || !is_numeric($to) || !in_array($_SESSION['id'] ?? null, [$from, $to]) || !($res = Db::query(
             [
                 'SELECT COUNT("pmid") AS pc FROM "pms" WHERE (("from" = :from AND "to" = :to) OR ("from" = :to AND "to" = :from))',
                     [

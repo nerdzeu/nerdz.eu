@@ -76,6 +76,13 @@ final class UtilsTest extends TestCase
         $this->assertSame('https://i.imgur.com/a.png', Utils::getValidImageURL('https://i.imgur.com/a.png'));
     }
 
+    public function testOnlyTheSchemeOfATrustedImageBecomesHttps(): void
+    {
+        // str_replace changed every "http" of the URL
+        $this->assertSame('https://i.imgur.com/http-x.png?u=http://e.com', Utils::getValidImageURL('http://i.imgur.com/http-x.png?u=http://e.com'));
+        $this->assertSame('https://i.imgur.com/a.png', Utils::getValidImageURL('//i.imgur.com/a.png'));
+    }
+
     public function testATrustedNameInsideAnotherHostIsNotTrusted(): void
     {
         $url = 'http://i.imgur.com.evil.example/a.png';

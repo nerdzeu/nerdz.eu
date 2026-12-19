@@ -64,6 +64,13 @@ final class DbMessageTest extends TestCase
         $this->assertSame(['error', $user->lang($string)], $user->parseDbMessage($message));
     }
 
+    public function testAFailedQueryIsNeverASuccess(): void
+    {
+        // what Db::query answers when there is no statement (the connection failed): it was
+        // null, and null == Db::NO_ERRSTR, "OK"
+        $this->assertSame('error', new User()->parseDbMessage(Db::FAILED_ERRSTR)[0]);
+    }
+
     public function testTheGenericErrorIsAString(): void
     {
         $this->assertTrue(new User()->hasLang(Utils::$ERROR_DB_MESSAGE[1]));
