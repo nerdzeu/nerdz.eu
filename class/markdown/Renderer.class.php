@@ -112,8 +112,15 @@ final class Renderer implements NodeRendererInterface
      */
     private function link(Link $node, ChildNodeRendererInterface $childRenderer): string
     {
+        $written = trim($node->getUrl());
         $text = $childRenderer->renderNodes($node->children());
-        $url = trim($node->getUrl());
+        // a link without text shows where it goes, and nothing written ever disappears:
+        // [](www.nerdz.eu) is www.nerdz.eu, linked
+        if (trim($text) === '') {
+            $text = self::e($written);
+        }
+        // www.… is a site, as GFM links it in the text
+        $url = preg_match('#^www\.[^\s/]+\.[^\s]+$#i', $written) ? 'https://'.$written : $written;
         if (preg_match('#^mailto:[^\s<>"]+$#i', $url) || preg_match('#^/(?![/\\\\])#', $url)) {
             return '<a href="'.self::e($url).'">'.$text.'</a>';
         }

@@ -98,6 +98,20 @@ final class MarkdownTest extends TestCase
         $this->assertSame("<p>&lt;u&gt;x</p>\n", Markdown::render('<u>x'));
     }
 
+    public function testNoLinkDisappears(): void
+    {
+        $url = 'https://www.piedini.net';
+        $out = '/out.php?url='.urlencode($url).'&amp;hmac='.hash_hmac('sha1', $url, Site::CAMO_KEY);
+        // empty: the address is the text; www.… is a site
+        $this->assertSame("<p><a href=\"{$out}\" target=\"_blank\" rel=\"nofollow noopener\">www.piedini.net</a></p>\n", Markdown::render('[](www.piedini.net)'));
+        $this->assertStringContainsString('>piedini</a>', Markdown::render('[piedini](www.piedini.net)'));
+        // no link, but the text written stays
+        $this->assertSame("<p>javascript:alert(1)</p>\n", Markdown::render('[](javascript:alert(1))'));
+        $this->assertSame("<p>x</p>\n", Markdown::render('[x](javascript:alert(1))'));
+        // a linked image stays an image
+        $this->assertStringContainsString('<img', Markdown::render('[![a](https://e.com/a.png)](https://e.com)'));
+    }
+
     public function testOutsideLinksGoThroughOutPhpSigned(): void
     {
         $url = 'http://e.com/a?b=1&c=2';
