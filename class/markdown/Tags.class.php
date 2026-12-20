@@ -31,7 +31,7 @@ use League\CommonMark\Parser\InlineParserContext;
  */
 final class Tags implements InlineParserInterface
 {
-    public const ALLOWED = ['small', 'big', 'u', 'b', 'i', 'del'];
+    public const array ALLOWED = ['small', 'big', 'u', 'b', 'i', 'del'];
 
     public function getMatchDefinition(): InlineParserMatch
     {

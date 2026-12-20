@@ -29,9 +29,9 @@ use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Extension\ExtensionInterface;
 
 /** What nerdz adds to CommonMark. $blocks: false for the inline-only header of a quote. */
-final class Extension implements ExtensionInterface
+final readonly class Extension implements ExtensionInterface
 {
-    public function __construct(private readonly bool $truncate, private readonly bool $blocks)
+    public function __construct(private bool $truncate, private bool $blocks)
     {
     }
 

@@ -28,7 +28,7 @@ namespace NERDZ\Core\Markdown;
 final class Embeds
 {
     // the id of every site: [kind => regex], the id is the last group that matched
-    private const SITES = [
+    private const array SITES = [
         'youtube' => '#^https?://(?:(?:www|m)\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|embed/|live/)|youtu\.be/)([a-z0-9_-]{6,20})(?:[?&\#].*)?$#i',
         'vimeo' => '#^https?://(?:www\.|player\.)?vimeo\.com/(?:video/|channels/[^/]+/|groups/[^/]+/videos/)?(\d+)(?:[/?\#].*)?$#i',
         'dailymotion' => '#^https?://(?:www\.)?(?:dai\.ly/|dailymotion\.com/(?:embed/)?video/)([a-z0-9]+)(?:[_?\#].*)?$#i',
@@ -41,7 +41,7 @@ final class Embeds
         'deezer' => '#^https?://(?:www\.)?deezer\.com/(?:[a-z]{2}/)?(track|album|playlist)/(\d+)(?:[?\#].*)?$#i',
     ];
 
-    private const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+    private const string BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
 
     /**
      * The site and the id a link embeds, or null for a link to any other site.

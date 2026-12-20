@@ -52,10 +52,10 @@ use NERDZ\Core\Markdown\Embeds;
  */
 final class BbcodeToMarkdown
 {
-    private const CODE_OPEN = "\u{E000}";
-    private const CODE_CLOSE = "\u{E001}";
-    private const MATH_OPEN = "\u{E002}";
-    private const MATH_CLOSE = "\u{E003}";
+    private const string CODE_OPEN = "\u{E000}";
+    private const string CODE_CLOSE = "\u{E001}";
+    private const string MATH_OPEN = "\u{E002}";
+    private const string MATH_CLOSE = "\u{E003}";
 
     private readonly Legacy $messages;
     private readonly string $invalidUrl;
@@ -433,7 +433,7 @@ final class BbcodeToMarkdown
         return $out;
     }
 
-    private const BLOCKS = ['par', 'hr', 'embed', 'quote', 'cquote', 'spoiler', 'list', 'block'];
+    private const array BLOCKS = ['par', 'hr', 'embed', 'quote', 'cquote', 'spoiler', 'list', 'block'];
 
     private static function hasBlocks(array $nodes): bool
     {
@@ -533,7 +533,7 @@ final class BbcodeToMarkdown
     private static function codeSpan(string $code): string
     {
         preg_match_all('/`+/', $code, $m);
-        $n = max(array_map('strlen', $m[0] ?: [''])) + 1;
+        $n = max(array_map(strlen(...), $m[0] ?: [''])) + 1;
         $fence = str_repeat('`', $n);
         $pad = (str_starts_with($code, '`') || str_ends_with($code, '`') || (str_starts_with($code, ' ') && str_ends_with($code, ' ') && trim($code) !== '')) ? ' ' : '';
 

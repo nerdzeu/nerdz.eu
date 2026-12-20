@@ -29,13 +29,13 @@ use NERDZ\Core\Markdown\Embeds;
  * Reads the HTML of a message, of the BBCode renderer, of the Markdown one or stored by
  * old versions of the site, into the tree of BbcodeToMarkdown.
  */
-final class Reader
+final readonly class Reader
 {
     /**
      * @param list<array> $codes the code blocks taken out of the message, by placeholder number
      * @param list<array> $maths the formulas taken out of the message, by placeholder number
      */
-    public function __construct(private readonly array $codes = [], private readonly array $maths = [], private readonly string $invalidUrl = '')
+    public function __construct(private array $codes = [], private array $maths = [], private string $invalidUrl = '')
     {
     }
 

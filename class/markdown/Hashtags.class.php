@@ -30,7 +30,7 @@ use League\CommonMark\Parser\InlineParserContext;
  */
 final class Hashtags implements InlineParserInterface
 {
-    public const MAXLEN = 44;
+    public const int MAXLEN = 44;
 
     public function getMatchDefinition(): InlineParserMatch
     {

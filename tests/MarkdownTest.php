@@ -14,12 +14,12 @@ use PHPUnit\Framework\TestCase;
 final class MarkdownTest extends TestCase
 {
     /** The tags and the attributes the output may hold: what the renderer writes itself. */
-    private const TAGS = ['a', 'b', 'i', 'u', 'del', 'small', 'big', 'strong', 'em', 'p', 'br', 'span', 'div', 'code', 'pre',
+    private const array TAGS = ['a', 'b', 'i', 'u', 'del', 'small', 'big', 'strong', 'em', 'p', 'br', 'span', 'div', 'code', 'pre',
         'img', 'iframe', 'video', 'source', 'audio', 'ul', 'ol', 'li', 'hr', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
         'table', 'thead', 'tbody', 'tr', 'th', 'td', 'html', 'head', 'body'];
 
     /** The handlers the renderer writes; any other on… attribute came from the text. */
-    private const HANDLERS = ['N.imgErr(this)', 'N.imgLoad(this)', "$(this).toggleClass('img_frame-extended'); return false;", 'window.open(this.href); return false', 'N.loadTweet(this)', 'gistLoad(this)',
+    private const array HANDLERS = ['N.imgErr(this)', 'N.imgLoad(this)', "$(this).toggleClass('img_frame-extended'); return false;", 'window.open(this.href); return false', 'N.loadTweet(this)', 'gistLoad(this)',
         "var c = $(this).children('div'); c.toggle('fast'); c.on('click',function(e) {e.stopPropagation();});"];
 
     public static function hostile(): array
