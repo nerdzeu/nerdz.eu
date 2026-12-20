@@ -177,7 +177,7 @@ if ($enter) {
     $vals['karmaposts_n'] = $user->getKarma('post', $info->counter);
     $vals['karmacomments_n'] = $user->getKarma('comment', $info->counter);
 
-    $vals['biography_n'] = new Messages()->bbcode($info->biography, 1);
+    $vals['biography_n'] = new Messages()->render($info->biography, true);
     $vals['quotes_a'] = explode("\n", trim($info->quotes));
     if (count($vals['quotes_a']) == 1 && empty($vals['quotes_a'][0])) {
         $vals['quotes_a'] = [];

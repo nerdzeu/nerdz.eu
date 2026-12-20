@@ -58,7 +58,7 @@ die(is_object($rev) ?
         [
             'date' => $user->getDate($rev->time),
             'time' => $user->getTime($rev->time),
-            'message' => $message->bbcode($rev->message),
+            'message' => $message->render($rev->message),
         ]
     ) :
         NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));

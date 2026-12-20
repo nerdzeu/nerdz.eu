@@ -1,7 +1,7 @@
 <?php
 
 /*
-Copyright (C) 2010-2020 Paolo Galeone <nessuno@nerdz.eu>
+Copyright (C) 2010-2026 Paolo Galeone <nessuno@nerdz.eu>
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU Affero General Public License as published by
@@ -17,14 +17,15 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/**
- * Provided by the script that includes this file.
- *
- * @var \NERDZ\Core\User $user
- */
-$lang = $user->getLanguage();
+namespace NERDZ\Core\Markdown;
 
-$vals = [];
-$vals['bbcode_n'] = file_get_contents("{$_SERVER['DOCUMENT_ROOT']}/tpl/{$user->getTemplate()}/langs/{$lang}/bbcode.html");
-$user->getTPL()->assign($vals);
-$user->getTPL()->draw('base/bbcode');
+use League\CommonMark\Node\Inline\AbstractInline;
+
+/** An allowed HTML tag around its content: <small>, <big>, <u>, <b>, <i>, <del>. */
+final class Wrap extends AbstractInline
+{
+    public function __construct(public readonly string $tag)
+    {
+        parent::__construct();
+    }
+}

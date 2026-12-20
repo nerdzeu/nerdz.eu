@@ -117,6 +117,11 @@ class Utils
 
         // Avoid IP address (and other user info) spoofing
         $urlInfo = parse_url($url);
+        // the site's own images: nothing to hide from our own servers
+        $own = array_map(static fn ($h) => strtolower(preg_replace('/:\d+$/', '', $h)), array_filter([Config\SITE_HOST, Config\STATIC_HOST]));
+        if (in_array(strtolower($urlInfo['host'] ?? ''), $own, true) && in_array(strtolower($urlInfo['scheme'] ?? ''), ['http', 'https'], true)) {
+            return $url;
+        }
         foreach ($trusted_hosts as $host) {
             if (preg_match($host['regex'], $urlInfo['host'])) {
                 if (($urlInfo['scheme'] ?? '') !== 'https') {

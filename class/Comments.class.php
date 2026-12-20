@@ -66,7 +66,7 @@ class Comments extends Messages
 
     public function edit($hcid, $message, $project = false)
     {
-        $message = static::parseQuote(htmlspecialchars($message, ENT_QUOTES, 'UTF-8'));
+        $message = static::parseQuote($message);
         $table = ($project ? 'groups_' : '').'comments';
 
         if (!($obj = Db::query(
@@ -111,7 +111,7 @@ class Comments extends Messages
             $ret[$i]['from_n'] = $users[$o->from];
             $ret[$i]['uid_n'] = "c{$o->hcid}";
             $ret[$i]['from4link_n'] = Utils::userLink($users[$o->from]);
-            $ret[$i]['message_n'] = parent::bbcode($o->message, 1, $cg, 1, $o->hcid);
+            $ret[$i]['message_n'] = parent::render($o->message, true, $cg, 1, $o->hcid);
             $ret[$i]['date_n'] = $this->user->getDate($o->time);
             $ret[$i]['time_n'] = $this->user->getTime($o->time);
             $ret[$i]['timestamp_n'] = $o->time;
@@ -271,7 +271,7 @@ class Comments extends Messages
             return 'ERROR';
         }
 
-        $message = static::parseQuote(htmlspecialchars($message, ENT_QUOTES, 'UTF-8'));
+        $message = static::parseQuote($message);
 
         if (($user = $stmt->fetch(PDO::FETCH_OBJ))) {
             $expl = explode("\n\n", $user->message);
@@ -632,8 +632,11 @@ class Comments extends Messages
                     }
                     $username = Comments::getUsernameFromCid($m[1], $project);
 
+                    // the tags of the quote on lines of their own (Markdown\Blocks): the
+                    // quoted comment is a block of the message
                     return $username
-                        ? '[commentquote=[user]'.$username.'[/user] [small][url=&quot;'.Comments::getURLFromCid($m[1], $project).'&quot;]→ c'.$m[1].'[/url][/small]]'.Comments::getMessage($m[1], $project).'[/commentquote]'
+                        ? "\n[commentquote=[user]".html_entity_decode($username, ENT_QUOTES, 'UTF-8').'[/user] <small>[→ c'.$m[1].']('.preg_replace('#^https?://[^/]+#i', '', Comments::getURLFromCid($m[1], $project)).")</small>]\n".
+                            trim((string) Comments::getMessage($m[1], $project))."\n[/commentquote]\n"
                         : '';
                 }, $message, 1);
             }
@@ -643,7 +646,7 @@ class Comments extends Messages
             }
         }
 
-        //Brought back quotes
-        return trim($message);
+        // a quote alone in the comment leaves the blank lines of its tags around it
+        return trim((string) preg_replace("#\n{3,}#", "\n\n", $message));
     }
 }

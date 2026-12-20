@@ -1,0 +1,138 @@
+<?php
+
+/*
+Copyright (C) 2010-2026 Paolo Galeone <nessuno@nerdz.eu>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+namespace NERDZ\Core\Markdown;
+
+/**
+ * The sites whose links become embedded players: a link alone on its line, to one of
+ * these, and nothing else. Each site is a regular expression that takes the id out of
+ * the link, and the embed is built from that id only, never from the link: an id is
+ * letters and digits, so the user's text never reaches an iframe's src as it is.
+ */
+final class Embeds
+{
+    // the id of every site: [kind => regex], the id is the last group that matched
+    private const SITES = [
+        'youtube' => '#^https?://(?:(?:www|m)\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|embed/|live/)|youtu\.be/)([a-z0-9_-]{6,20})(?:[?&\#].*)?$#i',
+        'vimeo' => '#^https?://(?:www\.|player\.)?vimeo\.com/(?:video/|channels/[^/]+/|groups/[^/]+/videos/)?(\d+)(?:[/?\#].*)?$#i',
+        'dailymotion' => '#^https?://(?:www\.)?(?:dai\.ly/|dailymotion\.com/(?:embed/)?video/)([a-z0-9]+)(?:[_?\#].*)?$#i',
+        'facebook' => '#^https?://(?:www\.)?facebook\.com/(?:(?:photo|video)\.php\?(?:.*&)?v=|[a-z0-9._-]+/videos/)(\d+)/?(?:[?&\#].*)?$#i',
+        'imgur' => '#^https?://(?:www\.)?(?:i\.)?imgur\.com/([a-z0-9_-]+)\.(?:gifv|webm|mp4)$#i',
+        'twitter' => '#^https?://(?:(?:www|mobile)\.)?(?:twitter|x)\.com/(?:[a-z0-9_]+|i(?:/web)?)/status(?:es)?/(\d+)(?:[/?\#].*)?$#i',
+        'gist' => '#^https?://gist\.github\.com/(?:[a-z0-9_-]+/)?([0-9a-f]+)/?(?:[?\#].*)?$#i',
+        'spotify' => '#^https?://(?:open|play)\.spotify\.com/(?:intl-[a-z-]+/|user/[a-z0-9_.-]+/)?(track|album|playlist|episode|show)/([a-z0-9]+)(?:[?\#].*)?$#i',
+        'soundcloud' => '#^https?://(?:www\.)?soundcloud\.com/([a-z0-9_-]+/[a-z0-9_-]+(?:/[a-z0-9_-]+)?)/?(?:[?\#].*)?$#i',
+        'deezer' => '#^https?://(?:www\.)?deezer\.com/(?:[a-z]{2}/)?(track|album|playlist)/(\d+)(?:[?\#].*)?$#i',
+    ];
+
+    private const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+
+    /**
+     * The site and the id a link embeds, or null for a link to any other site.
+     *
+     * @return array{0: string, 1: string}|null
+     */
+    public static function identify(string $url): ?array
+    {
+        $url = trim($url);
+        foreach (self::SITES as $kind => $regex) {
+            if (preg_match($regex, $url, $m)) {
+                // spotify and deezer: the type and the id
+                return [$kind, count($m) > 2 ? strtolower($m[1]).'/'.$m[2] : $m[1]];
+            }
+        }
+
+        return null;
+    }
+
+    /** The canonical link of an embed: what the migration writes in place of the old tags. */
+    public static function url(string $kind, string $id): string
+    {
+        return match ($kind) {
+            'youtube' => 'https://www.youtube.com/watch?v='.$id,
+            'vimeo' => 'https://vimeo.com/'.$id,
+            'dailymotion' => 'https://www.dailymotion.com/video/'.$id,
+            'facebook' => 'https://www.facebook.com/video.php?v='.$id,
+            'imgur' => 'https://i.imgur.com/'.$id.'.gifv',
+            'twitter' => 'https://twitter.com/i/status/'.$id,
+            'gist' => 'https://gist.github.com/'.$id,
+            'spotify' => 'https://open.spotify.com/'.$id,
+            'soundcloud' => 'https://soundcloud.com/'.$id,
+            'deezer' => 'https://www.deezer.com/'.$id,
+            default => throw new \InvalidArgumentException('Unknown site '.$kind),
+        };
+    }
+
+    /**
+     * The HTML of the embed of a link, or null if the link is not to a known site.
+     * $truncate: the compact form of the lists of comments, a thumbnail for the videos.
+     */
+    public static function html(string $url, bool $truncate, string $videoLabel = 'Video', string $loading = 'Loading'): ?string
+    {
+        if (($site = self::identify($url)) === null) {
+            return null;
+        }
+        [$kind, $id] = $site;
+        $e = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+
+        switch ($kind) {
+            case 'twitter':
+                return '<img data-id="'.$id.'" data-uuid="'.mt_rand().'" src="'.self::BLANK.'" onload="N.loadTweet(this)"'.($truncate ? ' height="220"' : '').'>';
+            case 'gist':
+                return '<div class="gistLoad" data-id="'.$id.'" id="gist-'.$id.'">'.$e($loading).'...</div>';
+            case 'spotify':
+                return '<iframe src="https://open.spotify.com/embed/'.$id.'" width="300" height="80" frameborder="0" allowtransparency="true" allow="encrypted-media"></iframe>';
+            case 'soundcloud':
+                return '<iframe width="100%" height="166" scrolling="no" frameborder="no" src="https://w.soundcloud.com/player/?url='.rawurlencode('https://soundcloud.com/'.$id).'"></iframe>';
+            case 'deezer':
+                [$type, $num] = explode('/', $id);
+                $height = $truncate ? '80' : '240';
+
+                return '<iframe src="https://www.deezer.com/plugins/player?height='.$height.'&amp;type='.$type.($type === 'track' ? 's' : '').'&amp;id='.$num.'" width="100%" height="'.$height.'" scrolling="no" frameborder="no"></iframe>';
+        }
+
+        // the videos
+        if ($truncate) {
+            [$thumb, $height, $onload] = match ($kind) {
+                'youtube' => ['https://i1.ytimg.com/vi/'.$id.'/hqdefault.jpg', 130, ''],
+                'vimeo' => [self::BLANK, 130, 'N.vimeoThumbnail(this)'],
+                'dailymotion' => ['https://www.dailymotion.com/thumbnail/video/'.$id, 100, ''],
+                'facebook' => [self::BLANK, 100, 'N.facebookThumbnail(this)'],
+                'imgur' => ['https://i.imgur.com/'.$id.'b.gifv', 130, ''],
+                default => throw new \LogicException('Not a video: '.$kind),
+            };
+
+            return '<a class="yt_frame" data-vid="'.$id.'" data-host="'.$kind.'">'.
+                '<span>'.$e($videoLabel).'</span>'.
+                '<img src="'.$thumb.'" alt="" width="130" height="'.$height.'" style="float:left;margin-right:4px"'.($onload ? ' onload="'.$onload.'"' : '').' />'.
+                '</a>';
+        }
+
+        $player = match ($kind) {
+            'youtube' => '<iframe title="YouTube video" style="width:560px; height:340px; border:0px; margin: auto;" src="https://www.youtube.com/embed/'.$id.'?wmode=opaque" allowfullscreen></iframe>',
+            'vimeo' => '<iframe src="https://player.vimeo.com/video/'.$id.'?badge=0&amp;color=ffffff" width="500" height="281" style="margin: auto" frameborder="0" allowfullscreen></iframe>',
+            'dailymotion' => '<iframe frameborder="0" style="margin: auto" width="480" height="270" src="https://www.dailymotion.com/embed/video/'.$id.'" allowfullscreen></iframe>',
+            'facebook' => '<iframe style="margin: auto" src="https://www.facebook.com/video/embed?video_id='.$id.'" frameborder="0"></iframe>',
+            'imgur' => '<video src="https://i.imgur.com/'.$id.'.webm" controls></video>',
+            default => throw new \LogicException('Not a video: '.$kind),
+        };
+
+        return '<div style="width:100%; text-align:center">'.$player.'</div>';
+    }
+}

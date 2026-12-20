@@ -34,7 +34,7 @@ if (!($obj = Db::query(['SELECT * FROM "profiles" WHERE "counter" = ?', [$_SESSI
 
 $vals = [];
 $vals['interests_a'] = $user->getInterests($_SESSION['id']);
-$vals['biography_n'] = $obj->biography;
+$vals['biography_n'] = htmlspecialchars($obj->biography, ENT_QUOTES, 'UTF-8');
 
 $vals['quotes_a'] = explode("\n", $obj->quotes);
 foreach ($vals['quotes_a'] as &$val) {

@@ -49,7 +49,8 @@ if (isset($_POST['onlyfollowed'])) {
 //search
 $specific = isset($_GET['specific']);
 $action = isset($_GET['action']) && $_GET['action'] === 'profile' ? 'profile' : 'project';
-$search = !empty($_POST['q']) ? trim(htmlspecialchars($_POST['q'], ENT_QUOTES, 'UTF-8')) : false;
+// the messages are stored as written: the search is the text as written
+$search = !empty($_POST['q']) && is_string($_POST['q']) ? trim($_POST['q']) : false;
 
 //rewrite $path if searching not in home
 if ($specific) {

@@ -25,7 +25,8 @@
         "matthiasmullie/minify": "dev-master",
         "knplabs/github-api": "^3.0",
         "guzzlehttp/guzzle": "^8.7",
-        "aws/aws-sdk-php": "^3.415"
+        "aws/aws-sdk-php": "^3.415",
+        "league/commonmark": "^2.10"
     },
     "license": "AGPL-3.0-or-later",
     "authors": [

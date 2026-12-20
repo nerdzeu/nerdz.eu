@@ -107,7 +107,7 @@ final class Pms extends Messages
             $ret['time_n'] = $this->user->getTime($time);
             $ret['fromid_n'] = $fromid;
             $ret['toid_n'] = $toid;
-            $ret['message_n'] = parent::bbcode($o->message);
+            $ret['message_n'] = parent::render($o->message);
             $ret['read_b'] = $o->to_read;
             $ret['pmid_n'] = $pmid;
             $ret['timestamp_n'] = $time;
