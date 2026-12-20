@@ -19,7 +19,12 @@ final class Site
 
     private static ?string $root = null;
 
-    public static function boot(): void
+    /**
+     * @param array<string, string> $overrides values of config.json in place of the test ones:
+     *                                      the converter of the messages (tools/markdown/run.php)
+     *                                      boots with the hosts of production
+     */
+    public static function boot(array $overrides = []): void
     {
         if (self::$root !== null) {
             return;
@@ -51,11 +56,11 @@ final class Site
             'MEDIA_HOST' => self::MEDIA_HOST,
             'MOBILE_HOST' => 'mobile.'.self::HOST,
             'CAMO_KEY' => self::CAMO_KEY,
-        ]);
+        ], $overrides);
         file_put_contents("{$root}/config.json", json_encode($config, JSON_THROW_ON_ERROR));
 
         $_SERVER['DOCUMENT_ROOT'] = $root;
-        $_SERVER['HTTP_HOST'] = self::HOST;
+        $_SERVER['HTTP_HOST'] = $overrides['SITE_HOST'] ?? self::HOST;
         $_SERVER['REQUEST_URI'] = '/';
         // Autoload starts a session and sets its cookie: in the CLI, with no output yet
         // (PHPUnit runs the bootstrap first), that is quiet

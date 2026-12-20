@@ -119,9 +119,9 @@ if (($info->private && !$vals['logged_b']) ||
         $vals['owner_n'] = User::getUsername($project->getOwner());
         $vals['owner4link_n'] = \NERDZ\Core\Utils::userLink($vals['owner_n']);
 
-        $vals['description_n'] = $messages->bbcode($info->description);
+        $vals['description_n'] = $messages->render($info->description);
 
-        $vals['goal_n'] = $messages->bbcode($info->goal);
+        $vals['goal_n'] = $messages->render($info->goal);
 
         $vals['website_n'] = $vals['website4link_n'] = empty($info->website) ? 'http://'.Config\SITE_HOST.'/' : $info->website;
 

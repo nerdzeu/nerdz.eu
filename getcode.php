@@ -23,8 +23,7 @@ use NERDZ\Core\Db;
 
 $user = new Messages();
 
-$ncode = isset($_GET['ncode']) && is_numeric($_GET['ncode']) && intval($_GET['ncode']) > 0 ? $_GET['ncode'] : 1;
---$ncode;
+$ncode = isset($_GET['ncode']) && is_numeric($_GET['ncode']) && intval($_GET['ncode']) > 0 ? (int) $_GET['ncode'] : 1;
 
 if (isset($_GET['id']) && is_numeric($_GET['id'])) {
     $id = intval($_GET['id']);
@@ -76,8 +75,9 @@ if ((isset($id) || isset($gid)) && isset($pid)) {
 } else {
     die();
 }
-$codes = $user->getCodes($o->message);
-if (isset($codes[$ncode]['code']) && isset($codes[$ncode]['lang'])) {
+// the code blocks of the message, numbered from 1 as the page numbers them
+$codes = NERDZ\Core\Markdown::codes((string) $o->message);
+if (isset($codes[$ncode])) {
     // A feature: users host their userscripts and styles here, at a permanent URL. It makes
     // this origin serve user-written scripts: a Content-Security-Policy with script-src 'self'
     // would have to exclude this path.
@@ -87,7 +87,7 @@ if (isset($codes[$ncode]['code']) && isset($codes[$ncode]['lang'])) {
         default => header('Content-Type: text/plain; charset=utf-8'),
     };
     header('X-Content-Type-Options: nosniff');
-    die(html_entity_decode($codes[$ncode]['code'], ENT_QUOTES, 'UTF-8'));
+    die($codes[$ncode]['code']);
 }
 header('Content-Type: text/plain; charset=utf-8');
 die('Wrong GET parameters');

@@ -28,6 +28,6 @@ if (!$user->isLogged() || empty($_GET['message'])) {
 }
 
 $vals = [];
-$vals['message_n'] = $message->bbcode($message->parseQuote(htmlspecialchars($_GET['message'], ENT_QUOTES, 'UTF-8')));
+$vals['message_n'] = $message->render($message->parseQuote((string) $_GET['message']));
 $user->getTPL()->assign($vals);
 $user->getTPL()->draw('base/preview');

@@ -122,9 +122,13 @@ if (!empty($_POST['photo'])) {
     $_POST['photo'] = '';
 }
 
-foreach ($projectData as &$value) {
-    $value = htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+// the description and the goal are Markdown, stored as written: the renderer escapes them
+foreach ($projectData as $key => &$value) {
+    if ($key !== 'description') {
+        $value = htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+    }
 }
+unset($value);
 
 //htmlspecialchars empty return values FIX
 if (count(array_filter($projectData)) != count($projectData)) {
@@ -133,7 +137,10 @@ if (count(array_filter($projectData)) != count($projectData)) {
 
 $projectData['photo'] = htmlspecialchars($_POST['photo'], ENT_QUOTES, 'UTF-8');
 $projectData['website'] = htmlspecialchars($_POST['website'], ENT_QUOTES, 'UTF-8');
-$projectData['goal'] = htmlspecialchars($_POST['goal'], ENT_QUOTES, 'UTF-8');
+$projectData['goal'] = is_string($_POST['goal']) ? $_POST['goal'] : '';
+if (!mb_check_encoding($projectData['description'], 'UTF-8') || !mb_check_encoding($projectData['goal'], 'UTF-8')) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': INVALID UTF-8'));
+}
 
 $projectData['visible'] = isset($_POST['visible']) && $_POST['visible'] == 1 ? '1' : '0';
 $projectData['open'] = isset($_POST['open'])    && $_POST['open']    == 1 ? '1' : '0';

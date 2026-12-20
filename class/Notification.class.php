@@ -769,20 +769,20 @@ class Notification
 
     /**
      * Plain text of a message for the notification list: no markup, quotes, spoilers or embeds,
-     * at most PREVIEW_LENGTH characters. $message is stored escaped; the result is escaped too.
+     * at most PREVIEW_LENGTH characters. $message is Markdown, stored as written; the result is
+     * escaped for HTML.
      */
     public static function preview($message)
     {
-        $text = html_entity_decode((string) $message, ENT_QUOTES, 'UTF-8');
-        // quoted comments are expanded on save: drop them, innermost first
+        $text = (string) $message;
+        // spoilers must stay hidden, innermost first; quotes repeat someone else (the comments
+        // quoted, that Markdown::plain drops, and the > lines)
         $i = 0;
         do {
-            $text = preg_replace('#\[commentquote=(?:(?!\[commentquote=).)*?\[/commentquote\]#is', ' ', $text, -1, $n);
+            $text = (string) preg_replace('#^\[spoiler(?:=[^\n]*)?\][ \t]*\n(?:(?!^\[spoiler).)*?^\[/spoiler\][ \t]*$#msi', ' ', $text, -1, $n);
         } while ($n > 0 && ++$i < 11);
-        // quotes repeat someone else, spoilers must stay hidden, embeds are only addresses
-        $text = preg_replace('#\[(quote|spoiler|img|video|youtube|yt|music|twitter|gist)(?:=[^\]]*)?\].*?\[/\1\]#is', ' ', $text);
-        $text = Messages::stripTags($text);
-        $text = trim(preg_replace('/\s+/u', ' ', $text));
+        $text = (string) preg_replace('#^ {0,3}>.*$#m', '', $text);
+        $text = Markdown::plain($text);
         if (mb_strlen($text, 'UTF-8') > static::PREVIEW_LENGTH) {
             $text = rtrim(mb_substr($text, 0, static::PREVIEW_LENGTH - 1, 'UTF-8')).'…';
         }

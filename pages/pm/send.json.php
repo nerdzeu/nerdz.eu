@@ -40,8 +40,9 @@ if (!is_string($_POST['to']) || !($toid = $user->getId(trim($_POST['to'])))) { /
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('USER_NOT_FOUND')));
 }
 
-foreach ($_POST as &$val) {
-    $val = is_string($val) ? htmlspecialchars(trim($val), ENT_QUOTES, 'UTF-8') : '';
+// the message is Markdown, stored as written: the renderer escapes it
+foreach ($_POST as $key => &$val) {
+    $val = is_string($val) ? ($key === 'message' ? trim($val) : htmlspecialchars(trim($val), ENT_QUOTES, 'UTF-8')) : '';
 }
 unset($val);
 

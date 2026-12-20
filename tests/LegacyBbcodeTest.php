@@ -3,19 +3,21 @@
 namespace NERDZ\Core\Tests;
 
 use NERDZ\Core\Camo;
-use NERDZ\Core\Messages;
+use NERDZ\Tools\Markdown\Legacy;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Messages::bbcode, the HTML of every post and comment. Its input is what the site
- * stores: the user's text through htmlspecialchars (Messages::add, Comments::add).
+ * Legacy::bbcode, the HTML of every post and comment before Markdown, that the converter
+ * reads. Its input is what the site stored: the user's text through htmlspecialchars.
  */
-final class MessagesBbcodeTest extends TestCase
+require_once dirname(__DIR__).'/tools/markdown/Legacy.php';
+
+final class LegacyBbcodeTest extends TestCase
 {
     private static function html(string $text, bool $truncate = false): string
     {
-        return new Messages()->bbcode(htmlspecialchars($text, ENT_QUOTES, 'UTF-8'), $truncate);
+        return new Legacy()->bbcode(htmlspecialchars($text, ENT_QUOTES, 'UTF-8'), $truncate);
     }
 
     /** The tags and attributes the output may hold come from bbcode(), never from the text. */
@@ -54,8 +56,8 @@ final class MessagesBbcodeTest extends TestCase
             $this->assertStringNotContainsStringIgnoringCase('javascript:', $html);
             $this->assertDoesNotMatchRegularExpression('#\son(?:mouseover|error|load|play|click)="alert#i', $html);
             $this->assertDoesNotMatchRegularExpression('#<(?!/?(?:a|b|br|span|div|code|img|iframe|audio|video|ul|ol|li|del|u|hr|blockquote)\b)[a-z]#i', $html);
-            $this->assertStringNotContainsString(Messages::CODE_MARK, $html);
-            $this->assertStringNotContainsString(Messages::MATH_MARK, $html);
+            $this->assertStringNotContainsString(Legacy::CODE_MARK, $html);
+            $this->assertStringNotContainsString(Legacy::MATH_MARK, $html);
         }
     }
 
@@ -264,7 +266,7 @@ final class MessagesBbcodeTest extends TestCase
     public function testCodeOfAPostLinksItsTextVersion(): void
     {
         // (a code block needs two characters at least)
-        $html = new Messages()->bbcode('[code=php]x = 1[/code][code=js]y();[/code]', null, 'g', 7, 42);
+        $html = new Legacy()->bbcode('[code=php]x = 1[/code][code=js]y();[/code]', null, 'g', 7, 42);
         $this->assertStringContainsString('href="/getcode.php?gid=42&amp;pid=7&amp;ncode=1"', $html);
         $this->assertStringContainsString('href="/getcode.php?gid=42&amp;pid=7&amp;ncode=2"', $html);
     }

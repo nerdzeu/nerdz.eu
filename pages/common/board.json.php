@@ -77,7 +77,8 @@ switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
             die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').'2'));
         }
 
-        die(NERDZ\Core\Utils::JSONResponse('ok', $message));
+        // the edit form puts it in its textarea as HTML
+        die(NERDZ\Core\Utils::JSONResponse('ok', htmlspecialchars($message, ENT_QUOTES, 'UTF-8')));
 
     case 'edit':
 

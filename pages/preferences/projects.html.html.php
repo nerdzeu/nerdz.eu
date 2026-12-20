@@ -57,15 +57,14 @@ usort($vals['members_a'], sortbyusername(...));
 
 $vals['id_n'] = $info->counter;
 
-$vals['description_a'] = explode("\n", $info->description);
-foreach ($vals['description_a'] as &$val) {
-    $val = trim($val);
-}
-
-$vals['goal_a'] = explode("\n", $info->goal);
-foreach ($vals['goal_a'] as &$val) {
-    $val = trim($val);
-}
+// Markdown, stored as written: the lines as they are (indentation means something), escaped
+// for the textarea
+$lines = static fn ($text) => array_map(
+    static fn ($line) => htmlspecialchars(rtrim($line, "\r"), ENT_QUOTES, 'UTF-8'),
+    explode("\n", (string) $text)
+);
+$vals['description_a'] = $lines($info->description);
+$vals['goal_a'] = $lines($info->goal);
 
 $vals['openproject_b'] = $project->isOpen($info->counter);
 $vals['visibleproject_b'] = $info->visible;

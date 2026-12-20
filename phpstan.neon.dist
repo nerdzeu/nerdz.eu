@@ -14,6 +14,9 @@ parameters:
         - tmp/ (?)
         - ssltmp/ (?)
         - tools/
+    # the old renderer, that the converter of the messages and its test read
+    scanFiles:
+        - tools/markdown/Legacy.php
     bootstrapFiles:
         - tools/phpstan-bootstrap.php
     dynamicConstantNames:

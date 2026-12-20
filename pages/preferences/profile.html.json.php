@@ -50,7 +50,11 @@ $userData['userscript'] = isset($_POST['userscript']) ? strip_tags(trim($_POST['
 $userData['dateformat'] = isset($_POST['dateformat']) ? trim($_POST['dateformat']) : '';
 
 foreach ($userData as $key => $val) {
-    $userData[$key] = trim(htmlspecialchars($val, ENT_QUOTES, 'UTF-8'));
+    // the biography is Markdown, stored as written: the renderer escapes it
+    $userData[$key] = $key === 'biography' ? $val : trim(htmlspecialchars($val, ENT_QUOTES, 'UTF-8'));
+}
+if (!mb_check_encoding($userData['biography'], 'UTF-8')) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': INVALID UTF-8'));
 }
 
 $closed = isset($_POST['closed']);

@@ -1,0 +1,163 @@
+<?php
+
+namespace NERDZ\Core\Tests;
+
+use NERDZ\Core\Markdown;
+use NERDZ\Core\Notification;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Markdown::render, the HTML of every post and comment. Its input is the text as the user
+ * wrote it, stored unescaped: the renderer is the only thing between it and the page.
+ */
+final class MarkdownTest extends TestCase
+{
+    /** The tags and the attributes the output may hold: what the renderer writes itself. */
+    private const array TAGS = ['a', 'b', 'i', 'u', 'del', 'small', 'big', 'strong', 'em', 'p', 'br', 'span', 'div', 'code', 'pre',
+        'img', 'iframe', 'video', 'source', 'audio', 'ul', 'ol', 'li', 'hr', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+        'table', 'thead', 'tbody', 'tr', 'th', 'td', 'html', 'head', 'body'];
+
+    /** The handlers the renderer writes; any other on… attribute came from the text. */
+    private const array HANDLERS = ['N.imgErr(this)', 'N.imgLoad(this)', "$(this).toggleClass('img_frame-extended'); return false;", 'window.open(this.href); return false', 'N.loadTweet(this)', 'gistLoad(this)',
+        "var c = $(this).children('div'); c.toggle('fast'); c.on('click',function(e) {e.stopPropagation();});"];
+
+    public static function hostile(): array
+    {
+        return [
+            'script' => ['<script>alert(1)</script>'],
+            'script, own line' => ["x\n\n<script>alert(1)</script>\n\ny"],
+            'html block' => ["<div onclick=\"alert(1)\">\nx\n</div>"],
+            'allowed tag with attributes' => ['<b onclick="alert(1)">x</b> <small style="x">y</small>'],
+            'img tag' => ['<img src=x onerror=alert(1)>'],
+            'link, javascript:' => ['[x](javascript:alert(1))'],
+            'link, javascript: entities' => ['[x](&#106;avascript:alert(1))'],
+            'link, data:' => ['[x](data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==)'],
+            'link, vbscript:' => ['[x](vbscript:msgbox)'],
+            'link, protocol-relative' => ['[x](//evil.example/a)'],
+            'autolink, javascript:' => ['<javascript:alert(1)>'],
+            'link, title closing the attribute' => ['[x](http://e.com/ "a\" onmouseover=\"alert(1)")'],
+            'link, quote in the url' => ['[x](<http://e.com/" onmouseover="alert(1)>)'],
+            'image, javascript:' => ['![x](javascript:alert(1))'],
+            'image, quote in the url' => ['![x" onerror="alert(1)](<http://e.com/a.png" onerror="alert(1)>)'],
+            'reference link' => ["[x][r]\n\n[r]: javascript:alert(1)"],
+            'code language' => ["```x\" onmouseover=\"alert(1)\nabc\n```"],
+            'code language, tag' => ["```<script>alert(1)</script>\nabc\n```"],
+            'inline code' => ['`<script>alert(1)</script>`'],
+            'user' => ['[user]<img src=x onerror=alert(1)>[/user]'],
+            'user, quote' => ['[user]a" onmouseover="alert(1)[/user]'],
+            'project' => ['[project]"><script>alert(1)</script>[/project]'],
+            'hashtag' => ['#a"onmouseover="alert(1)'],
+            'math' => ['[m]<script>alert(1)</script>[/m]'],
+            'spoiler title' => ["[spoiler=<script>alert(1)</script>]\ny\n[/spoiler]"],
+            'spoiler title, markdown' => ["[spoiler=[x](javascript:alert(1))]\ny\n[/spoiler]"],
+            'comment quote header' => ["[commentquote=<img src=x onerror=alert(1)>]\ny\n[/commentquote]"],
+            'comment quote, unclosed' => ["[commentquote=x]\n<script>alert(1)</script>"],
+            'embed, quote in the id' => ['https://www.youtube.com/watch?v=a"onload="alert(1)'],
+            'embed, unknown site' => ['https://evil.example/watch?v=x'],
+            'embed, lookalike host' => ['https://www.youtube.com.evil.example/watch?v=abc'],
+            'table' => ["|<script>alert(1)</script>|\n|-|\n|x|"],
+            'entities' => ['&lt;script&gt;alert(1)&lt;/script&gt; &#60;script&#62;'],
+            'nesting' => [str_repeat('> ', 500).'<script>alert(1)</script>'],
+            'nested quotes' => [str_repeat("[commentquote=x]\n", 200).'<script>alert(1)</script>'],
+        ];
+    }
+
+    #[DataProvider('hostile')]
+    public function testTheTextAddsNoMarkup(string $text): void
+    {
+        foreach ([false, true] as $truncate) {
+            $html = Markdown::render($text, $truncate);
+            $doc = \Dom\HTMLDocument::createFromString('<!DOCTYPE html><body>'.$html, LIBXML_NOERROR);
+            foreach ($doc->getElementsByTagName('*') as $element) {
+                $tag = strtolower($element->localName);
+                $this->assertContains($tag, self::TAGS, "<{$tag}> in {$html}");
+                foreach ($element->attributes as $attribute) {
+                    $name = strtolower($attribute->name);
+                    if (str_starts_with($name, 'on')) {
+                        $this->assertContains($attribute->value, self::HANDLERS, "{$name} in {$html}");
+                    }
+                    if (in_array($name, ['href', 'src'], true)) {
+                        $this->assertMatchesRegularExpression('#^(?:/(?!/)|https://|mailto:|data:image/gif;base64,R0lGOD)#i', $attribute->value, "{$name} in {$html}");
+                    }
+                }
+                if ($tag === 'iframe') {
+                    $this->assertMatchesRegularExpression('#^https://(?:www\.youtube-nocookie\.com|player\.vimeo\.com|www\.dailymotion\.com|www\.facebook\.com|open\.spotify\.com|w\.soundcloud\.com|widget\.deezer\.com)/#', $element->getAttribute('src'));
+                }
+            }
+        }
+    }
+
+    public function testFormatting(): void
+    {
+        $this->assertSame(
+            "<p><strong>b</strong> <em>i</em> <del>s</del> <u>u</u> <small>sm</small> <span style=\"font-size: larger\">bg</span><br />\nnext</p>\n",
+            Markdown::render("**b** *i* ~~s~~ <u>u</u> <small>sm</small> <big>bg</big>\nnext")
+        );
+        // a tag without its pair is text
+        $this->assertSame("<p>&lt;u&gt;x</p>\n", Markdown::render('<u>x'));
+    }
+
+    public function testOutsideLinksGoThroughOutPhpSigned(): void
+    {
+        $url = 'http://e.com/a?b=1&c=2';
+        $html = Markdown::render("[x]({$url})");
+        $this->assertStringContainsString('href="/out.php?url='.urlencode($url).'&amp;hmac='.hash_hmac('sha1', $url, Site::CAMO_KEY).'"', $html);
+        $this->assertStringContainsString('href="/search.php?q=%23php"', Markdown::render('#php'));
+        $this->assertStringContainsString('href="/a."', Markdown::render('[x](/a.)'));
+    }
+
+    public function testOnlyTheImagesOfOtherSitesGoThroughTheProxy(): void
+    {
+        $own = 'https://'.Site::STATIC_HOST.'/static/images/N.png';
+        $this->assertStringContainsString('src="'.$own.'"', Markdown::render("![N]({$own})"));
+        $other = 'https://e.com/N.png';
+        $this->assertStringNotContainsString('src="'.$other.'"', Markdown::render("![N]({$other})"));
+        $this->assertStringNotContainsString('src="https://evil'.Site::STATIC_HOST, Markdown::render('![N](https://evil'.Site::STATIC_HOST.'/x.png)'));
+    }
+
+    public function testMentionsAndTagsAreNotParsedInCode(): void
+    {
+        $html = Markdown::render("`#tag [user]a[/user]`\n\n```\n#tag [user]a[/user]\n```");
+        $this->assertStringNotContainsString('<a ', $html);
+        $this->assertStringContainsString('href="/a."', Markdown::render('[user]a[/user]'));
+        $this->assertStringContainsString('href="/b%26c:"', Markdown::render('[project]b&c[/project]'));
+    }
+
+    public function testOnlyALinkAloneOnItsLineToAKnownSiteIsEmbedded(): void
+    {
+        $this->assertStringContainsString('<iframe', Markdown::render('https://www.youtube.com/watch?v=dQw4w9WgXcQ'));
+        $this->assertStringNotContainsString('<iframe', Markdown::render('see https://www.youtube.com/watch?v=dQw4w9WgXcQ'));
+        $this->assertStringNotContainsString('<iframe', Markdown::render('https://evil.example/watch?v=dQw4w9WgXcQ'));
+        $this->assertStringNotContainsString('<iframe', Markdown::render('`https://www.youtube.com/watch?v=dQw4w9WgXcQ`'));
+    }
+
+    public function testCodeBlocksAreNumberedAsGetcodeServesThem(): void
+    {
+        $text = "```php\n<?php echo 1;\n```\n\n[commentquote=x]\n```js\nf();\n```\n[/commentquote]\n\n    indented\n\n`inline`";
+        $html = Markdown::render($text, false, ['type' => 'g', 'pid' => 3, 'id' => 7]);
+        $this->assertSame(3, preg_match_all('#/getcode\.php\?gid=7&amp;pid=3&amp;ncode=(\d)#', $html, $m));
+        $this->assertSame(['1', '2', '3'], $m[1]);
+        $this->assertSame([
+            1 => ['lang' => 'php', 'code' => '<?php echo 1;'],
+            2 => ['lang' => 'js', 'code' => 'f();'],
+            3 => ['lang' => '', 'code' => 'indented'],
+        ], Markdown::codes($text));
+    }
+
+    public function testPlainDropsTheMarkupAndTheQuotedComments(): void
+    {
+        $this->assertSame(
+            'b i & <x> link',
+            Markdown::plain("[commentquote=[user]a[/user]]\n[commentquote=b]\nnested\n[/commentquote]\nquoted\n[/commentquote]\n\n**b** *i* & \\<x>\n\n[link](http://e.com)")
+        );
+    }
+
+    public function testTheNotificationPreviewHidesSpoilersAndQuotes(): void
+    {
+        $this->assertSame(
+            'before after &lt;b&gt;',
+            Notification::preview("before\n\n[spoiler=t]\nsecret\n[/spoiler]\n\n> quoted\n\nafter <b>")
+        );
+    }
+}

@@ -88,7 +88,7 @@ if (($r = Db::query($query, Db::FETCH_STMT))) {
         );
 
         $vals['list_a'][$i]['name_n'] = $object->$nameMethod($o->to);
-        $vals['list_a'][$i]['preview_n'] = $messages->bbcode(htmlspecialchars(substr(html_entity_decode($o->message, ENT_QUOTES, 'UTF-8'), 0, 256), ENT_QUOTES, 'UTF-8').'...', true);
+        $vals['list_a'][$i]['preview_n'] = $messages->render(mb_strimwidth($o->message, 0, 256, '…', 'UTF-8'), true);
         $vals['list_a'][$i]['link_n'] = '/'.Utils::$linkMethod($vals['list_a'][$i]['name_n']).$o->pid;
         ++$i;
     }

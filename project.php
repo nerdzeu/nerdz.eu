@@ -66,7 +66,8 @@ if ($gid) {
 }
 ob_start(\NERDZ\Core\Utils::minifyHTML(...));
 
-$a = explode(' ', $messages->parseNews(Messages::stripTags(str_replace("\n", ' ', $post->message))));
+// the message is Markdown, stored as written: its plain text, escaped for the attributes
+$a = explode(' ', htmlspecialchars($messages->parseNews(NERDZ\Core\Markdown::plain((string) $post->message)), ENT_QUOTES, 'UTF-8'));
 
 $i = 25;
 while ((isset($a[$i]))) {
