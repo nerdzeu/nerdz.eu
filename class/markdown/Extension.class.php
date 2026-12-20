@@ -21,6 +21,7 @@ namespace NERDZ\Core\Markdown;
 
 use League\CommonMark\Environment\EnvironmentBuilderInterface;
 use League\CommonMark\Event\DocumentParsedEvent;
+use League\CommonMark\Extension\CommonMark\Node\Block\BlockQuote;
 use League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
 use League\CommonMark\Extension\CommonMark\Node\Block\IndentedCode;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Code;
@@ -43,7 +44,7 @@ final readonly class Extension implements ExtensionInterface
             ->addInlineParser(new Tags(), 45)
             ->addInlineParser(new Hashtags(), 0)
             ->addEventListener(DocumentParsedEvent::class, new Processor(), -100);
-        foreach ([Html::class, Wrap::class, Link::class, Image::class, Code::class] as $class) {
+        foreach ([Html::class, Wrap::class, Link::class, Image::class, Code::class, BlockQuote::class] as $class) {
             $environment->addRenderer($class, $renderer, 100);
         }
         if ($this->blocks) {

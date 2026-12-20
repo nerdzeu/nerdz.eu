@@ -107,6 +107,13 @@ final class MarkdownTest extends TestCase
         $this->assertStringContainsString('href="/a."', Markdown::render('[x](/a.)'));
     }
 
+    public function testAQuoteHasTheClassTheTemplatesStyle(): void
+    {
+        foreach ([false, true] as $truncate) {
+            $this->assertSame("<blockquote class=\"quote\">\n<p>a<br />\nb</p>\n</blockquote>\n<p>c</p>\n", Markdown::render("> a\n> b\n\nc", $truncate));
+        }
+    }
+
     public function testOnlyTheImagesOfOtherSitesGoThroughTheProxy(): void
     {
         $own = 'https://'.Site::STATIC_HOST.'/static/images/N.png';

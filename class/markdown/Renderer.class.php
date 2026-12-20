@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 namespace NERDZ\Core\Markdown;
 
+use League\CommonMark\Extension\CommonMark\Node\Block\BlockQuote;
 use League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
 use League\CommonMark\Extension\CommonMark\Node\Block\IndentedCode;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Code;
@@ -62,6 +63,8 @@ final class Renderer implements NodeRendererInterface
             // <big> is obsolete HTML: the same, valid
             $node instanceof Wrap && $node->tag === 'big' => '<span style="font-size: larger">'.$childRenderer->renderNodes($node->children()).'</span>',
             $node instanceof Wrap => '<'.$node->tag.'>'.$childRenderer->renderNodes($node->children()).'</'.$node->tag.'>',
+            // a quote looks like one, in every template: the class of the old [quote]
+            $node instanceof BlockQuote => "<blockquote class=\"quote\">\n".$childRenderer->renderNodes($node->children())."\n</blockquote>",
             $node instanceof Container => $this->container($node, $childRenderer),
             $node instanceof Embed => Embeds::html($node->url, $this->truncate, self::lang('VIDEO'), self::lang('LOADING')) ?? '',
             $node instanceof Link => $this->link($node, $childRenderer),
