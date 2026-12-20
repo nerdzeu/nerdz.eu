@@ -52,8 +52,12 @@ $worker = (int) ($o['worker'] ?? 0);
 $limit = isset($o['limit']) ? ' LIMIT '.(int) $o['limit'] : '';
 
 // source: the md5 of the text converted, that apply.sql checks is still the text stored
+// the workers start together: CREATE TABLE IF NOT EXISTS is no lock, two of them creating it
+// at once fail on its type ("duplicate key ... pg_type")
+$pdo->query("SELECT pg_advisory_lock(hashtext('md_migration'))");
 $pdo->exec('CREATE TABLE IF NOT EXISTS md_migration (tbl text, col text, id bigint, status text, markdown text, old text, new text, error text, source text, PRIMARY KEY (tbl, col, id))');
 $pdo->exec('ALTER TABLE md_migration ADD COLUMN IF NOT EXISTS source text');
+$pdo->query("SELECT pg_advisory_unlock(hashtext('md_migration'))");
 // a message stored with bytes that are not UTF-8: the report is text all the same
 $scrub = static fn (?string $s): ?string => $s === null ? null : mb_scrub($s, 'UTF-8');
 $insert = $pdo->prepare('INSERT INTO md_migration (tbl, col, id, status, markdown, old, new, error, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (tbl, col, id) DO UPDATE SET status = EXCLUDED.status, markdown = EXCLUDED.markdown, old = EXCLUDED.old, new = EXCLUDED.new, error = EXCLUDED.error, source = EXCLUDED.source');

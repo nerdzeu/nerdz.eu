@@ -44,7 +44,9 @@ On the copy of production of 2026-12-19: 484,228 values; 482,814 render the same
 6. [x] migration: one transaction, SET LOCAL session_replication_role = replica (no
        trigger: no notification, no revision, no time change), every table updated from
        the converted text; rehearsed on a local copy of production
-7. [ ] production
+7. [x] production (2026-12-20, 18:05–18:12 UTC): app 1.0.12, API 1.6.0, site #305; 484,297
+       values converted, 0 errors, 309,443 written; backup ~/backups/nerdz-pre-markdown-20261220.dump
+       (pg_dump -Fc) on the server
 
 ## Checked locally (2026-12-20)
 
