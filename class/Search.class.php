@@ -158,7 +158,8 @@ class Search
         }
         $this->log($tag);
 
-        return $ret;
+        // a hashtag in a comment tags the post: the comments with the hashtag
+        return $this->messages->addMatchedComments($ret, $tag);
     }
 
     private function log($tag)

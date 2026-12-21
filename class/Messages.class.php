@@ -25,6 +25,9 @@ require_once __DIR__.'/Autoload.class.php';
 
 class Messages
 {
+    // the most comments of a post in the results of a search (addMatchedComments)
+    public const MAX_MATCHED_COMMENTS = 5;
+
     protected $project;
     protected $user;
 
@@ -160,8 +163,8 @@ class Messages
             if (preg_match('/^#[\w]{1,44}$/iu', $search)) {
                 return new Search()->topic($search, $limit, $hpid);
             } else {
-                // TODO: replace with full text search
-                $glue .= ' AND p.message ILIKE :like ';
+                // the posts that match, or whose comments match (search_matches, nerdz-api 010_search.sql)
+                $glue .= ' AND (p.type, p.hpid) IN (SELECT type, hpid FROM search_matches(:search, :id)) ';
             }
         }
 
@@ -198,7 +201,7 @@ class Messages
                     [':id' => $_SESSION['id']],
                     $search4Lang ? [':lang' => $lang] : [],
                     $hpid ? [':hpid' => $hpid] : [],
-                    $search ? [':like' => '%'.str_replace('%', '\%', $search).'%'] : []
+                    $search ? [':search' => $search] : []
                 ),
 
             ],
@@ -227,7 +230,7 @@ class Messages
             ++$c;
         }
 
-        return $ret;
+        return $search ? $this->addMatchedComments($ret, $search) : $ret;
     }
 
     public function getPosts($options = [])
@@ -264,7 +267,8 @@ class Messages
             if (preg_match('/^#[\w]{1,44}$/iu', $search)) {
                 return new Search()->topic($search, $limit, $hpid);
             } else {
-                $glue .= ' AND p.message ILIKE :like ';
+                // the posts that match, or whose comments match (search_matches, nerdz-api 010_search.sql)
+                $glue .= ' AND p.hpid IN (SELECT hpid FROM search_matches(:search, :me) WHERE type = '.($project ? '0' : '1').') ';
             }
         }
 
@@ -305,7 +309,7 @@ class Messages
                     $id ? [':id' => $id] : [],
                     $search4Lang ? [':lang' => $lang] : [],
                     $hpid ? [':hpid' => $hpid] : [],
-                    $search ? [':like' => '%'.str_replace('%', '\%', $search).'%'] : []
+                    $search ? [':search' => $search] : []
                 ),
 
             ],
@@ -328,7 +332,81 @@ class Messages
             ++$c;
         }
 
-        return $ret;
+        return $search ? $this->addMatchedComments($ret, $search) : $ret;
+    }
+
+    /**
+     * addMatchedComments returns $posts (from getPost) where each post has in matchedcomments_a
+     * its comments that match $search, oldest first, at most MAX_MATCHED_COMMENTS: the words
+     * match or the comment contains $search (as search_matches does), or the comment has the
+     * hashtag $search. The comments of the users in the blacklist are not read.
+     * A comment has: hcid_n, uid_n (the id of the comment in its post), from_n, from4link_n,
+     * fromid_n, gravatarurl_n, message_n, date_n, time_n, timestamp_n and link_n (the comment on
+     * the page of the post).
+     */
+    public function addMatchedComments(array $posts, $search)
+    {
+        if (preg_match('/^#([\w]{1,44})$/iu', $search, $tag)) {
+            // \w: letters, digits and _, nothing to escape in the regular expression
+            $condition = 'c.message ~* :search';
+            $search = '(^|[^[:alnum:]_])#'.$tag[1].'([^[:alnum:]_]|$)';
+        } else {
+            $condition = '(search_vector(c.lang, c.message) @@ search_query(:search) OR c.message ILIKE search_pattern(:search))';
+        }
+
+        foreach ([false, true] as $project) {
+            $index = [];
+            foreach ($posts as $i => $post) {
+                $posts[$i]['matchedcomments_a'] ??= [];
+                if (($post['type_n'] ?? '') === ($project ? 'project' : 'profile')) {
+                    $index[(int) $post['hpid_n']] = $i;
+                }
+            }
+            if (empty($index)) {
+                continue;
+            }
+
+            if (!($stmt = Db::query(
+                [
+                    'SELECT c.hcid, c.hpid, c."from", c.message, EXTRACT(EPOCH FROM c."time") AS time
+                    FROM "'.($project ? 'groups_' : '').'comments" c
+                    WHERE c.hpid IN ('.implode(',', array_keys($index)).')
+                        AND c."from" NOT IN (SELECT "to" FROM "blacklist" WHERE "from" = :me)
+                        AND '.$condition.'
+                    ORDER BY c.hcid',
+                    [
+                        ':me' => $this->user->isLogged() ? $_SESSION['id'] : 0,
+                        ':search' => $search,
+                    ],
+                ],
+                Db::FETCH_STMT
+            ))) {
+                continue;
+            }
+
+            while (($o = $stmt->fetch(PDO::FETCH_OBJ))) {
+                $i = $index[(int) $o->hpid];
+                if (count($posts[$i]['matchedcomments_a']) >= self::MAX_MATCHED_COMMENTS) {
+                    continue;
+                }
+                $from = User::getUsername($o->from);
+                $posts[$i]['matchedcomments_a'][] = [
+                    'hcid_n' => $o->hcid,
+                    'uid_n' => "c{$o->hcid}",
+                    'fromid_n' => $o->from,
+                    'from_n' => $from,
+                    'from4link_n' => Utils::userLink($from),
+                    'gravatarurl_n' => $this->user->getGravatar($o->from),
+                    'message_n' => $this->render($o->message, true, $project ? 'gc' : 'pc', 1, $o->hcid),
+                    'date_n' => $this->user->getDate($o->time),
+                    'time_n' => $this->user->getTime($o->time),
+                    'timestamp_n' => $o->time,
+                    'link_n' => '/'.$posts[$i]['to4link_n'].$posts[$i]['pid_n'].'#c'.$o->hcid,
+                ];
+            }
+        }
+
+        return $posts;
     }
 
     public function add($to, $message, $options = [])
