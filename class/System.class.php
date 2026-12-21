@@ -75,7 +75,7 @@ class System
     public static function getCurrentHostAddress()
     {
         $port = "";
-        if ($_SERVER['SERVER_PORT'] != 443 || $_SERVER['SERVER_PORT'] != 80) {
+        if ($_SERVER['SERVER_PORT'] != 443 && $_SERVER['SERVER_PORT'] != 80) {
             $port = $_SERVER['SERVER_PORT'];
         }
         $scheme = self::getScheme();

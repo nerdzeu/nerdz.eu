@@ -51,7 +51,16 @@ class Security
             return false;
         }
 
-        return $_SESSION['tok_'.$n] === $tok;
+        return is_string($tok) && hash_equals($_SESSION['tok_'.$n], $tok);
+    }
+
+    /**
+     * CSRF check for the AJAX endpoints: the session token, sent by the page's jQuery in the
+     * X-CSRF-Token header (see jscssheaders.php) or as the "tok" field of the POST.
+     */
+    public static function csrfRequestControl()
+    {
+        return static::csrfControl($_SERVER['HTTP_X_CSRF_TOKEN'] ?? $_POST['tok'] ?? null);
     }
 
     public static function limitControl($limit, $n)

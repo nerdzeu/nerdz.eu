@@ -23,6 +23,10 @@ use NERDZ\Core\User;
 
 $messages = new Messages();
 $user = new User();
+
+if (!NERDZ\Core\Security::csrfRequestControl()) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': token'));
+}
 $prj = isset($prj);
 
 if (!$user->isLogged()) {

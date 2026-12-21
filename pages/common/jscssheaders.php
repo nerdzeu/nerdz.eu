@@ -128,6 +128,14 @@ echo $tracking;
 ?>
 <script>
 N.static = <?=json_encode($headers['js']['staticData'] ?? [], JSON_HEX_TAG)?>;
+/* the session's CSRF token, sent with every AJAX request to this site */
+(function (tok) {
+    $.ajaxPrefilter(function (options, original, xhr) {
+        if (!options.crossDomain) {
+            xhr.setRequestHeader('X-CSRF-Token', tok);
+        }
+    });
+})(<?=json_encode(NERDZ\Core\Security::getCsrfToken(), JSON_HEX_TAG)?>);
 <?php
 /* END NERDZ_STATIC_DATA */
 /* BEGIN BLACKLIST_STUFF */

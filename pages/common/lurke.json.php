@@ -22,6 +22,10 @@ use NERDZ\Core\User;
 
 $user = new User();
 
+if (!NERDZ\Core\Security::csrfRequestControl()) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': token'));
+}
+
 if (!NERDZ\Core\Security::refererControl()) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': referer'));
 }

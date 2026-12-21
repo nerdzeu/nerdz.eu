@@ -22,6 +22,10 @@ use NERDZ\Core\Messages;
 use NERDZ\Core\User;
 
 $user = new User();
+
+if (!NERDZ\Core\Security::csrfRequestControl()) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': token'));
+}
 $messages = new Messages();
 
 if (!NERDZ\Core\Security::refererControl()) {

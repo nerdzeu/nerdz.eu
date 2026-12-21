@@ -29,6 +29,10 @@ use NERDZ\Core\WebPush;
 //   action=del  forget it: endpoint
 $user = new User();
 
+if (!NERDZ\Core\Security::csrfRequestControl()) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': token'));
+}
+
 if (!$user->isLogged()) {
     die(Utils::JSONResponse('error', 'logged_out'));
 }

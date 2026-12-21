@@ -36,7 +36,7 @@ if ($user->isLogged()) {
 }
 
 $url = trim(html_entity_decode($_GET['url'], ENT_QUOTES, 'UTF-8'));
-$hmac = !empty($_GET['hmac']) ? Utils::getHMAC($url, Config\CAMO_KEY) === $_GET['hmac'] : false;
+$hmac = !empty($_GET['hmac']) ? is_string($_GET['hmac']) && hash_equals(Utils::getHMAC($url, Config\CAMO_KEY), $_GET['hmac']) : false;
 if ($hmac) {
     header("Location: {$url}");
     exit;

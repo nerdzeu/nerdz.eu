@@ -22,6 +22,10 @@ use NERDZ\Core\User;
 use NERDZ\Core\Comments;
 
 $user = new User();
+
+if (!NERDZ\Core\Security::csrfRequestControl()) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': token'));
+}
 $comments = new Comments();
 
 if (!$user->isLogged()) {

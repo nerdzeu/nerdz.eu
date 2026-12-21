@@ -30,9 +30,9 @@ class Utils
 
     public static function apcu_getLastModified($key)
     {
-        $cache = apcu_cache_info(true);
+        $info = apcu_key_info($key);
 
-        return $cache['start_time'] ?? 0;
+        return $info['mtime'] ?? $info['creation_time'] ?? 0;
     }
 
     public static function apcu_get($key)
