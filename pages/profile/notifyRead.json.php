@@ -27,6 +27,10 @@ use NERDZ\Core\Utils;
 // The answer is the new count of unread notifications, as notify.json.php gives it.
 $user = new User();
 
+if (!NERDZ\Core\Security::csrfRequestControl()) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': token'));
+}
+
 if (!$user->isLogged()) {
     die(Utils::JSONResponse('error', $user->lang('REGISTER')));
 }

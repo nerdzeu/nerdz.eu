@@ -284,15 +284,14 @@ class Messages
             $glue .= ' AND (g."visible" IS TRUE ';
 
             if ($this->user->isLogged()) {
-                $glue .= ' OR (\''.$_SESSION['id'].'\' IN (
+                $glue .= ' OR (:me IN (
                     SELECT "from" FROM groups_members gm WHERE gm."to" = p."to"
-                )) OR \''.$_SESSION['id'].'\' = gu.from';
+                )) OR :me = gu.from';
             }
             $glue .= ') ';
         }
 
-        $user_id = $this->user->isLogged() ? $_SESSION['id'] : 0;
-        $query = 'with blist as (select "to" from blacklist where "from" = '.$user_id.') SELECT p.*, EXTRACT(EPOCH FROM p."time") AS time FROM "'.
+        $query = 'with blist as (select "to" from blacklist where "from" = :me) SELECT p.*, EXTRACT(EPOCH FROM p."time") AS time FROM "'.
                 $table.'" p '.$join.' WHERE '.
                 $glue.
                 ' ORDER BY p.time DESC'.
@@ -302,6 +301,7 @@ class Messages
             [
                 $query,
                 array_merge(
+                    [':me' => $this->user->isLogged() ? $_SESSION['id'] : 0],
                     $id ? [':id' => $id] : [],
                     $search4Lang ? [':lang' => $lang] : [],
                     $hpid ? [':hpid' => $hpid] : [],

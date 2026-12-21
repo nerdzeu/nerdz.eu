@@ -24,6 +24,10 @@ use NERDZ\Core\Db;
 
 $user = new User();
 
+if (!NERDZ\Core\Security::csrfRequestControl()) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': token'));
+}
+
 if (!$user->isLogged() || empty($_POST['id']) || !is_numeric($_POST['id'])) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('LOGIN')));
 }

@@ -181,6 +181,7 @@ if (isset($userData["interests"])) {
     $old = $user->getInterests($_SESSION['id']);
     $new = [];
     foreach (explode("\n", $userData["interests"]) as $val) {
+        // escaped as addInterest stores them, to compare with the stored ones
         $value = htmlspecialchars(trim($val), ENT_QUOTES, 'UTF-8');
         if (!empty($value)) {
             $new[] = $value;
@@ -190,11 +191,12 @@ if (isset($userData["interests"])) {
     $removed = array_diff($old, $new);
     $added = array_diff($new, $old);
 
+    // addInterest and deleteInterest escape the value themselves
     foreach ($removed as $interest) {
-        $user->deleteInterest($interest);
+        $user->deleteInterest(html_entity_decode($interest, ENT_QUOTES, 'UTF-8'));
     }
     foreach ($added as $interest) {
-        $user->addInterest($interest);
+        $user->addInterest(html_entity_decode($interest, ENT_QUOTES, 'UTF-8'));
     }
 }
 

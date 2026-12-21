@@ -70,11 +70,11 @@ final class Captcha
 
     public static function randomString($len)
     {
-        $casual = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz12345678890';
+        $casual = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890';
         $i = 0;
         $ret = '';
-        while ($i++ <= $len) {
-            $ret .= $casual[random_int(0, 62)];
+        while ($i++ < $len) {
+            $ret .= $casual[random_int(0, strlen($casual) - 1)];
         }
 
         return trim($ret);

@@ -78,8 +78,9 @@ class User
         $tpl = $this->getTemplate();
         $row = Db::query(
             [
-                "SELECT template_variables->'{$tpl}' as variables FROM profiles WHERE counter = :id",
+                'SELECT template_variables->CAST(:tpl AS text) as variables FROM profiles WHERE counter = :id',
                 [
+                    ':tpl' => (string) $tpl,
                     ':id' => $_SESSION['id'],
                 ],
             ],
@@ -912,7 +913,8 @@ class User
                 'DELETE FROM interests WHERE "from" = :from AND LOWER("value") = LOWER(:value)',
                 [
                     ':from' => $_SESSION['id'],
-                    ':value' => $interest,
+                    // stored escaped, by addInterest
+                    ':value' => htmlspecialchars($interest, ENT_QUOTES, 'UTF-8'),
                 ],
             ],
             Db::FETCH_ERRSTR
