@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 use NERDZ\Core\Db;
 use NERDZ\Core\OAuth2;
 use NERDZ\Core\Config;
+use NERDZ\Core\User;
 use NERDZ\Core\Utils;
 
 /**
@@ -84,7 +85,8 @@ if (!$client_id || !$redirect_uri || !$response_type || !$scopes) {
                     'UTF-8'
                 );
                 $vals['authorized_n'] = $_SESSION['id'];
-                $vals['authorizedcode_n'] = $user->UUID($_SESSION['id']);
+                // signs what the form sends: the API checks the code against these parameters
+                $vals['authorizedcode_n'] = User::authorizedCode($_SESSION['id'], (string) $client_id, $_GET['redirect_uri'], $_GET['scope']);
             }
         }
     }
