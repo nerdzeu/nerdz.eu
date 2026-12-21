@@ -37,6 +37,7 @@ class OAuth2
         'PROJECTS',
         'PROJECT_COMMENTS',
         'PROJECT_MESSAGES',
+        'MEDIA',
     ];
     public const PERMISSIONS = ['READ', 'WRITE'];
 
@@ -75,35 +76,73 @@ class OAuth2
         return $ret;
     }
 
-    // the scope of the website's own tokens: the stream of the notifications, nothing else
+    // the website's own tokens, of its client (Config\STREAM_CLIENT_ID), each with one scope:
+    // the stream of the notifications, and the uploads to the media host (nerdzeu/nerdz-media)
     public const STREAM_SCOPE = 'notifications:read';
-    // how long a token of the stream lasts, in seconds; it is renewed 10 minutes before
+    public const MEDIA_SCOPE = 'media:write';
+    // how long a token of the website lasts, in seconds; it is renewed 10 minutes before
     public const STREAM_TOKEN_LIFETIME = 21600;
     private const int STREAM_TOKEN_MARGIN = 600;
+    // the key in the session of the token of each scope
+    private const array SESSION_KEYS = [self::STREAM_SCOPE => 'stream_token', self::MEDIA_SCOPE => 'media_token'];
 
     /**
      * The address of the API's stream of notifications (a websocket) for the logged user, with
-     * an access token of the website's client (Config\STREAM_CLIENT_ID), or null when that is
-     * not configured. The API checks a token only by finding it in oauth2_access, so the
-     * website issues it itself; it can only read the notifications, and it is kept in the
-     * session until shortly before it expires (as the database says), or until it is gone. Returns ['url' => …, 'token' => …, 'expires_in' => seconds].
+     * a token that can only read the notifications (siteToken), or null when that is not
+     * configured. Returns ['url' => …, 'token' => …, 'expires_in' => seconds].
      */
     public static function streamToken(): ?array
     {
+        $token = self::siteToken(self::STREAM_SCOPE);
+        if ($token === null) {
+            return null;
+        }
+
+        // the token is not in the URL, that ends up in the logs: the page offers it as a
+        // subprotocol of the websocket, new WebSocket(url, ['nerdz', 'access_token.' + token])
+        return ['url' => preg_replace('#^http#i', 'ws', rtrim(Config\API_URL, '/')).'/v1/stream/me/notifications'] + $token;
+    }
+
+    /**
+     * The address of the media host (api.nerdz.eu/v1/media) and a token for the logged user
+     * that can only upload, list and delete their own media (siteToken), or null when that is
+     * not configured. The page sends it in Authorization: Bearer. Returns ['url' => …,
+     * 'token' => …, 'expires_in' => seconds].
+     */
+    public static function mediaToken(): ?array
+    {
+        $token = self::siteToken(self::MEDIA_SCOPE);
+        if ($token === null) {
+            return null;
+        }
+
+        return ['url' => rtrim(Config\API_URL, '/').'/v1/media'] + $token;
+    }
+
+    /**
+     * An access token of the website's client for the logged user, with only $scope, or null
+     * when that is not configured. The API (and the media host) check a token only by finding
+     * it in oauth2_access, so the website issues it itself; it is kept in the session until
+     * shortly before it expires (as the database says), or until it is gone.
+     * Returns ['token' => …, 'expires_in' => seconds].
+     */
+    private static function siteToken(string $scope): ?array
+    {
         $client = intval(Config\STREAM_CLIENT_ID);
+        $key = self::SESSION_KEYS[$scope];
         if ($client <= 0 || Config\API_URL === '' || !isset($_SESSION['id'])) {
             return null;
         }
 
-        $saved = $_SESSION['stream_token'] ?? null;
+        $saved = $_SESSION[$key] ?? null;
         if (is_array($saved) && ($saved['user'] ?? 0) == $_SESSION['id']) {
             // what the API will see: the token may have gone (deleted, revoked) before the
             // session's idea of its expiry, and a dead token would be handed out until then
             $left = Db::query(
                 [
                     'SELECT EXTRACT(EPOCH FROM "created_at" + "expires_in" * INTERVAL \'1 second\' - timezone(\'utc\', now())) AS "left"
-                    FROM "oauth2_access" WHERE "access_token" = :token AND "client_id" = :client AND "user_id" = :me',
-                    [':token' => $saved['token'], ':client' => $client, ':me' => $_SESSION['id']],
+                    FROM "oauth2_access" WHERE "access_token" = :token AND "client_id" = :client AND "user_id" = :me AND "scope" = :scope',
+                    [':token' => $saved['token'], ':client' => $client, ':me' => $_SESSION['id'], ':scope' => $scope],
                 ],
                 Db::FETCH_OBJ
             );
@@ -134,7 +173,7 @@ class OAuth2
                         ':token' => $token,
                         ':expires' => self::STREAM_TOKEN_LIFETIME,
                         ':redirect' => $c->redirect_uri,
-                        ':scope' => self::STREAM_SCOPE,
+                        ':scope' => $scope,
                         ':me' => $_SESSION['id'],
                     ],
                 ],
@@ -143,30 +182,26 @@ class OAuth2
                 return null;
             }
             $saved = ['token' => $token, 'user' => $_SESSION['id'], 'expires' => time() + self::STREAM_TOKEN_LIFETIME];
-            $_SESSION['stream_token'] = $saved;
+            $_SESSION[$key] = $saved;
         }
 
-        // the token is not in the URL, that ends up in the logs: the page offers it as a
-        // subprotocol of the websocket, new WebSocket(url, ['nerdz', 'access_token.' + token])
-        return [
-            'url' => preg_replace('#^http#i', 'ws', rtrim(Config\API_URL, '/')).'/v1/stream/me/notifications',
-            'token' => $saved['token'],
-            'expires_in' => $saved['expires'] - time(),
-        ];
+        return ['token' => $saved['token'], 'expires_in' => $saved['expires'] - time()];
     }
 
-    // Revoke the token of the stream of this session (at logout).
+    // Revoke the website's tokens of this session, of the stream and of the media (at logout).
     public static function revokeStreamToken(): void
     {
-        if (!empty($_SESSION['stream_token']['token'])) {
-            Db::query(
-                [
-                    'DELETE FROM "oauth2_access" WHERE "access_token" = :token AND "client_id" = :client',
-                    [':token' => $_SESSION['stream_token']['token'], ':client' => intval(Config\STREAM_CLIENT_ID)],
-                ],
-                Db::NO_RETURN
-            );
+        foreach (self::SESSION_KEYS as $key) {
+            if (!empty($_SESSION[$key]['token'])) {
+                Db::query(
+                    [
+                        'DELETE FROM "oauth2_access" WHERE "access_token" = :token AND "client_id" = :client',
+                        [':token' => $_SESSION[$key]['token'], ':client' => intval(Config\STREAM_CLIENT_ID)],
+                    ],
+                    Db::NO_RETURN
+                );
+            }
+            unset($_SESSION[$key]);
         }
-        unset($_SESSION['stream_token']);
     }
 }

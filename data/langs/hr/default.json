@@ -177,6 +177,8 @@
     "OAUTH2_PROJECT_COMMENTS_WRITE" : "Potpore pristup za pisanje komentara u projektnim postove.",
     "OAUTH2_PROJECT_MESSAGES_READ" : "Potpore pročitati pristup porukama na projektima.",
     "OAUTH2_PROJECT_MESSAGES_WRITE" : "Potpore pristup za pisanje poruka na projektima.",
+    "OAUTH2_MEDIA_READ" : "Daje pristup za čitanje tvojih medija (učitanih slika i videozapisa).",
+    "OAUTH2_MEDIA_WRITE" : "Daje pristup za pisanje tvojih medija: učitavanje i brisanje slika i videozapisa. Ovaj opseg uključuje media:read.",
     "OFFLINE" : "Offline",
     "OLDER_NERDZ" : "Nerdz stariji",
     "ON" : "Pri",

@@ -177,6 +177,8 @@
     "OAUTH2_PROJECT_COMMENTS_WRITE" : "Concede acesso de gravação aos comentários em posts de projeto.",
     "OAUTH2_PROJECT_MESSAGES_READ" : "Concede acesso de leitura para mensagens em projetos.",
     "OAUTH2_PROJECT_MESSAGES_WRITE" : "Concede acesso de gravação para mensagens em projetos.",
+    "OAUTH2_MEDIA_READ" : "Concede acesso de leitura aos seus media (imagens e vídeos enviados).",
+    "OAUTH2_MEDIA_WRITE" : "Concede acesso de gravação aos seus media: enviar e apagar imagens e vídeos. Este escopo inclui media:read.",
     "OFFLINE" : "Offline",
     "OLDER_NERDZ" : "Nerdz mais velhos",
     "ON" : "O",

@@ -177,6 +177,8 @@
     "OAUTH2_PROJECT_COMMENTS_WRITE" : "Zuschüsse Schreibzugriff auf Kommentare in Projekt stellen.",
     "OAUTH2_PROJECT_MESSAGES_READ" : "Lesezugriff auf Nachrichten über Projekte gewährt.",
     "OAUTH2_PROJECT_MESSAGES_WRITE" : "Schreibzugriff auf Nachrichten über Projekte gewährt.",
+    "OAUTH2_MEDIA_READ" : "Gewährt Lesezugriff auf deine Medien (hochgeladene Bilder und Videos).",
+    "OAUTH2_MEDIA_WRITE" : "Gewährt Schreibzugriff auf deine Medien: Bilder und Videos hochladen und löschen. Dieser Bereich schließt media:read ein.",
     "OFFLINE" : "Offline",
     "OLDER_NERDZ" : "Ältere nerdz",
     "ON" : "Am",
