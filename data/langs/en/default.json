@@ -177,6 +177,8 @@
     "OAUTH2_PROJECT_COMMENTS_WRITE" : "Grants write access to comments in project posts.",
     "OAUTH2_PROJECT_MESSAGES_READ" : "Grants read access to messages on projects.",
     "OAUTH2_PROJECT_MESSAGES_WRITE" : "Grants write access to messages on projects.",
+    "OAUTH2_MEDIA_READ" : "Grants read access to your media (images and videos you uploaded).",
+    "OAUTH2_MEDIA_WRITE" : "Grants write access to your media: upload, and delete, images and videos. This scope includes media:read.",
     "OFFLINE" : "Offline",
     "OLDER_NERDZ" : "Older nerdz",
     "ON" : "On",

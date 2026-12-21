@@ -1,0 +1,33 @@
+<?php
+
+namespace NERDZ\Core\Tests;
+
+use NERDZ\Core\OAuth2;
+use PHPUnit\Framework\TestCase;
+
+final class OAuth2Test extends TestCase
+{
+    // the media host (nerdzeu/nerdz-media) accepts the tokens with media:write, the scope of
+    // the website's media token (OAuth2::mediaToken); the API knows it too (nerdz/config.go)
+    public function testMediaScope(): void
+    {
+        $this->assertSame('media:write', OAuth2::MEDIA_SCOPE);
+        $this->assertTrue(OAuth2::isValidScope(OAuth2::MEDIA_SCOPE));
+        $this->assertTrue(OAuth2::isValidScope('media:read'));
+        $this->assertSame(['OAUTH2_MEDIA_READ', 'OAUTH2_MEDIA_WRITE'], OAuth2::getScopes('media:read,write'));
+    }
+
+    // the application form describes every scope in every language
+    public function testEveryScopeDescribed(): void
+    {
+        foreach (glob(dirname(__DIR__).'/data/langs/*/default.json') ?: [] as $file) {
+            $lang = json_decode((string) file_get_contents($file), true);
+            $this->assertIsArray($lang, $file);
+            foreach (OAuth2::SCOPES as $scope) {
+                foreach (OAuth2::PERMISSIONS as $permission) {
+                    $this->assertArrayHasKey("OAUTH2_{$scope}_{$permission}", $lang, $file);
+                }
+            }
+        }
+    }
+}

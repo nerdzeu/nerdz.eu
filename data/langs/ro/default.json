@@ -177,6 +177,8 @@
     "OAUTH2_PROJECT_COMMENTS_WRITE" : "Granturi scrie acces la comentarii în proiect mesaje.",
     "OAUTH2_PROJECT_MESSAGES_READ" : "Acordă acces de citire la mesajele pe proiecte.",
     "OAUTH2_PROJECT_MESSAGES_WRITE" : "Acordă acces de scriere mesaje pe proiecte.",
+    "OAUTH2_MEDIA_READ" : "Acordă acces de citire la fișierele tale media (imagini și videoclipuri încărcate).",
+    "OAUTH2_MEDIA_WRITE" : "Acordă acces de scriere la fișierele tale media: încărcarea și ștergerea imaginilor și videoclipurilor. Acest domeniu include media:read.",
     "OFFLINE" : "OFF-Line",
     "OLDER_NERDZ" : "Nerdz mai vechi",
     "ON" : "In data de",

@@ -177,6 +177,8 @@
     "OAUTH2_PROJECT_COMMENTS_WRITE" : "Concete l'accesso in scrittura ai commenti nei post di progetto.",
     "OAUTH2_PROJECT_MESSAGES_READ" : "Concede l'accesso in lettura ai messaggi sui progetti.",
     "OAUTH2_PROJECT_MESSAGES_WRITE" : "Concede l'accesso in scrittura ai messaggi sui progetti.",
+    "OAUTH2_MEDIA_READ" : "Concede l'accesso in lettura ai tuoi media (immagini e video caricati).",
+    "OAUTH2_MEDIA_WRITE" : "Concede l'accesso in scrittura ai tuoi media: caricare ed eliminare immagini e video. Questo scope include media:read.",
     "OFFLINE" : "Non in linea",
     "OLDER_NERDZ" : "Nerdz più vecchi",
     "ON" : "Il",
