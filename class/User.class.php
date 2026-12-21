@@ -1247,21 +1247,33 @@ class User
         );
     }
 
-    public function UUID($id)
+    /**
+     * The proof, for the API, that the user approved this OAuth2 request on the authorize page:
+     * "<expires>.<mac>", mac the hex HMAC-SHA256, keyed with the user's password hash, of
+     * "<id>|<client_id>|<redirect_uri>|<scope>|<expires>". Bound to the request and valid for
+     * 10 minutes, so a leaked one (it travels in a URL) authorizes nothing else. The API checks
+     * it in oauth2.ValidAuthorizedCode (nerdz-api): keep the two in step.
+     */
+    public static function authorizedCode($id, string $clientId, string $redirectUri, string $scope, ?int $expires = null)
     {
         if (!($o = Db::query(
             [
-                "SELECT encode(digest(username || password || email, 'sha1'), 'hex') as sha1_sum FROM users WHERE counter = :id",
+                'SELECT password FROM users WHERE counter = :id',
                 [
                     ':id' => $id,
                 ],
             ],
             Db::FETCH_OBJ
-        ))) {
+        )) || !is_string($o->password) || $o->password === '') {
             return false;
         }
 
-        return $o->sha1_sum;
+        return static::signAuthorizedCode((int) $id, $o->password, $clientId, $redirectUri, $scope, $expires ?? time() + 600);
+    }
+
+    public static function signAuthorizedCode(int $id, string $passwordHash, string $clientId, string $redirectUri, string $scope, int $expires): string
+    {
+        return $expires.'.'.hash_hmac('sha256', "{$id}|{$clientId}|{$redirectUri}|{$scope}|{$expires}", $passwordHash);
     }
 
     public function getEmail($id)
