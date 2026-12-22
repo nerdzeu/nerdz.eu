@@ -56,6 +56,9 @@ final class MarkdownTest extends TestCase
             'embed, quote in the id' => ['https://www.youtube.com/watch?v=a"onload="alert(1)'],
             'embed, unknown site' => ['https://evil.example/watch?v=x'],
             'embed, lookalike host' => ['https://www.youtube.com.evil.example/watch?v=abc'],
+            'media video, quote in the id' => ['https://i.nerdz.test/ab"c1234.webm'],
+            'media video, lookalike host' => ['https://i.nerdz.test.evil.example/abc1234.webm'],
+            'media video, more path' => ['https://i.nerdz.test/abc1234.webm/x" onload="alert(1)'],
             'table' => ["|<script>alert(1)</script>|\n|-|\n|x|"],
             'entities' => ['&lt;script&gt;alert(1)&lt;/script&gt; &#60;script&#62;'],
             'nesting' => [str_repeat('> ', 500).'<script>alert(1)</script>'],
@@ -135,6 +138,31 @@ final class MarkdownTest extends TestCase
         $other = 'https://e.com/N.png';
         $this->assertStringNotContainsString('src="'.$other.'"', Markdown::render("![N]({$other})"));
         $this->assertStringNotContainsString('src="https://evil'.Site::STATIC_HOST, Markdown::render('![N](https://evil'.Site::STATIC_HOST.'/x.png)'));
+    }
+
+    public function testTheMediaHostIsServedAsItIs(): void
+    {
+        $image = Site::MEDIA_URL.'/aB3xK9q.webp';
+        $this->assertStringContainsString('src="'.$image.'"', Markdown::render("![x]({$image})"));
+        $this->assertStringContainsString('src="'.$image.'"', Markdown::render("![x]({$image})", true));
+        // the host only, not a lookalike
+        $this->assertStringNotContainsString('src="https://i.nerdz.test.evil.example/', Markdown::render('![x](https://i.nerdz.test.evil.example/a.webp)'));
+    }
+
+    public function testAVideoOfTheMediaHostIsPlayed(): void
+    {
+        $video = Site::MEDIA_URL.'/aB3xK9q.webm';
+        $html = Markdown::render("look:\n\n{$video}\n\nnice");
+        $this->assertStringContainsString('<video src="'.$video.'" poster="'.Site::MEDIA_URL.'/aB3xK9q.poster.webp" controls', $html);
+        // compact: its thumbnail, that N.yt turns into the player
+        $html = Markdown::render($video, true);
+        $this->assertStringContainsString('data-vid="aB3xK9q" data-host="nerdz" data-base="'.Site::MEDIA_URL.'"', $html);
+        $this->assertStringContainsString('src="'.Site::MEDIA_URL.'/aB3xK9q.thumb.webp"', $html);
+        // only a link alone on its line, to a file of the media host
+        $this->assertStringNotContainsString('<video', Markdown::render("see {$video}"));
+        foreach (['https://e.com/aB3xK9q.webm', Site::MEDIA_URL.'/aB3xK9.webm', Site::MEDIA_URL.'/aB3xK9q.webm?x', Site::MEDIA_URL.'/x/aB3xK9q.webm'] as $other) {
+            $this->assertStringNotContainsString('<video', Markdown::render($other), $other);
+        }
     }
 
     public function testMentionsAndTagsAreNotParsedInCode(): void

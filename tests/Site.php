@@ -15,6 +15,8 @@ final class Site
     public const string HOST = 'nerdz.test';
     public const string STATIC_HOST = 'static.nerdz.test';
     public const string MEDIA_HOST = 'media.nerdz.test';
+    // the files of the media host (nerdzeu/nerdz-media)
+    public const string MEDIA_URL = 'https://i.nerdz.test';
     public const string CAMO_KEY = 'camo-test-key';
 
     private static ?string $root = null;
@@ -54,6 +56,7 @@ final class Site
             'SITE_HOST' => self::HOST,
             'STATIC_HOST' => self::STATIC_HOST,
             'MEDIA_HOST' => self::MEDIA_HOST,
+            'MEDIA_URL' => self::MEDIA_URL,
             'MOBILE_HOST' => 'mobile.'.self::HOST,
             'CAMO_KEY' => self::CAMO_KEY,
         ], $overrides);

@@ -19,6 +19,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 namespace NERDZ\Core\Markdown;
 
+use NERDZ\Core\Media;
+
 /**
  * The sites whose links become embedded players: a link alone on its line, to one of
  * these, and nothing else. Each site is a regular expression that takes the id out of
@@ -51,6 +53,10 @@ final class Embeds
     public static function identify(string $url): ?array
     {
         $url = trim($url);
+        // the videos of the media host (Config\MEDIA_URL)
+        if (($id = Media::videoId($url)) !== null) {
+            return ['nerdz', $id];
+        }
         foreach (self::SITES as $kind => $regex) {
             if (preg_match($regex, $url, $m)) {
                 // spotify and deezer: the type and the id
@@ -75,6 +81,7 @@ final class Embeds
             'spotify' => 'https://open.spotify.com/'.$id,
             'soundcloud' => 'https://soundcloud.com/'.$id,
             'deezer' => 'https://www.deezer.com/'.$id,
+            'nerdz' => Media::url().'/'.$id.'.webm',
             default => throw new \InvalidArgumentException('Unknown site '.$kind),
         };
     }
@@ -107,6 +114,20 @@ final class Embeds
                 return '<iframe src="https://www.deezer.com/plugins/player?height='.$height.'&amp;type='.$type.($type === 'track' ? 's' : '').'&amp;id='.$num.'" width="100%" height="'.$height.'" scrolling="no" frameborder="no"></iframe>';
         }
 
+        // the videos of the media host: a player of the browser, with the poster of the video; in
+        // the compact form its thumbnail, that N.yt turns into the player
+        if ($kind === 'nerdz') {
+            $base = $e(Media::url());
+            if ($truncate) {
+                return '<a class="yt_frame" data-vid="'.$id.'" data-host="nerdz" data-base="'.$base.'">'.
+                    '<span>'.$e($videoLabel).'</span>'.
+                    '<img src="'.$base.'/'.$id.'.thumb.webp" alt="" width="130" height="130" style="float:left;margin-right:4px;object-fit:cover" />'.
+                    '</a>';
+            }
+
+            return '<div style="width:100%; text-align:center">'.self::nerdzVideo($base, $id).'</div>';
+        }
+
         // the videos
         if ($truncate) {
             [$thumb, $height, $onload] = match ($kind) {
@@ -134,5 +155,12 @@ final class Embeds
         };
 
         return '<div style="width:100%; text-align:center">'.$player.'</div>';
+    }
+
+    /** The player of a video of the media host; $base is the escaped Media::url(). */
+    private static function nerdzVideo(string $base, string $id): string
+    {
+        return '<video src="'.$base.'/'.$id.'.webm" poster="'.$base.'/'.$id.'.poster.webp" controls playsinline preload="none"'.
+            ' style="max-width:100%; max-height:80vh"></video>';
     }
 }

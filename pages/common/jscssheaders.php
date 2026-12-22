@@ -128,6 +128,8 @@ echo $tracking;
 ?>
 <script>
 N.static = <?=json_encode($headers['js']['staticData'] ?? [], JSON_HEX_TAG)?>;
+/* the uploads of images and videos: the forms the templates build in JS show their button */
+N.mediaEnabled = <?=json_encode($user->isLogged() && NERDZ\Core\Media::enabled())?>;
 /* the session's CSRF token, sent with every AJAX request to this site */
 (function (tok) {
     $.ajaxPrefilter(function (options, original, xhr) {

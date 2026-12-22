@@ -33,6 +33,7 @@ const AWS_SECRET_ACCESS_KEY = '';
 const TRUSTED_PROXIES = [];
 const API_URL = '';
 const STREAM_CLIENT_ID = 0;
+const MEDIA_URL = '';
 const SITE_SCHEME = 'https';
 const USERS_NEWS = 0;
 const DELETED_USERS = 0;

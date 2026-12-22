@@ -23,5 +23,6 @@
     "MEDIA_HOST": "media.example.com",
     "TRUSTED_PROXIES": [],
     "API_URL": "https://api.example.com",
-    "STREAM_CLIENT_ID": 0
+    "STREAM_CLIENT_ID": 0,
+    "MEDIA_URL": "https://i.example.com"
 }

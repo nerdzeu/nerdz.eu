@@ -35,6 +35,13 @@ function N() /* THE FATHER of God (class/object/function)*/
             case "imgur":
                 iframe = '<video src="https://i.imgur.com/'+vid+'.webm" controls autoplay></video>';
             break;
+            case "nerdz":
+                // a video of the media host: its address is the page's (Config MEDIA_URL), the id letters and digits
+                var base = String (a.attr ("data-base") || '');
+                if (!/^https?:\/\/[a-z0-9.:-]+$/i.test (base) || !/^[0-9a-z]{7}$/i.test (vid))
+                    return;
+                iframe = '<video src="'+base+'/'+vid+'.webm" poster="'+base+'/'+vid+'.poster.webp" controls autoplay playsinline style="max-width:100%; max-height:80vh"></video>';
+            break;
         }
         a.html ('<div style="width:100%; text-align:center"><br />'+iframe+'</div>');
         a.css ('cursor','default');
@@ -1802,3 +1809,438 @@ $(document).ready(function() {
         }
     });
 });
+
+
+/*
+ * The media host (nerdzeu/nerdz-media): the user's images and videos, uploaded to its API with a
+ * token the website issues (pages/media/token.json.php: it can only upload, list and delete the
+ * user's own media), and served by Config MEDIA_URL. The templates only place the controls:
+ *
+ * - a button .media-upload uploads into the textarea of data-refto (a selector), or else into
+ *   the textarea of its form, and puts the file in the message: an image as Markdown, a video
+ *   as its link alone on its line (the site embeds it). Files dropped on that textarea, or
+ *   pasted in it, are uploaded too;
+ * - #media-manager is the page of the user's media (media.php): it lists them in its
+ *   .media-grid, newest first (.media-more loads the older ones), and a .media-upload in it, or
+ *   the files dropped on it, add new ones.
+ *
+ * The strings are the template's (N.getLangData), English when the template has not got them.
+ */
+N.media = new (function() {
+    var self = this, token = null, waiting = [];
+
+    // whether the user can upload (pages/common/jscssheaders.php): the forms built in JS show the
+    // button only then, the ones of the templates have {if="$media_b"}
+    this.enabled = function() {
+        return window.N.mediaEnabled === true;
+    };
+
+    var lang = function (key, english) {
+        var l = N.getLangData();
+        return typeof l[key] === 'string' && l[key] !== '' ? l[key] : english;
+    };
+    this.lang = lang;
+
+    // the address of the media host and a token, until a minute before it expires; fresh: a new one
+    this.token = function (done, fresh) {
+        if (!fresh && token && token.until > Date.now())
+            return done (token);
+        waiting.push (done);
+        if (waiting.length > 1)
+            return;
+        $.ajax ({ type: 'POST', url: '/pages/media/token.json.php', dataType: 'json' }).always (function (d) {
+            var m = d && d.status === 'ok' ? d.message : null, t = null;
+            if (m && m.url && m.token) {
+                t = token = {
+                    url: m.url, token: m.token, until: Date.now() + Math.max (0, (m.expires_in || 0) - 60) * 1000,
+                    maxImage: (m.max_image_mb || 20) * 1048576, maxVideo: (m.max_video_mb || 100) * 1048576
+                };
+            }
+            var w = waiting;
+            waiting = [];
+            $.each (w, function (i, f) { f (t, d); });
+        });
+    };
+
+    // a request to the media host: done (error message or null, data). An expired token (401)
+    // is renewed once.
+    this.request = function (method, path, body, done, progress, renewed) {
+        self.token (function (t, d) {
+            if (!t)
+                return done (d && d.message === 'disabled' ? lang ('MEDIA_DISABLED', 'The upload of media is not available') : lang ('ERROR', 'Error'));
+            var xhr = new XMLHttpRequest();
+            xhr.open (method, t.url + path);
+            xhr.setRequestHeader ('Authorization', 'Bearer ' + t.token);
+            if (progress && xhr.upload)
+                xhr.upload.onprogress = function (e) {
+                    if (e.lengthComputable)
+                        progress (e.loaded / e.total);
+                };
+            xhr.onload = function() {
+                var r = null;
+                try { r = JSON.parse (xhr.responseText); } catch (e) { r = null; }
+                if (xhr.status === 401 && !renewed) {
+                    token = null;
+                    return self.request (method, path, body, done, progress, true);
+                }
+                if (!r || !r.success)
+                    return done ((r && r.humanMessage) || lang ('ERROR', 'Error') + ' (' + xhr.status + ')');
+                done (null, r.data);
+            };
+            xhr.onerror = function() { done (lang ('ERROR', 'Error')); };
+            xhr.send (body || null);
+        }, renewed);
+    };
+
+    // uploads file: progress (fraction sent) while it is sent, processing() while a video is
+    // converted; done (error, media) once it is ready
+    this.upload = function (file, progress, processing, done) {
+        self.token (function (t) {
+            if (t) {
+                var video = /^video\//.test (file.type || ''), max = video ? t.maxVideo : t.maxImage;
+                if (file.size > max)
+                    return done (file.name + ': ' + lang ('MEDIA_TOO_LARGE', 'too large') + ' (max ' + Math.round (max / 1048576) + ' MB)');
+            }
+            var fd = new FormData();
+            fd.append ('file', file);
+            self.request ('POST', '', fd, function (err, m) {
+                if (err)
+                    return done (err);
+                if (m.status !== 'processing')
+                    return done (null, m);
+                if (processing)
+                    processing (m);
+                self.wait (m.id, done);
+            }, progress);
+        });
+    };
+
+    // done (error, media) once the video id is converted
+    this.wait = function (id, done) {
+        var poll = function() {
+            self.request ('GET', '/' + encodeURIComponent (id), null, function (err, m) {
+                if (err)
+                    return done (err);
+                if (m.status === 'processing')
+                    return setTimeout (poll, 3000);
+                if (m.status !== 'ready')
+                    return done (m.error || lang ('ERROR', 'Error'));
+                done (null, m);
+            });
+        };
+        setTimeout (poll, 2000);
+    };
+
+    this.list = function (older, done) {
+        self.request ('GET', '?n=24' + (older ? '&older=' + encodeURIComponent (older) : ''), null, done);
+    };
+
+    this.remove = function (id, done) {
+        self.request ('DELETE', '/' + encodeURIComponent (id), null, done);
+    };
+
+    // what a message says to show m: an image in Markdown, a video as its link (an embed)
+    this.markdown = function (m) {
+        return m.type === 'video' ? m.url : '![](' + m.url + ')';
+    };
+
+    // puts text in the textarea at the caret, as a paragraph of its own (a video's link must be
+    // alone on its line to be embedded)
+    this.insert = function ($ta, text) {
+        var el = $ta[0], v = el.value,
+            s = typeof el.selectionStart === 'number' ? el.selectionStart : v.length,
+            e = typeof el.selectionEnd === 'number' ? el.selectionEnd : s,
+            before = v.slice (0, s).replace (/[ \t]+$/, ''), after = v.slice (e).replace (/^[ \t]+/, ''),
+            pre = before === '' ? '' : (/\n\n$/.test (before) ? '' : (/\n$/.test (before) ? '\n' : '\n\n')),
+            post = after === '' ? '' : (/^\n\n/.test (after) ? '' : (/^\n/.test (after) ? '\n' : '\n\n'));
+        el.value = before + pre + text + post + after;
+        var pos = (before + pre + text).length;
+        if (el.setSelectionRange)
+            el.setSelectionRange (pos, pos);
+        $ta.trigger ('input').trigger ('focus');
+    };
+
+    // uploads the files one after the other: each (error, media) for each, end() at the end;
+    // status (text) says what is happening, '' when done
+    this.uploadAll = function (files, status, each, end) {
+        var list = $.makeArray (files), n = list.length, i = 0;
+        var next = function() {
+            if (i >= n) {
+                status ('');
+                return end && end();
+            }
+            var file = list[i++], label = (n > 1 ? i + '/' + n + ' ' : '');
+            status (label + lang ('UPLOADING', 'Uploading') + '…');
+            self.upload (file, function (p) {
+                status (label + lang ('UPLOADING', 'Uploading') + ' ' + Math.round (p * 100) + '%');
+            }, function() {
+                status (label + lang ('PROCESSING', 'Processing the video') + '…');
+            }, function (err, m) {
+                each (err, m, file);
+                next();
+            });
+        };
+        next();
+    };
+
+    // a file picker: done (files)
+    this.pick = function (multiple, done) {
+        var $in = $('<input type="file" accept="image/*,video/*" hidden>');
+        if (multiple)
+            $in.attr ('multiple', 'multiple');
+        $in.on ('change', function() {
+            if (this.files && this.files.length)
+                done (this.files);
+            $in.remove();
+        });
+        $('body').append ($in);
+        $in.trigger ('click');
+    };
+
+    // the images and videos of a drop or a paste (a screenshot in the clipboard is one), or null
+    var filesOf = function (e) {
+        var o = e.originalEvent || e,
+            dt = o.dataTransfer || o.clipboardData, files = [];
+        if (!dt)
+            return null;
+        if (dt.files && dt.files.length)
+            files = $.makeArray (dt.files);
+        else if (dt.items) // some browsers put what is pasted only in the items
+            $.each ($.makeArray (dt.items), function (i, it) {
+                var f = it.kind === 'file' && it.getAsFile ? it.getAsFile() : null;
+                if (f)
+                    files.push (f);
+            });
+        files = $.grep (files, function (f) { return /^(image|video)\//.test (f.type || ''); });
+        return files.length ? files : null;
+    };
+    this.filesOf = filesOf;
+
+    // the editor of a .media-upload button
+    var editorOf = function ($btn) {
+        var ref = $btn.attr ('data-refto');
+        var $ta = ref ? $(ref) : $btn.closest ('form').find ('textarea').first();
+        return $ta.length ? $ta.first() : null;
+    };
+
+    // uploads into the editor, as GitLab does: at the caret a placeholder for every file at once,
+    // ![Uploading name… (n)](), that becomes the file's Markdown when it is ready (or goes away, the
+    // error in the form's .error). The button says how it goes; the user can keep writing.
+    var placeholders = 0;
+    var toEditor = function ($btn, $ta, files) {
+        var label = $btn.data ('media-label') || $btn.text(),
+            // where the form shows its errors (the templates' own): else an alert
+            $err = $ta.closest ('form').find ('.error, #pmessage, #res, #errore').first(),
+            showError = function (err) {
+                if ($err.length)
+                    $err.text (err);
+                else
+                    window.alert (err);
+            },
+            list = $.makeArray (files), marks = [];
+        $btn.data ('media-label', label);
+        $btn.data ('media-busy', ($btn.data ('media-busy') || 0) + 1).prop ('disabled', true);
+        if ($err.length)
+            $err.text ('');
+        $.each (list, function (i, f) {
+            // the name is the user's: no brackets nor newlines, that would break the Markdown
+            var name = String (f.name || 'file').replace (/[\[\]()\r\n]/g, '').slice (0, 60) || 'file',
+                mark = '![' + lang ('UPLOADING', 'Uploading') + ' ' + name + '… (' + (++placeholders) + ')]()';
+            marks.push (mark);
+            self.insert ($ta, mark);
+        });
+        var i = 0, replace = function (mark, text) {
+            var v = $ta.val(), at = v.indexOf (mark);
+            if (at < 0)
+                return; // the user deleted it: nothing to put back
+            var el = $ta[0], caret = el.selectionStart, end = at + mark.length;
+            if (text === '') { // its paragraph too
+                if (v.slice (end, end + 2) === '\n\n')
+                    end += 2;
+                else if (at >= 2 && v.slice (at - 2, at) === '\n\n')
+                    at -= 2;
+            }
+            $ta.val (v.slice (0, at) + text + v.slice (end));
+            // the caret stays where the user is
+            if (typeof caret === 'number' && el.setSelectionRange) {
+                var pos = caret > at ? caret + text.length - (end - at) : caret;
+                el.setSelectionRange (pos, pos);
+            }
+            $ta.trigger ('input');
+        };
+        self.uploadAll (list, function (text) {
+            $btn.text (text === '' ? label : text);
+        }, function (err, m) {
+            var mark = marks[i++];
+            if (err) {
+                showError (err);
+                replace (mark, '');
+            } else
+                replace (mark, self.markdown (m));
+        }, function() {
+            var busy = $btn.data ('media-busy') - 1;
+            $btn.data ('media-busy', busy);
+            if (!busy)
+                $btn.prop ('disabled', false).text (label);
+        });
+    };
+
+    $(document).on ('click.nerdzmedia', '.media-upload', function (e) {
+        e.preventDefault();
+        var $btn = $(this);
+        if ($btn.closest ('#media-manager').length)
+            return self.pick (true, function (files) { manager.add (files); });
+        var $ta = editorOf ($btn);
+        if ($ta)
+            self.pick (true, function (files) { toEditor ($btn, $ta, files); });
+    });
+
+    // files dropped on, or pasted in, an editor that has a .media-upload button
+    $(document).on ('dragover.nerdzmedia', 'textarea', function (e) {
+        var o = e.originalEvent;
+        if (o && o.dataTransfer && $.inArray ('Files', $.makeArray (o.dataTransfer.types)) >= 0 && buttonOf ($(this)))
+            e.preventDefault();
+    }).on ('drop.nerdzmedia paste.nerdzmedia', 'textarea', function (e) {
+        var files = filesOf (e), $btn = files ? buttonOf ($(this)) : null;
+        if (!$btn)
+            return;
+        e.preventDefault();
+        toEditor ($btn, $(this), files);
+    });
+
+    var buttonOf = function ($ta) {
+        var $btn = $ta.closest ('form').find ('.media-upload').first();
+        if (!$btn.length && $ta.attr ('id'))
+            $btn = $('.media-upload[data-refto="#' + $ta.attr ('id') + '"]').first();
+        return $btn.length ? $btn : null;
+    };
+
+    // the page of the user's media
+    var manager = new (function() {
+        var m = this, $root = null, oldest = null;
+
+        var size = function (b) {
+            return b >= 1048576 ? (b / 1048576).toFixed (1) + ' MB' : Math.max (1, Math.round (b / 1024)) + ' KB';
+        };
+        var duration = function (s) {
+            s = Math.round (s || 0);
+            return Math.floor (s / 60) + ':' + ('0' + (s % 60)).slice (-2);
+        };
+
+        // the item of a file: built from the API's fields, never as HTML
+        this.item = function (f) {
+            var $li = $('<li class="media-item">').attr ('data-id', f.id).addClass ('media-' + f.type).addClass ('media-' + f.status),
+                $thumb = $('<a class="media-thumb" target="_blank" rel="noopener">'),
+                $meta = $('<div class="media-meta">'),
+                $actions = $('<div class="media-actions">');
+            if (f.status === 'ready') {
+                $thumb.attr ('href', f.url).append ($('<img alt="" loading="lazy" width="200" height="200">').attr ('src', f.thumbnail));
+                if (f.type === 'video')
+                    $thumb.append ($('<span class="media-badge">').text (duration (f.duration)));
+                $meta.append ($('<span>').text (f.width + '×' + f.height + ' · ' + size (f.size)));
+                $actions.append ($('<button type="button" class="linkbtn media-copy">').text (lang ('COPY_LINK', 'Copy link')));
+            } else {
+                $thumb.append ($('<span class="media-state">').text (f.status === 'processing'
+                    ? lang ('PROCESSING', 'Processing the video') + '…' : (f.error || lang ('ERROR', 'Error'))));
+            }
+            $meta.append ($('<time>').attr ('datetime', f.created_at).text (new Date (f.created_at).toLocaleString()));
+            $actions.append ($('<button type="button" class="linkbtn media-delete">').text (lang ('DELETE', 'Delete')));
+            return $li.data ('media', f).append ($thumb, $meta, $actions);
+        };
+
+        var status = function (text, error) {
+            $root.find ('.media-status').first().toggleClass ('error', !!error).text (text);
+        };
+        var empty = function() {
+            $root.find ('.media-empty').prop ('hidden', $root.find ('.media-item').length > 0);
+        };
+
+        this.more = function() {
+            var $more = $root.find ('.media-more').prop ('disabled', true);
+            self.list (oldest, function (err, files) {
+                $more.prop ('disabled', false);
+                if (err)
+                    return status (err, true);
+                var $grid = $root.find ('.media-grid');
+                $.each (files, function (i, f) {
+                    $grid.append (m.item (f));
+                    if (f.status === 'processing')
+                        m.watch (f.id);
+                });
+                if (files.length)
+                    oldest = files[files.length - 1].id;
+                $more.prop ('hidden', files.length < 24);
+                empty();
+            });
+        };
+
+        this.watch = function (id) {
+            self.wait (id, function (err, f) {
+                var $li = $root.find ('.media-item').filter (function() { return $(this).attr ('data-id') === id; });
+                if ($li.length)
+                    $li.replaceWith (f ? m.item (f) : m.item ($.extend ({}, $li.data ('media'), { status: 'failed', error: err })));
+            });
+        };
+
+        this.add = function (files) {
+            self.uploadAll (files, function (text) { status (text); }, function (err, f, file) {
+                if (err)
+                    return status (err, true);
+                $root.find ('.media-grid').prepend (m.item (f));
+                empty();
+            });
+        };
+
+        this.start = function ($r) {
+            $root = $r;
+            $root.on ('click', '.media-more', function() { m.more(); });
+            $root.on ('click', '.media-copy', function() {
+                var f = $(this).closest ('.media-item').data ('media'), $b = $(this),
+                    text = f.url;
+                var done = function() {
+                    $b.text (lang ('COPIED', 'Copied'));
+                    setTimeout (function() { $b.text (lang ('COPY_LINK', 'Copy link')); }, 1500);
+                };
+                if (navigator.clipboard && navigator.clipboard.writeText)
+                    navigator.clipboard.writeText (text).then (done, function() { window.prompt ('', text); });
+                else
+                    window.prompt ('', text);
+            });
+            $root.on ('click', '.media-delete', function() {
+                var $li = $(this).closest ('.media-item');
+                if (!window.confirm (lang ('ARE_YOU_SURE', 'Are you sure?')))
+                    return;
+                $li.addClass ('media-deleting');
+                self.remove ($li.attr ('data-id'), function (err) {
+                    $li.removeClass ('media-deleting');
+                    if (err)
+                        return status (err, true);
+                    $li.remove();
+                    empty();
+                });
+            });
+            $root.on ('dragover', function (e) {
+                var o = e.originalEvent;
+                if (o && o.dataTransfer && $.inArray ('Files', $.makeArray (o.dataTransfer.types)) >= 0) {
+                    e.preventDefault();
+                    $root.addClass ('media-dragging');
+                }
+            }).on ('dragleave drop', function() {
+                $root.removeClass ('media-dragging');
+            }).on ('drop', function (e) {
+                var files = filesOf (e);
+                if (files) {
+                    e.preventDefault();
+                    m.add (files);
+                }
+            });
+            m.more();
+        };
+    })();
+
+    $(function() {
+        var $root = $('#media-manager');
+        if ($root.length)
+            manager.start ($root);
+    });
+})();
