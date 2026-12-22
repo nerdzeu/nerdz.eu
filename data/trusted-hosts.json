@@ -3,10 +3,6 @@
 */
 [
     {
-        "regex": "#^media\\.nerdz\\.eu$#i",
-        "name": "NERDZCrush"
-    },
-    {
         "regex": "#^(www\\.)?(i\\.)?imgur\\.com$#i",
         "name": "imgur"
     },
