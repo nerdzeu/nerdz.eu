@@ -18,6 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
+use NERDZ\Core\Media;
 use NERDZ\Core\OAuth2;
 use NERDZ\Core\Security;
 use NERDZ\Core\User;
@@ -43,4 +44,5 @@ if ($media === null) {
     die(Utils::JSONResponse('error', 'disabled'));
 }
 
-die(Utils::JSONResponse('ok', $media));
+// the limits of the media host: the page refuses a larger file before sending it
+die(Utils::JSONResponse('ok', $media + ['max_image_mb' => Media::MAX_IMAGE_MB, 'max_video_mb' => Media::MAX_VIDEO_MB]));

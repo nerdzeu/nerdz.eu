@@ -67,6 +67,10 @@ class Config
             // the OAuth2 client of the website's own tokens for the live notifications of the API
             // (OAuth2::streamToken): 0 keeps the notifications on polling
             'STREAM_CLIENT_ID' => 0,
+            // where the media host (nerdzeu/nerdz-media) serves the files, like https://i.nerdz.eu:
+            // its images are shown as they are (no camo), its videos are played. Empty: no media
+            // (the uploads need API_URL and STREAM_CLIENT_ID too, for the token: OAuth2::mediaToken)
+            'MEDIA_URL' => '',
             // https in production; http only for a local development stack
             'SITE_SCHEME' => 'https',
         ];

@@ -31,7 +31,10 @@ $func = function () use ($user) {
         $commonvars['myusername_n'] = NERDZ\Core\User::getUsername();
         $commonvars['myusername4link_n'] = \NERDZ\Core\Utils::userLink($commonvars['myusername_n']);
         $commonvars['mygravatarurl_n'] = $user->getGravatar($_SESSION['id']);
+        // the uploads of images and videos (nerdzeu/nerdz-media): the templates show their buttons
+        $commonvars['media_b'] = NERDZ\Core\Media::enabled();
     } else {
+        $commonvars['media_b'] = false;
         $commonvars['logged_b'] = false;
         $commonvars['myusername_n'] = $commonvars['myusername4link_n'] = $commonvars['mygravatarurl_n'] = '';
     }
