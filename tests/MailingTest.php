@@ -2,6 +2,7 @@
 
 namespace NERDZ\Core\Tests;
 
+use NERDZ\Core\Mailer;
 use NERDZ\Core\Mailing;
 use PHPUnit\Framework\TestCase;
 
@@ -65,5 +66,12 @@ final class MailingTest extends TestCase
             'List-Unsubscribe' => '<https://'.Site::HOST.'/pages/unsubscribe.json.php?tok='.$token.'&id=3>',
             'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click',
         ], Mailing::headers(3, $token));
+    }
+
+    public function testWithNoSenderOfTheirOwnTheMailingsUseTheOneOfTheSite(): void
+    {
+        // the test config.json has SES_FROM_ADDRESS and SES_REGION, not SES_MAILING_*
+        $this->assertSame('NERDZ <noreply@example.com> from eu-central-1', new Mailer(mailings: true)->sender());
+        $this->assertSame(new Mailer()->sender(), new Mailer(mailings: true)->sender());
     }
 }

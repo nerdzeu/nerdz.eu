@@ -11,6 +11,8 @@
     "CAPTCHA_LEVEL": 5,
     "SES_FROM_ADDRESS": "NERDZ <noreply@example.com>",
     "SES_REGION": "eu-central-1",
+    "SES_MAILING_FROM_ADDRESS": "",
+    "SES_MAILING_REGION": "",
     "AWS_ACCESS_KEY_ID": "",
     "AWS_SECRET_ACCESS_KEY": "",
     "SITE_NAME": "NERDZ TEST",
