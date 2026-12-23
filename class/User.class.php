@@ -59,6 +59,9 @@ class User
 
         $this->tpl = new RainTPL();
         $this->tpl->configure('tpl_dir', "{$_SERVER['DOCUMENT_ROOT']}/tpl/{$_SESSION['template']}/");
+        // what production runs (version_n, commit_n, ...), on every page: the side menus show it
+        // too, where an infinite scroll keeps the footer out of reach
+        $this->tpl->assign(Changelog::templateValues());
 
         $this->tpl_no = $this->tpl->getActualTemplateNumber();
         $this->templateConfig = new TemplateConfig($this);

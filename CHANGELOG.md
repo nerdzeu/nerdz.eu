@@ -10,6 +10,16 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+### Italiano
+
+- La versione e il commit in esecuzione si vedono anche nelle colonne laterali della home,
+  della ricerca e dei profili, dove lo scroll infinito nasconde il footer.
+
+### English
+
+- The version and the commit that run show in the side columns of the home, the search and
+  the profiles too, where the infinite scroll hides the footer.
+
 ## 1.0.0 - 2026-12-23
 
 ### Italiano
