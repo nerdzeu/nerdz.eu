@@ -22,6 +22,7 @@ use NERDZ\Core\Config;
 use NERDZ\Core\EmailVerification;
 use NERDZ\Core\IpUtils;
 use NERDZ\Core\Mailer;
+use NERDZ\Core\Mailing;
 use NERDZ\Core\User;
 use NERDZ\Core\Db;
 
@@ -112,6 +113,14 @@ if ($ret != Db::NO_ERRSTR) {
 if ($updatedPassword) {
     if (!$user->login(User::getUsername(), $userData['password'], isset($_COOKIE['nerdz_u']), $_SESSION['mark_offline'])) {
         die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': Login'));
+    }
+}
+
+// the announcements by email (Mailing): the templates whose form has the checkbox send
+// "announcements_field" too, since an unchecked checkbox sends nothing
+if (isset($_POST['announcements_field'])) {
+    if (!Mailing::subscribe((int) $_SESSION['id'], isset($_POST['announcements']))) {
+        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
     }
 }
 

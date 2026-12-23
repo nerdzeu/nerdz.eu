@@ -25,7 +25,7 @@ use Aws\Exception\AwsException;
 use Aws\SesV2\SesV2Client;
 
 /**
- * Sends plain-text emails through Amazon SES (API v2).
+ * Sends emails through Amazon SES (API v2): plain text, or plain text and HTML.
  *
  * With no sender address (SES_FROM_ADDRESS empty: local development) it runs
  * in console mode: every email goes to the PHP error log instead of being sent,
@@ -58,6 +58,12 @@ class Mailer
         $this->client = new SesV2Client($options);
     }
 
+    /** Whether the emails are only written to the error log (no SES_FROM_ADDRESS). */
+    public function consoleMode(): bool
+    {
+        return $this->client === null;
+    }
+
     /**
      * Sends a plain-text UTF-8 email to one address.
      *
@@ -66,37 +72,90 @@ class Mailer
      */
     public function send(string $to, string $subject, string $body): bool
     {
-        if ($this->client === null) {
-            error_log("email (console mode) to={$to} subject=\"{$subject}\"\n{$body}");
+        return $this->deliver($to, $subject, $body)['ok'];
+    }
 
-            return true;
+    /**
+     * Sends a UTF-8 email to one address: $text, and $html as its alternative when given.
+     *
+     * @param array<string, string> $headers more headers (name => value), such as List-Unsubscribe
+     *
+     * @return array{ok: bool, id: ?string, code: ?string, error: ?string} "ok": whether SES
+     *         accepted it (or it was logged, in console mode); "id": the id SES gave the message;
+     *         "code": the error of SES (TooManyRequestsException, SendingPausedException, ...), null
+     *         when the request never reached SES (no credentials, network); "error": why it failed
+     */
+    public function deliver(string $to, string $subject, string $text, ?string $html = null, array $headers = []): array
+    {
+        if ($this->client === null) {
+            $extra = '';
+            foreach ($headers as $name => $value) {
+                $extra .= "\n{$name}: {$value}";
+            }
+            error_log("email (console mode) to={$to} subject=\"{$subject}\"{$extra}\n{$text}");
+
+            return ['ok' => true, 'id' => null, 'code' => null, 'error' => null];
+        }
+
+        $body = ['Text' => ['Data' => $text, 'Charset' => 'UTF-8']];
+        if ($html !== null) {
+            $body['Html'] = ['Data' => $html, 'Charset' => 'UTF-8'];
+        }
+        $simple = [
+            'Subject' => ['Data' => $subject, 'Charset' => 'UTF-8'],
+            'Body' => $body,
+        ];
+        if ($headers !== []) {
+            $simple['Headers'] = [];
+            foreach ($headers as $name => $value) {
+                $simple['Headers'][] = ['Name' => $name, 'Value' => $value];
+            }
         }
 
         try {
-            $this->client->sendEmail([
+            $result = $this->client->sendEmail([
                 'FromEmailAddress' => Config\SES_FROM_ADDRESS,
                 'Destination' => ['ToAddresses' => [$to]],
-                'Content' => [
-                    'Simple' => [
-                        'Subject' => ['Data' => $subject, 'Charset' => 'UTF-8'],
-                        'Body' => [
-                            'Text' => ['Data' => $body, 'Charset' => 'UTF-8'],
-                        ],
-                    ],
-                ],
+                'Content' => ['Simple' => $simple],
             ]);
 
-            return true;
+            return ['ok' => true, 'id' => (string) $result->get('MessageId'), 'code' => null, 'error' => null];
         } catch (AwsException $e) {
             // refused by SES: unverified sender, suppressed recipient, quota, ...
-            error_log("SES: sending the email to {$to}: ".($e->getAwsErrorMessage() ?? $e->getMessage()));
+            $error = $e->getAwsErrorMessage() ?? $e->getMessage();
+            error_log("SES: sending the email to {$to}: {$error}");
 
-            return false;
+            return ['ok' => false, 'id' => null, 'code' => $e->getAwsErrorCode() ?? 'AwsException', 'error' => $error];
         } catch (\Exception $e) {
             // never reached SES: no credentials, network
-            error_log("SES: sending the email to {$to}: ".$e::class.': '.$e->getMessage());
+            $error = $e::class.': '.$e->getMessage();
+            error_log("SES: sending the email to {$to}: {$error}");
 
-            return false;
+            return ['ok' => false, 'id' => null, 'code' => null, 'error' => $error];
+        }
+    }
+
+    /**
+     * The SES account (GetAccount: it needs the permission ses:GetAccount): whether it can send
+     * to anyone (ProductionAccessEnabled: out of the sandbox), its quota (SendQuota:
+     * Max24HourSend, MaxSendRate, SentLast24Hours), whether sending is enabled and the reasons of
+     * the account-level suppression list (SuppressionAttributes.SuppressedReasons).
+     *
+     * @return array<string, mixed> the answer of SES
+     *
+     * @throws \RuntimeException in console mode, or when SES didn't answer
+     */
+    public function account(): array
+    {
+        if ($this->client === null) {
+            throw new \RuntimeException('console mode: SES_FROM_ADDRESS is empty');
+        }
+        try {
+            return $this->client->getAccount()->toArray();
+        } catch (\Exception $e) {
+            $error = $e instanceof AwsException ? ($e->getAwsErrorMessage() ?? $e->getMessage()) : $e::class.': '.$e->getMessage();
+
+            throw new \RuntimeException("SES GetAccount: {$error}", 0, $e);
         }
     }
 }

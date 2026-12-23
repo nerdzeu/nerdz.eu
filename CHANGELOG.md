@@ -16,6 +16,9 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
   della ricerca e dei profili, dove lo scroll infinito nasconde il footer.
 - Un tag `[quote=…|u]` scritto dentro del codice (tra backtick o in un blocco) resta com'è,
   invece di diventare la citazione del commento.
+- Ogni tanto arriveranno via email gli annunci di NERDZ. Ogni email ha il link per non
+  riceverli più, e nelle preferenze dell'account (**Annunci via email**) puoi disattivarli o
+  riattivarli.
 
 ### English
 
@@ -23,6 +26,9 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
   the profiles too, where the infinite scroll hides the footer.
 - A `[quote=…|u]` tag written in code (between backticks or in a block) stays as it is, instead
   of becoming the quote of the comment.
+- NERDZ announcements will now and then arrive by email. Every email has a link to stop
+  receiving them, and in the account preferences (**Announcements by email**) you can turn them
+  off or on again.
 
 ## 1.0.0 - 2026-12-23
 

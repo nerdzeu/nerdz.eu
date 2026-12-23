@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
 use NERDZ\Core\Db;
+use NERDZ\Core\Mailing;
 
 $user = new NERDZ\Core\User();
 ob_start(\NERDZ\Core\Utils::minifyHTML(...));
@@ -46,6 +47,8 @@ $vals['year_n'] = $date[0];
 $vals['month_n'] = $date[1];
 $vals['day_n'] = $date[2];
 $vals['timezones_a'] = DateTimeZone::listIdentifiers();
+// the announcements of tools/mailing.php
+$vals['announcements_b'] = !Mailing::optedOut((int) $_SESSION['id']);
 
 $user->getTPL()->assign($vals);
 $user->getTPL()->draw('preferences/account');
