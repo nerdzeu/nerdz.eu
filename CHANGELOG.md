@@ -14,11 +14,15 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 - La versione e il commit in esecuzione si vedono anche nelle colonne laterali della home,
   della ricerca e dei profili, dove lo scroll infinito nasconde il footer.
+- Un tag `[quote=…|u]` scritto dentro del codice (tra backtick o in un blocco) resta com'è,
+  invece di diventare la citazione del commento.
 
 ### English
 
 - The version and the commit that run show in the side columns of the home, the search and
   the profiles too, where the infinite scroll hides the footer.
+- A `[quote=…|u]` tag written in code (between backticks or in a block) stays as it is, instead
+  of becoming the quote of the comment.
 
 ## 1.0.0 - 2026-12-23
 
