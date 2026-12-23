@@ -161,6 +161,12 @@ if ($enter) {
     $vals['following_n'] = $user->getFollowingCount($info->counter);
     $vals['followers_n'] = $user->getFollowersCount($info->counter);
     $vals['friends_n'] = $user->getFriendsCount($info->counter);
+    // the files of the user's media tab (/user.media) the reader sees
+    $vals['mediacount_n'] = NERDZ\Core\Media::publicCount(
+        (int) $info->counter,
+        $vals['logged_b'] ? (int) $_SESSION['id'] : 0,
+        $user->getBlacklist()
+    );
 
     $vals['lastvisit_n'] = $user->getDate($o->last);
 

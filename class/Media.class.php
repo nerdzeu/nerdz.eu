@@ -80,12 +80,84 @@ final class Media
         if (self::url() === '' || ($older !== '' && !preg_match('#^[0-9A-Za-z]{7}$#', $older))) {
             return [[], false];
         }
-        // the site may run without the media host's table (nerdzeu/nerdz-media creates it)
-        $t = Db::query(["SELECT to_regclass('public.media') IS NOT NULL AS ok", []], Db::FETCH_OBJ);
-        if (!$t || !$t->ok) {
+        if (!self::hasTable()) {
             return [[], false];
         }
 
+        [$uses, $params] = self::uses($owner, $viewer, $blacklist);
+
+        $query = 'SELECT m.id, m.kind, m.width, m.height, m.duration, EXTRACT(EPOCH FROM m.created_at) AS created,
+                u.pid, u.grp, COALESCE(uu.username, gg.name) AS dest
+            FROM media m
+            CROSS JOIN LATERAL (SELECT * FROM ('.$uses.') x ORDER BY t DESC LIMIT 1) u
+            LEFT JOIN users uu ON NOT u.grp AND uu.counter = u."to"
+            LEFT JOIN groups gg ON u.grp AND gg.counter = u."to"
+            WHERE m.owner = :owner AND m.status = \'ready\''.
+            ($older !== '' ? ' AND (m.created_at, m.id) < (SELECT created_at, id FROM media WHERE id = :older)' : '').
+            ' ORDER BY m.created_at DESC, m.id DESC LIMIT '.($limit + 1);
+
+        if ($older !== '') {
+            $params[':older'] = $older;
+        }
+        if (!($r = Db::query([$query, $params], Db::FETCH_STMT))) {
+            return [[], false];
+        }
+        $rows = $r->fetchAll(\PDO::FETCH_OBJ);
+        $more = count($rows) > $limit;
+
+        return [array_slice($rows, 0, $limit), $more];
+    }
+
+    /**
+     * How many files publicList() shows $viewer of $owner's ($owner themselves: all their
+     * ready files, the ones their own tab manages). Kept 5 minutes: it is on every profile.
+     *
+     * @param int[] $blacklist
+     */
+    public static function publicCount(int $owner, int $viewer, array $blacklist): int
+    {
+        if (self::url() === '') {
+            return 0;
+        }
+        $key = 'mediacount'.$owner.'-'.$viewer.Config\SITE_HOST;
+        if (($n = Utils::apcu_get($key)) !== false && $n !== null) {
+            return (int) $n;
+        }
+
+        return (int) Utils::apcu_set($key, function () use ($owner, $viewer, $blacklist): int {
+            if (!self::hasTable()) {
+                return 0;
+            }
+            if ($owner === $viewer) {
+                $q = ['SELECT COUNT(*) AS n FROM media WHERE owner = :owner AND status = \'ready\'', [':owner' => $owner]];
+            } else {
+                [$uses, $params] = self::uses($owner, $viewer, $blacklist);
+                $q = ['SELECT COUNT(*) AS n FROM media m WHERE m.owner = :owner AND m.status = \'ready\' AND EXISTS ('.$uses.')', $params];
+            }
+            $o = Db::query($q, Db::FETCH_OBJ);
+
+            return $o ? (int) $o->n : 0;
+        }, 300);
+    }
+
+    /** Whether the media host's table is there: the site may run without it (nerdzeu/nerdz-media creates it). */
+    private static function hasTable(): bool
+    {
+        $t = Db::query(["SELECT to_regclass('public.media') IS NOT NULL AS ok", []], Db::FETCH_OBJ);
+
+        return $t && $t->ok;
+    }
+
+    /**
+     * Where $owner used the file m.id (the outer query's media m), among what $viewer can read:
+     * the posts and comments (t, pid, "to", grp), and the query's parameters.
+     *
+     * @param int[] $blacklist
+     *
+     * @return array{0: string, 1: array<string, int|string>}
+     */
+    private static function uses(int $owner, int $viewer, array $blacklist): array
+    {
         $blist = implode(',', array_map(intval(...), $blacklist));
         $board = $blist === '' ? '' : ' AND p."to" NOT IN ('.$blist.')';
         if ($viewer <= 0) {
@@ -99,44 +171,24 @@ final class Media
         // the posts' and comments' trigram indexes find it
         $used = "LIKE :base || '/' || m.id || '.%'";
 
-        $query = 'SELECT m.id, m.kind, m.width, m.height, m.duration, EXTRACT(EPOCH FROM m.created_at) AS created,
-                u.pid, u.grp, COALESCE(uu.username, gg.name) AS dest
-            FROM media m
-            CROSS JOIN LATERAL (
-                SELECT * FROM (
-                    SELECT p."time" AS t, p.pid, p."to", false AS grp FROM posts p
-                        WHERE p."from" = :owner AND p.message '.$used.$board.'
-                    UNION ALL
-                    SELECT c."time", p.pid, p."to", false FROM comments c JOIN posts p ON p.hpid = c.hpid
-                        WHERE c."from" = :owner AND c.message '.$used.$board.'
-                    UNION ALL
-                    SELECT p."time", p.pid, p."to", true FROM groups_posts p
-                        WHERE p."from" = :owner AND p.message '.$used.$project.'
-                    UNION ALL
-                    SELECT c."time", p.pid, p."to", true FROM groups_comments c JOIN groups_posts p ON p.hpid = c.hpid
-                        WHERE c."from" = :owner AND c.message '.$used.$project.'
-                ) x ORDER BY t DESC LIMIT 1
-            ) u
-            LEFT JOIN users uu ON NOT u.grp AND uu.counter = u."to"
-            LEFT JOIN groups gg ON u.grp AND gg.counter = u."to"
-            WHERE m.owner = :owner AND m.status = \'ready\''.
-            ($older !== '' ? ' AND (m.created_at, m.id) < (SELECT created_at, id FROM media WHERE id = :older)' : '').
-            ' ORDER BY m.created_at DESC, m.id DESC LIMIT '.($limit + 1);
+        $uses = 'SELECT p."time" AS t, p.pid, p."to", false AS grp FROM posts p
+                WHERE p."from" = :owner AND p.message '.$used.$board.'
+            UNION ALL
+            SELECT c."time", p.pid, p."to", false FROM comments c JOIN posts p ON p.hpid = c.hpid
+                WHERE c."from" = :owner AND c.message '.$used.$board.'
+            UNION ALL
+            SELECT p."time", p.pid, p."to", true FROM groups_posts p
+                WHERE p."from" = :owner AND p.message '.$used.$project.'
+            UNION ALL
+            SELECT c."time", p.pid, p."to", true FROM groups_comments c JOIN groups_posts p ON p.hpid = c.hpid
+                WHERE c."from" = :owner AND c.message '.$used.$project;
 
         $params = [':owner' => $owner, ':base' => '%'.addcslashes(self::url(), '%_\\')];
         if ($viewer > 0) {
             $params[':viewer'] = $viewer;
         }
-        if ($older !== '') {
-            $params[':older'] = $older;
-        }
-        if (!($r = Db::query([$query, $params], Db::FETCH_STMT))) {
-            return [[], false];
-        }
-        $rows = $r->fetchAll(\PDO::FETCH_OBJ);
-        $more = count($rows) > $limit;
 
-        return [array_slice($rows, 0, $limit), $more];
+        return [$uses, $params];
     }
 
     /** The address of the post a file of publicList() was last used in. */
