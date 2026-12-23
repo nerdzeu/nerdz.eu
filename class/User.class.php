@@ -234,12 +234,28 @@ class User
     /**
      * Whether $cookie is the "remember me" cookie of account $id. Until LEGACY_AUTOLOGIN_UNTIL
      * the cookies made before AUTOLOGIN_KEY (md5 of the hash) work too, and are replaced:
-     * nobody is logged out by the change.
+     * nobody is logged out by the change. So do, until $previousUntil, the cookies of the key
+     * $previous that AUTOLOGIN_KEY replaced (AUTOLOGIN_KEY_PREVIOUS, AUTOLOGIN_KEY_PREVIOUS_UNTIL).
      */
-    public static function isAutoLoginToken(string $cookie, int $id, string $hash, ?string $key = null, ?int $now = null): bool
-    {
+    public static function isAutoLoginToken(
+        string $cookie,
+        int $id,
+        string $hash,
+        ?string $key = null,
+        ?int $now = null,
+        ?string $previous = null,
+        ?string $previousUntil = null,
+    ): bool {
         $key ??= Config\AUTOLOGIN_KEY;
         if (hash_equals(static::autoLoginToken($id, $hash, $key), $cookie)) {
+            return true;
+        }
+
+        $previous ??= Config\AUTOLOGIN_KEY_PREVIOUS;
+        $previousUntil ??= Config\AUTOLOGIN_KEY_PREVIOUS_UNTIL;
+        $until = $previousUntil === '' ? false : strtotime($previousUntil);
+        if ($previous !== '' && $previous !== $key && $until !== false && ($now ?? time()) < $until
+            && hash_equals(static::autoLoginToken($id, $hash, $previous), $cookie)) {
             return true;
         }
 
@@ -1556,7 +1572,8 @@ class User
             Db::FETCH_OBJ
         )) && static::isAutoLoginToken($_COOKIE['nerdz_u'], (int) $obj->counter, $obj->password)
         ) {
-            // the cookie is made again: one of before AUTOLOGIN_KEY becomes a keyed one
+            // the cookie is made again: one of before AUTOLOGIN_KEY (or of its previous key)
+            // becomes one of the key
             $this->startSession($obj, true, false);
 
             return true;

@@ -44,6 +44,11 @@ class Config
             'CAMO_KEY' => '',
             // the key of the "remember me" cookies (User::autoLoginToken); empty: md5 of the hash
             'AUTOLOGIN_KEY' => '',
+            // the key before the last change of AUTOLOGIN_KEY, and until when (a date, like
+            // 2027-01-22: the 30 days of a cookie) its cookies still log in, made again with the
+            // new key: a new key logs nobody out. Empty: only AUTOLOGIN_KEY
+            'AUTOLOGIN_KEY_PREVIOUS' => '',
+            'AUTOLOGIN_KEY_PREVIOUS_UNTIL' => '',
             'MEDIA_HOST' => '',
             'STATIC_HOST' => '',
 

@@ -59,6 +59,20 @@ final class SessionSecurityTest extends TestCase
         $this->assertFalse(User::isAutoLoginToken(md5(self::HASH), 1, self::HASH, 'key', $until));
     }
 
+    public function testThePreviousKeyWorksUntilItsDate(): void
+    {
+        $old = User::autoLoginToken(1, self::HASH, 'old key');
+        $until = strtotime('2027-01-22');
+        $this->assertTrue(User::isAutoLoginToken($old, 1, self::HASH, 'new key', $until - 1, 'old key', '2027-01-22'));
+        $this->assertFalse(User::isAutoLoginToken($old, 1, self::HASH, 'new key', $until, 'old key', '2027-01-22'), 'after its date');
+        $this->assertFalse(User::isAutoLoginToken($old, 1, self::HASH, 'new key', $until - 1, 'old key', ''), 'without a date');
+        $this->assertFalse(User::isAutoLoginToken($old, 1, self::HASH, 'new key', $until - 1, '', '2027-01-22'), 'without a key');
+        $this->assertFalse(User::isAutoLoginToken($old, 1, self::HASH, 'new key', $until - 1, 'old key', 'not a date'));
+        $this->assertFalse(User::isAutoLoginToken($old, 1, self::HASH.'x', 'new key', $until - 1, 'old key', '2027-01-22'), 'a new password');
+        // the cookies of the new key, as always
+        $this->assertTrue(User::isAutoLoginToken(User::autoLoginToken(1, self::HASH, 'new key'), 1, self::HASH, 'new key', $until - 1, 'old key', '2027-01-22'));
+    }
+
     public function testACaptchaIsGoodForOneAnswer(): void
     {
         $captcha = new Captcha();
