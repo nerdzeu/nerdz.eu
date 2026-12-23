@@ -159,7 +159,7 @@ final class UtilsTest extends TestCase
 
     public function testActionValidator(): void
     {
-        foreach (['friends', 'followers', 'following', 'interactions', 'members'] as $action) {
+        foreach (['friends', 'followers', 'following', 'interactions', 'members', 'media'] as $action) {
             $this->assertSame($action, Utils::actionValidator($action));
         }
         $this->assertFalse(Utils::actionValidator('../../etc/passwd'));

@@ -36,6 +36,19 @@ final class MediaTest extends TestCase
         $this->assertSame(Site::MEDIA_URL.'/aB3xK9q.webm', Embeds::url('nerdz', 'aB3xK9q'));
     }
 
+    // the post of a file of the user's media tab: a board's post, or a project's
+    public function testPostLink(): void
+    {
+        $this->assertSame('/tester.12', Media::postLink((object) ['grp' => false, 'dest' => 'tester', 'pid' => 12]));
+        $this->assertSame('/compilers:3', Media::postLink((object) ['grp' => true, 'dest' => 'compilers', 'pid' => 3]));
+    }
+
+    // no database in the tests: no media table, nothing to show (and no error)
+    public function testPublicListRefusesABadCursor(): void
+    {
+        $this->assertSame([[], false], Media::publicList(1, 0, [], '../x'));
+    }
+
     // the strings of the page say the limits: three numbers, in every language
     public function testTheLimitsAreInEveryLanguage(): void
     {
