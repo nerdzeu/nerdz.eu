@@ -23,7 +23,7 @@ use NERDZ\Core\System;
  * @var \NERDZ\Core\User $user
  */
 
-$vals = NERDZ\Core\Changelog::templateValues(); // version_n, commit_n: what production runs
+$vals = []; // version_n, commit_n (what production runs): on every page, User's template
 $vals['logged_b'] = $user->isLogged();
 
 if (!$vals['logged_b']) {
