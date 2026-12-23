@@ -128,6 +128,7 @@
     "MEDIA_NONE_PUBLIC" : "Ainda não há imagens ou vídeos em posts públicos",
     "MEDIA_PUBLIC_NOTE" : "Os outros veem apenas as imagens e os vídeos dos seus posts e comentários que podem ler; aqui você vê todos os seus.",
     "MEDIA_TOO_LARGE" : "grande demais",
+    "MEDIA_WAIT_UPLOADS" : "Aguarde o fim dos envios",
     "MEMBERS" : "Usuàrios",
     "MEMBER_OF" : "membro da",
     "MEMBER_SINCE" : "Membro desde",

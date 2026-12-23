@@ -128,6 +128,7 @@
     "MEDIA_NONE_PUBLIC" : "Încă nu există imagini sau videoclipuri în postări publice",
     "MEDIA_PUBLIC_NOTE" : "Ceilalți văd doar imaginile și videoclipurile din postările și comentariile tale pe care le pot citi; aici le vezi pe toate ale tale.",
     "MEDIA_TOO_LARGE" : "prea mare",
+    "MEDIA_WAIT_UPLOADS" : "Așteptați să se termine încărcările",
     "MEMBERS" : "Membri",
     "MEMBER_OF" : "membru al",
     "MEMBER_SINCE" : "Membru din",

@@ -204,6 +204,14 @@ N.json = function()
 
     this.post = function(path,param,done)
     {
+        // a message that still holds the placeholder of an upload (N.media) waits for it: sent
+        // now, it would publish the placeholder. The template shows the answer as the server's.
+        if (param && typeof param.message === 'string' && N.media && N.media.uploading (param.message)) {
+            setTimeout (function() {
+                done ({ status: 'error', message: N.media.lang ('MEDIA_WAIT_UPLOADS', 'Wait for the uploads to finish') });
+            }, 0);
+            return;
+        }
         $.ajax({
             type: 'POST',
             url: path,
@@ -2027,6 +2035,13 @@ N.media = new (function() {
     // ![Uploading name… (n)](), that becomes the file's Markdown when it is ready (or goes away, the
     // error in the form's .error). The button says how it goes; the user can keep writing.
     var placeholders = 0;
+
+    // whether text still holds the placeholder of an upload in progress, in any language:
+    // ![<Uploading> name… (n)]()
+    this.uploading = function (text) {
+        return /!\[[^\]\n]*\u2026 \(\d+\)\]\(\)/.test (String (text));
+    };
+
     var toEditor = function ($btn, $ta, files) {
         var label = $btn.data ('media-label') || $btn.text(),
             // where the form shows its errors (the templates' own): else an alert
