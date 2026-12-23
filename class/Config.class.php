@@ -78,6 +78,10 @@ class Config
             'MEDIA_URL' => '',
             // https in production; http only for a local development stack
             'SITE_SCHEME' => 'https',
+            // the project (its id) where tools/announce.php posts the new versions of CHANGELOG.md
+            // after a deploy, and the user (an owner or member) who writes them; 0 or '': none
+            'ANNOUNCE_PROJECT' => 0,
+            'ANNOUNCE_USER' => '',
         ];
 
         // settings of features that no longer exist: ignored, so that an old config.json still works

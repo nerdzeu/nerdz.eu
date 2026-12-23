@@ -27,4 +27,5 @@ data/www-error.log
 .php_cs.cache
 tags
 config.json
+data/version.json
 .php-cs-fixer.cache

@@ -1,0 +1,56 @@
+name: Tag
+
+# A new version of CHANGELOG.md (its newest "## X.Y.Z - YYYY-MM-DD") on master is tagged vX.Y.Z,
+# with a GitHub release that holds its notes. Production runs it once deployed (the footer), and
+# tools/deploy.sh announces it.
+
+on:
+  push:
+    branches: [master]
+    paths: [CHANGELOG.md]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tag
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  tag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Tag the new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^## \([0-9]*\.[0-9]*\.[0-9]*\) - .*/\1/p' CHANGELOG.md | head -n 1)
+          if [[ -z $version ]]; then
+            echo "no version in CHANGELOG.md"
+            exit 0
+          fi
+          if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
+            echo "v$version exists already"
+            exit 0
+          fi
+          # its notes: from its heading to the next version's
+          awk -v v="$version" '
+            $0 ~ "^## " v " - " { on = 1; next }
+            on && /^## / { exit }
+            on { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v$version" -m "nerdz.eu $version" "$GITHUB_SHA"
+          git push origin "v$version"
+          gh release create "v$version" --title "nerdz.eu $version" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
+          echo "tagged v$version at $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
