@@ -1,0 +1,47 @@
+# Changelog
+
+What changes on nerdz.eu for its users, newest first. Every change worth telling goes under
+**Unreleased**, in Italian and in English. A release moves it under a new version
+(`## X.Y.Z - YYYY-MM-DD`, [Semantic Versioning](https://semver.org/): MINOR for features, PATCH
+for fixes) and leaves Unreleased empty. Merged into master, a version is tagged `vX.Y.Z`
+(.github/workflows/tag.yml); once deployed, it is announced in the
+[Nerdz](https://www.nerdz.eu/Nerdz:) project (tools/announce.php). Versions keep the sections
+`### Italiano` and `### English`, both required (class/Changelog.class.php checks them).
+
+## Unreleased
+
+## 1.0.0 - 2026-12-23
+
+### Italiano
+
+- Prima versione numerata: il footer mostra la versione e il commit in esecuzione, e ogni
+  nuova versione verrà annunciata qui.
+- Immagini e video: caricali dal pulsante dell'editor, incollandoli (ctrl+v) o trascinandoli
+  nel testo, in post, commenti e messaggi privati. Vengono salvati su i.nerdz.eu senza i
+  metadati (posizione, fotocamera, date); i video si guardano direttamente nella pagina.
+  Finché un caricamento è in corso il messaggio non parte.
+- Nel profilo c'è la scheda **Media**: le immagini e i video dei post e dei commenti che puoi
+  leggere. Nel tuo profilo ci sono tutti i tuoi file, e puoi eliminarli uno a uno.
+- La ricerca trova anche i commenti.
+- I messaggi si scrivono in Markdown, con alcuni tag BBCode che restano.
+- Notifiche in tempo reale, anche push nel browser.
+- Per cambiare password o email, o eliminare l'account, serve la password attuale; le nuove
+  email vanno confermate e il recupero della password arriva per email.
+- Tante correzioni di sicurezza e di bug, e l'accessibilità del tema black.
+
+### English
+
+- First numbered version: the footer shows the version and the commit that run, and every new
+  version will be announced here.
+- Images and videos: upload them with the editor's button, by pasting (ctrl+v) or by dropping
+  them in the text, in posts, comments and private messages. They are stored on i.nerdz.eu
+  without their metadata (location, camera, dates); videos play right in the page. A message
+  is not sent while one of its uploads is in progress.
+- Profiles have a **Media** tab: the images and videos of the posts and comments you can read.
+  Yours shows all of your files, and lets you delete them one by one.
+- Search finds comments too.
+- Messages are written in Markdown, with some BBCode tags that remain.
+- Live notifications, browser push notifications too.
+- Changing the password or the email, or deleting the account, needs the current password;
+  new email addresses must be confirmed, and password resets come by email.
+- Many security and bug fixes, and the accessibility of the black theme.

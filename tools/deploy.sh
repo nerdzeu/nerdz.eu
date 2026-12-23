@@ -12,6 +12,9 @@
 # 3. A graceful php-fpm reload when data/ changed (APCu caches files of data/,
 #    such as trusted-hosts.json, for up to a day).
 # 4. The home page must answer 200, and data/error.log must not grow.
+# 5. data/version.json: the version (the newest of CHANGELOG.md) and the commit that run, for
+#    the footer. Then the versions of CHANGELOG.md the deploy brings are announced
+#    (tools/announce.php, in the project ANNOUNCE_PROJECT of config.json).
 #
 # It never recreates or restarts containers, and never changes config.json.
 set -euo pipefail
@@ -42,6 +45,8 @@ if [[ $before == "$after" ]]; then
     echo "already at master"
 fi
 changed=$(git diff --name-only "$before" "$after")
+# what was announced already: the CHANGELOG.md of before (none before the first version)
+git show "$before:CHANGELOG.md" > tmp/changelog.before.md 2>/dev/null || rm -f tmp/changelog.before.md
 
 # The production packages of composer.lock (name and version): dev packages
 # (the CI tools) are not installed here.
@@ -71,3 +76,16 @@ if (( new > 0 )); then
     exit 1
 fi
 echo "ok: https://www.nerdz.eu/ answers 200, data/error.log unchanged"
+
+step "version"
+version=$(sed -n 's/^## \([0-9]*\.[0-9]*\.[0-9]*\) - .*/\1/p' CHANGELOG.md 2>/dev/null | head -n 1)
+printf '{"version": "%s", "commit": "%s", "deployed": "%s"}\n' "$version" "$after" "$(date -u +%FT%TZ)" > data/version.json.tmp
+mv data/version.json.tmp data/version.json
+echo "v${version:-none} at $(git log -1 --format=%h)"
+
+step "announcements"
+# a failure leaves the deploy done: the announcement can be posted again by hand
+# (docker compose exec -T -w /srv/http/nerdz.eu php php tools/announce.php <the old CHANGELOG.md>)
+if ! compose exec -T -w /srv/http/nerdz.eu php php tools/announce.php tmp/changelog.before.md; then
+    echo "WARNING: the announcements failed (see above); the deploy is done"
+fi

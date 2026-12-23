@@ -23,7 +23,7 @@ use NERDZ\Core\System;
  * @var \NERDZ\Core\User $user
  */
 
-$vals = [];
+$vals = NERDZ\Core\Changelog::templateValues(); // version_n, commit_n: what production runs
 $vals['logged_b'] = $user->isLogged();
 
 if (!$vals['logged_b']) {
