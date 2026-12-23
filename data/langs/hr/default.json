@@ -128,6 +128,7 @@
     "MEDIA_NONE_PUBLIC" : "Još nema slika ni videozapisa u javnim objavama",
     "MEDIA_PUBLIC_NOTE" : "Drugi vide samo slike i videozapise iz tvojih objava i komentara koje mogu čitati; ovdje vidiš sve svoje.",
     "MEDIA_TOO_LARGE" : "prevelika",
+    "MEDIA_WAIT_UPLOADS" : "Pričekajte da se prijenosi završe",
     "MEMBERS" : "Članovi",
     "MEMBER_OF" : "Član",
     "MEMBER_SINCE" : "Član od",
