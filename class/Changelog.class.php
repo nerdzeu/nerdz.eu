@@ -121,7 +121,7 @@ final class Changelog
      */
     public static function added(array $after, array $before): array
     {
-        return array_reverse(array_values(array_map('strval', array_diff(array_keys($after), array_keys($before)))));
+        return array_reverse(array_values(array_map(strval(...), array_diff(array_keys($after), array_keys($before)))));
     }
 
     /** The announcement of a version: Markdown, Italian then English. */
