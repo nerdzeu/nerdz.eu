@@ -1,4 +1,5 @@
 <?php
+
 /*
 Copyright (C) 2010-2026 Paolo Galeone <nessuno@nerdz.eu>
 
@@ -17,9 +18,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
 use NERDZ\Core\User;
+use NERDZ\Core\Utils;
 
-// The user's media (nerdzeu/nerdz-media): the template places #media-manager, the page's
-// script (N.media, static/js/jclass.js) lists them from the media host and uploads new ones.
+// The user's media are in their profile now (/user.media): this address, the old one, leads there.
 $user = new User();
 
 if (!$user->isLogged()) {
@@ -27,28 +28,4 @@ if (!$user->isLogged()) {
     exit;
 }
 
-$tplcfg = $user->getTemplateCfg();
-ob_start(\NERDZ\Core\Utils::minifyHTML(...));
-?>
-    <!DOCTYPE html>
-    <html lang="<?php echo $user->getBoardLanguage();?>">
-    <head>
-    <meta name="author" content="Paolo Galeone" />
-    <meta name="robots" content="noindex,nofollow" />
-    <title><?= $user->lang('MEDIA'); ?> - <?=NERDZ\Core\Utils::getSiteName(); ?></title>
-<?php
-$headers = $tplcfg->getTemplateVars('media');
-require_once $_SERVER['DOCUMENT_ROOT'].'/pages/common/jscssheaders.php';
-?>
-    </head>
-    <?php ob_flush(); ?>
-<body>
-    <div id="body">
-<?php
-require_once $_SERVER['DOCUMENT_ROOT'].'/pages/header.php';
-require_once $_SERVER['DOCUMENT_ROOT'].'/pages/media.php';
-require_once $_SERVER['DOCUMENT_ROOT'].'/pages/footer.php';
-?>
-    </div>
-    </body>
-    </html>
+header('Location: /'.Utils::userLink(User::getUsername()).'media');

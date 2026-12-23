@@ -62,4 +62,86 @@ final class Media
 
         return $m[1];
     }
+    /**
+     * The media of $owner that anyone who can read them has seen: the files of the media host
+     * (ready, still there) that appear in the posts and comments $owner wrote, among those the
+     * reader can read: the rules of the rest of the site (Search::topic, Messages::canSeePost,
+     * Project::isVisibleToMe), so what was only sent in a private message, or never used, is
+     * never shown. Newest first, $limit of them after the file $older (an id), and whether there
+     * are more. Each file has the post it was last used in.
+     *
+     * @param int   $viewer    the reader, 0 the guest
+     * @param int[] $blacklist the users the reader blacklisted: their boards are not shown
+     *
+     * @return array{0: list<object>, 1: bool}
+     */
+    public static function publicList(int $owner, int $viewer, array $blacklist, string $older = '', int $limit = 24): array
+    {
+        if (self::url() === '' || ($older !== '' && !preg_match('#^[0-9A-Za-z]{7}$#', $older))) {
+            return [[], false];
+        }
+        // the site may run without the media host's table (nerdzeu/nerdz-media creates it)
+        $t = Db::query(["SELECT to_regclass('public.media') IS NOT NULL AS ok", []], Db::FETCH_OBJ);
+        if (!$t || !$t->ok) {
+            return [[], false];
+        }
+
+        $blist = implode(',', array_map(intval(...), $blacklist));
+        $board = $blist === '' ? '' : ' AND p."to" NOT IN ('.$blist.')';
+        if ($viewer <= 0) {
+            $board .= ' AND p."to" NOT IN (SELECT counter FROM users WHERE private IS TRUE)';
+        }
+        $project = ' AND p."to" IN (SELECT g.counter FROM groups g WHERE '.($viewer <= 0
+            ? 'g.visible IS TRUE AND g.private IS FALSE'
+            : 'g.visible IS TRUE OR g.counter IN (SELECT "to" FROM groups_members WHERE "from" = :viewer
+                UNION ALL SELECT "to" FROM groups_owners WHERE "from" = :viewer)').')';
+        // the file's address in a message, as N.media writes it (its thumbnail and poster too);
+        // the posts' and comments' trigram indexes find it
+        $used = "LIKE :base || '/' || m.id || '.%'";
+
+        $query = 'SELECT m.id, m.kind, m.width, m.height, m.duration, EXTRACT(EPOCH FROM m.created_at) AS created,
+                u.pid, u.grp, COALESCE(uu.username, gg.name) AS dest
+            FROM media m
+            CROSS JOIN LATERAL (
+                SELECT * FROM (
+                    SELECT p."time" AS t, p.pid, p."to", false AS grp FROM posts p
+                        WHERE p."from" = :owner AND p.message '.$used.$board.'
+                    UNION ALL
+                    SELECT c."time", p.pid, p."to", false FROM comments c JOIN posts p ON p.hpid = c.hpid
+                        WHERE c."from" = :owner AND c.message '.$used.$board.'
+                    UNION ALL
+                    SELECT p."time", p.pid, p."to", true FROM groups_posts p
+                        WHERE p."from" = :owner AND p.message '.$used.$project.'
+                    UNION ALL
+                    SELECT c."time", p.pid, p."to", true FROM groups_comments c JOIN groups_posts p ON p.hpid = c.hpid
+                        WHERE c."from" = :owner AND c.message '.$used.$project.'
+                ) x ORDER BY t DESC LIMIT 1
+            ) u
+            LEFT JOIN users uu ON NOT u.grp AND uu.counter = u."to"
+            LEFT JOIN groups gg ON u.grp AND gg.counter = u."to"
+            WHERE m.owner = :owner AND m.status = \'ready\''.
+            ($older !== '' ? ' AND (m.created_at, m.id) < (SELECT created_at, id FROM media WHERE id = :older)' : '').
+            ' ORDER BY m.created_at DESC, m.id DESC LIMIT '.($limit + 1);
+
+        $params = [':owner' => $owner, ':base' => '%'.addcslashes(self::url(), '%_\\')];
+        if ($viewer > 0) {
+            $params[':viewer'] = $viewer;
+        }
+        if ($older !== '') {
+            $params[':older'] = $older;
+        }
+        if (!($r = Db::query([$query, $params], Db::FETCH_STMT))) {
+            return [[], false];
+        }
+        $rows = $r->fetchAll(\PDO::FETCH_OBJ);
+        $more = count($rows) > $limit;
+
+        return [array_slice($rows, 0, $limit), $more];
+    }
+
+    /** The address of the post a file of publicList() was last used in. */
+    public static function postLink(object $row): string
+    {
+        return '/'.($row->grp ? Utils::projectLink($row->dest) : Utils::userLink($row->dest)).$row->pid;
+    }
 }

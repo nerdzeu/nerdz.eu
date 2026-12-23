@@ -217,7 +217,7 @@ class Utils
 
     public static function actionValidator($action)
     {
-        return in_array($action, ['friends', 'followers', 'following', 'interactions', 'members'])
+        return in_array($action, ['friends', 'followers', 'following', 'interactions', 'members', 'media'])
             ? $action
             : false;
     }

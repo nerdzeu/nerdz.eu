@@ -57,6 +57,8 @@ $vals['friends_b'] = isset($action) && $action == 'friends';
 $vals['followers_b'] = isset($action) && $action == 'followers';
 $vals['following_b'] = isset($action) && $action == 'following';
 $vals['interactions_b'] = isset($action) && $action == 'interactions';
+// the user's images and videos (/user.media): media_b is the uploads', in every page
+$vals['mediatab_b'] = isset($action) && $action == 'media';
 
 $enter = $vals['interactions_b'] && !$vals['logged_b']
     ? false
@@ -162,7 +164,7 @@ if ($enter) {
 
     $vals['lastvisit_n'] = $user->getDate($o->last);
 
-    if (!$vals['singlepost_b'] && !$vals['friends_b'] && !$vals['followers_b'] && !$vals['following_b'] && !$vals['interactions_b']) {
+    if (!$vals['singlepost_b'] && !$vals['friends_b'] && !$vals['followers_b'] && !$vals['following_b'] && !$vals['interactions_b'] && !$vals['mediatab_b']) {
         if (!$user->hasClosedProfile($info->counter)) {
             $vals['canwrite_b'] = true;
         } else {
@@ -306,6 +308,8 @@ if ($enter) {
         $vals['post_n'] = require_once $_SERVER['DOCUMENT_ROOT'].'/pages/profile/followers.html.php';
     } elseif ($vals['interactions_b']) {
         $vals['post_n'] = require_once $_SERVER['DOCUMENT_ROOT'].'/pages/profile/interactions.html.php';
+    } elseif ($vals['mediatab_b']) {
+        $vals['post_n'] = require_once $_SERVER['DOCUMENT_ROOT'].'/pages/profile/media.html.php';
     }
 
     if (($vals['singlepost_b'] && $found) || !$vals['singlepost_b']) {
