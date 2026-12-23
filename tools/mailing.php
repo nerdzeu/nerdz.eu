@@ -32,6 +32,10 @@
  * for the other emails of the site (registrations, password resets), and stops at once when
  * SES pauses the account, refuses the sender or the quota is over.
  *
+ * The emails go from SES_MAILING_FROM_ADDRESS through SES_MAILING_REGION (config.json): a region
+ * and a domain of their own, with their own reputation, keep the bounces of a mailing away from
+ * the emails of the site. Empty, they are SES_FROM_ADDRESS and SES_REGION.
+ *
  * Exit 0 on success, 1 on failure, 2 on wrong usage.
  */
 
@@ -183,7 +187,7 @@ function confirm(string $question): bool
 $args = array_slice($argv, 1);
 $command = array_shift($args) ?? usage();
 [$positional, $options] = parseArgs($args, ['dry-run', 'yes', 'retry-failed']);
-$mailer = new Mailer();
+$mailer = new Mailer(mailings: true);
 
 switch ($command) {
     case 'account':
@@ -191,6 +195,7 @@ switch ($command) {
             fail('console mode (SES_FROM_ADDRESS is empty): the emails are only written to the error log');
         }
         $account = account($mailer) ?? fail('the account could not be read: see above');
+        echo 'sender:            '.$mailer->sender()."\n";
         echo 'production access: '.($account['production'] ? 'yes' : 'NO: sandbox, it sends only to verified addresses')."\n";
         echo 'sending enabled:   '.($account['enabled'] ? 'yes' : 'NO')."\n";
         echo "enforcement:       {$account['enforcement']}\n";

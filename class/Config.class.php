@@ -67,6 +67,11 @@ class Config
             // empty: the AWS SDK looks for the credentials itself (environment, ~/.aws, instance role)
             'AWS_ACCESS_KEY_ID' => '',
             'AWS_SECRET_ACCESS_KEY' => '',
+            // the announcements of tools/mailing.php: their own sender and region of SES (whose
+            // reputation, quota and sandbox are their own), so that their bounces can't stop
+            // the emails of the site. Empty: SES_FROM_ADDRESS and SES_REGION
+            'SES_MAILING_FROM_ADDRESS' => '',
+            'SES_MAILING_REGION' => '',
             'TRUSTED_PROXIES' => [],
             'API_URL' => '',
             // the OAuth2 client of the website's own tokens for the live notifications of the API

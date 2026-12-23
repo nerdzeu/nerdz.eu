@@ -40,6 +40,8 @@ parameters:
         - NERDZ\Core\Config\ISSUE_GIT_KEY
         - NERDZ\Core\Config\SES_FROM_ADDRESS
         - NERDZ\Core\Config\SES_REGION
+        - NERDZ\Core\Config\SES_MAILING_FROM_ADDRESS
+        - NERDZ\Core\Config\SES_MAILING_REGION
         - NERDZ\Core\Config\AWS_ACCESS_KEY_ID
         - NERDZ\Core\Config\AWS_SECRET_ACCESS_KEY
         - NERDZ\Core\Config\TRUSTED_PROXIES

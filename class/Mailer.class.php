@@ -39,15 +39,30 @@ class Mailer
 {
     private ?SesV2Client $client = null;
 
-    public function __construct()
+    private readonly string $from;
+
+    /**
+     * The mailer of the emails of the site (SES_FROM_ADDRESS, SES_REGION), or, with $mailings,
+     * of the announcements of tools/mailing.php: SES_MAILING_FROM_ADDRESS from SES_MAILING_REGION,
+     * a region of SES (and a sending domain) of their own, whose bounces can't hurt the emails of
+     * the site. Empty, they are the ones of the site.
+     */
+    public function __construct(bool $mailings = false)
     {
-        if (Config\SES_FROM_ADDRESS === '') {
+        $from = Config\SES_FROM_ADDRESS;
+        $region = Config\SES_REGION;
+        if ($mailings) {
+            $from = Config\SES_MAILING_FROM_ADDRESS !== '' ? Config\SES_MAILING_FROM_ADDRESS : $from;
+            $region = Config\SES_MAILING_REGION !== '' ? Config\SES_MAILING_REGION : $region;
+        }
+        $this->from = $from;
+        if ($from === '') {
             return;
         }
 
         $options = [
             'version' => '2019-09-27',
-            'region' => Config\SES_REGION,
+            'region' => $region,
         ];
         if (Config\AWS_ACCESS_KEY_ID !== '' && Config\AWS_SECRET_ACCESS_KEY !== '') {
             $options['credentials'] = [
@@ -62,6 +77,12 @@ class Mailer
     public function consoleMode(): bool
     {
         return $this->client === null;
+    }
+
+    /** The sender, and the region of SES that sends. */
+    public function sender(): string
+    {
+        return $this->client === null ? '(console mode)' : $this->from.' from '.$this->client->getRegion();
     }
 
     /**
@@ -114,7 +135,7 @@ class Mailer
 
         try {
             $result = $this->client->sendEmail([
-                'FromEmailAddress' => Config\SES_FROM_ADDRESS,
+                'FromEmailAddress' => $this->from,
                 'Destination' => ['ToAddresses' => [$to]],
                 'Content' => ['Simple' => $simple],
             ]);
