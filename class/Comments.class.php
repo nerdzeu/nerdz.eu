@@ -616,37 +616,63 @@ class Comments extends Messages
         );
     }
 
+    /**
+     * The message with its tags [quote=<hcid>|u] and [quote=<hcid>|p] (a project's) replaced by
+     * the comments they quote. nerdz-api does the same (nerdz/quotes.go).
+     */
     public static function parseQuote($message)
     {
         // a quote copies the comment into the message, for everyone who reads it: only the
         // comments the writer can read themselves (Messages::canSeeComment) are quoted
         $reader = null;
-        foreach (['p' => true, 'u' => false] as $type => $project) {
-            $i = 0;
-            $pattern = '#\[quote=([0-9]+)\|'.$type.'\]#i';
-            while (preg_match($pattern, $message) && (++$i < 11)) {
-                $message = preg_replace_callback($pattern, function ($m) use ($project, &$reader) {
-                    $reader ??= new Messages();
-                    if (!$reader->canSeeComment($m[1], $project)) {
-                        return '';
-                    }
-                    $username = Comments::getUsernameFromCid($m[1], $project);
-
-                    // the tags of the quote on lines of their own (Markdown\Blocks): the
-                    // quoted comment is a block of the message
-                    return $username
-                        ? "\n[commentquote=[user]".html_entity_decode($username, ENT_QUOTES, 'UTF-8').'[/user] <small>[→ c'.$m[1].']('.preg_replace('#^https?://[^/]+#i', '', Comments::getURLFromCid($m[1], $project)).")</small>]\n".
-                            trim((string) Comments::getMessage($m[1], $project))."\n[/commentquote]\n"
-                        : '';
-                }, $message, 1);
+        $message = self::replaceQuotes((string) $message, function (string $hcid, bool $project) use (&$reader): string {
+            $reader ??= new Messages();
+            if (!$reader->canSeeComment($hcid, $project)) {
+                return '';
             }
+            $username = Comments::getUsernameFromCid($hcid, $project);
 
-            if ($i == 11) {
-                $message = preg_replace($pattern, '', $message);
-            }
-        }
+            // the tags of the quote on lines of their own (Markdown\Blocks): the
+            // quoted comment is a block of the message
+            return $username
+                ? "\n[commentquote=[user]".html_entity_decode($username, ENT_QUOTES, 'UTF-8').'[/user] <small>[→ c'.$hcid.']('.preg_replace('#^https?://[^/]+#i', '', Comments::getURLFromCid($hcid, $project)).")</small>]\n".
+                    trim((string) Comments::getMessage($hcid, $project))."\n[/commentquote]\n"
+                : '';
+        });
 
         // a quote alone in the comment leaves the blank lines of its tags around it
         return trim((string) preg_replace("#\n{3,}#", "\n\n", $message));
+    }
+
+    /**
+     * Replaces the tags of a message with what $quote returns, ten of each kind at most (the
+     * others are removed). A tag in code, `inline` or in a block, is text.
+     *
+     * @param callable(string, bool): string $quote the comment's hcid, and whether it is of a project
+     */
+    public static function replaceQuotes(string $message, callable $quote): string
+    {
+        $pattern = '#\[quote=([0-9]+)\|([up])\]#i';
+        if (!preg_match($pattern, $message)) {
+            return $message;
+        }
+
+        // a mark in the place of each tag: the Markdown parser tells which ones are in code
+        $n = 0;
+        $code = Markdown::codeText((string) preg_replace_callback($pattern, function () use (&$n): string {
+            return "\u{E000}".$n++."\u{E001}";
+        }, $message));
+
+        $i = 0;
+        $quoted = ['u' => 0, 'p' => 0];
+
+        return (string) preg_replace_callback($pattern, function (array $m) use (&$i, &$quoted, $code, $quote): string {
+            if (str_contains($code, "\u{E000}".$i++."\u{E001}")) {
+                return $m[0];
+            }
+            $type = strtolower($m[2]);
+
+            return ++$quoted[$type] > 10 ? '' : $quote($m[1], $type === 'p');
+        }, $message);
     }
 }

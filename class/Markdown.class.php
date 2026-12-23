@@ -24,6 +24,7 @@ use League\CommonMark\Extension\Autolink\AutolinkExtension;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
 use League\CommonMark\Extension\CommonMark\Node\Block\IndentedCode;
+use League\CommonMark\Extension\CommonMark\Node\Inline\Code;
 use League\CommonMark\Extension\InlinesOnly\InlinesOnlyExtension;
 use League\CommonMark\Extension\Strikethrough\StrikethroughExtension;
 use League\CommonMark\Extension\Table\TableExtension;
@@ -78,6 +79,23 @@ final class Markdown
         }
 
         return $ret;
+    }
+
+    /** All the code of the message: its spans and its blocks, with the info line of the fenced ones. */
+    public static function codeText(string $text): string
+    {
+        $ret = [];
+        $document = new MarkdownParser(self::converter('full')->getEnvironment())->parse($text);
+        foreach ($document->iterator() as $node) {
+            if ($node instanceof FencedCode) {
+                $ret[] = $node->getInfo() ?? '';
+            }
+            if ($node instanceof FencedCode || $node instanceof IndentedCode || $node instanceof Code) {
+                $ret[] = $node->getLiteral();
+            }
+        }
+
+        return implode("\n", $ret);
     }
 
     /**
