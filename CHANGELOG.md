@@ -10,6 +10,8 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-24
+
 ### Italiano
 
 - La versione e il commit in esecuzione si vedono anche nelle colonne laterali della home,
