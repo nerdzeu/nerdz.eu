@@ -341,7 +341,7 @@ class Messages
      * match or the comment contains $search (as search_matches does), or the comment has the
      * hashtag $search. The comments of the users in the blacklist are not read.
      * A comment has: hcid_n, uid_n (the id of the comment in its post), from_n, from4link_n,
-     * fromid_n, gravatarurl_n, message_n, date_n, time_n, timestamp_n and link_n (the comment on
+     * fromid_n, avatar64_n, message_n, date_n, time_n, timestamp_n and link_n (the comment on
      * the page of the post).
      */
     public function addMatchedComments(array $posts, $search)
@@ -397,6 +397,7 @@ class Messages
                     'from_n' => $from,
                     'from4link_n' => Utils::userLink($from),
                     'gravatarurl_n' => $this->user->getGravatar($o->from),
+                    'avatar64_n' => $this->user->getAvatar($o->from, 64),
                     'message_n' => $this->render($o->message, true, $project ? 'gc' : 'pc', 1, $o->hcid),
                     'date_n' => $this->user->getDate($o->time),
                     'time_n' => $this->user->getTime($o->time),
@@ -865,6 +866,7 @@ class Messages
         $ret['fromid_n'] = $dbPost['from'];
         $ret['toid_n'] = $dbPost['to'];
         $ret['fromgravatarurl_n'] = $this->user->getGravatar($dbPost['from']);
+        $ret['fromavatar64_n'] = $this->user->getAvatar($dbPost['from'], 64);
         $ret['togravatarurl_n'] = $this->user->getGravatar($dbPost['to']);
         $ret['from_n'] = $from;
         $ret['to_n'] = $to;

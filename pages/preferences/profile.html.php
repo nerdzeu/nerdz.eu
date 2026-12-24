@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
 use NERDZ\Core\Db;
+use NERDZ\Core\Media;
 use NERDZ\Core\User;
 
 $user = new User();
@@ -33,6 +34,11 @@ if (!($obj = Db::query(['SELECT * FROM "profiles" WHERE "counter" = ?', [$_SESSI
 }
 
 $vals = [];
+// the profile picture, changed at once by its own buttons, not by the form (.avatar-box, N.media)
+$vals['canchangeavatar_b'] = Media::enabled();
+$vals['avatar256_n'] = $user->getAvatar($_SESSION['id'], 256);
+$vals['avatardefault_b'] = $user->hasDefaultAvatar($_SESSION['id']);
+$vals['avatarhint_n'] = sprintf($user->lang('AVATAR_HINT'), Media::MAX_IMAGE_MB);
 $vals['interests_a'] = $user->getInterests($_SESSION['id']);
 $vals['biography_n'] = htmlspecialchars($obj->biography, ENT_QUOTES, 'UTF-8');
 

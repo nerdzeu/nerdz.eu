@@ -107,6 +107,7 @@ class Comments extends Messages
 
             $ret[$i]['fromid_n'] = $o->from;
             $ret[$i]['gravatarurl_n'] = $gravurl[$o->from];
+            $ret[$i]['avatar64_n'] = $this->user->getAvatar($o->from, 64);
             $ret[$i]['toid_n'] = $o->to;
             $ret[$i]['from_n'] = $users[$o->from];
             $ret[$i]['uid_n'] = "c{$o->hcid}";

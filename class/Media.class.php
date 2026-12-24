@@ -25,7 +25,8 @@ require_once __DIR__.'/Autoload.class.php';
  * The media host, nerdzeu/nerdz-media: the users upload their images and videos to its API
  * (api.nerdz.eu/v1/media, with the token of OAuth2::mediaToken), and it serves them from
  * Config\MEDIA_URL. An image is <id>.webp, a video <id>.webm with <id>.poster.webp, and every
- * file has <id>.thumb.webp; an id is 7 letters and digits.
+ * file has <id>.thumb.webp; an id is 7 letters and digits. A profile picture is
+ * <id>.<side>.webp, a square of each of AVATAR_SIDES (avatarUrl).
  */
 final class Media
 {
@@ -50,6 +51,24 @@ final class Media
     public static function enabled(): bool
     {
         return self::host() !== '' && Config\API_URL !== '' && intval(Config\STREAM_CLIENT_ID) > 0;
+    }
+
+    // the sizes of a profile picture, the sides of its square in pixels: for a post or a comment,
+    // for a list of users, for a profile (each is enough for the screens with two pixels a point)
+    public const array AVATAR_SIDES = [64, 128, 256];
+
+    /**
+     * The profile picture $avatar (users.avatar) at one of AVATAR_SIDES: a file of the media host,
+     * or 'avatar', its default picture, for who removed theirs. Null when the user never set one
+     * there (''), or without the media host: it is the one of Gravatar (User::getAvatar).
+     */
+    public static function avatarUrl(string $avatar, int $side): ?string
+    {
+        if (self::url() === '' || !preg_match('#^([0-9A-Za-z]{7}|avatar)$#D', $avatar)) {
+            return null;
+        }
+
+        return self::url()."/{$avatar}.{$side}.webp";
     }
 
     /** The id of the video at $url, a file of the media host (<id>.webm), or null. */
@@ -92,7 +111,7 @@ final class Media
             CROSS JOIN LATERAL (SELECT * FROM ('.$uses.') x ORDER BY t DESC LIMIT 1) u
             LEFT JOIN users uu ON NOT u.grp AND uu.counter = u."to"
             LEFT JOIN groups gg ON u.grp AND gg.counter = u."to"
-            WHERE m.owner = :owner AND m.status = \'ready\''.
+            WHERE m.owner = :owner AND m.status = \'ready\' AND m.kind <> \'avatar\''.
             ($older !== '' ? ' AND (m.created_at, m.id) < (SELECT created_at, id FROM media WHERE id = :older)' : '').
             ' ORDER BY m.created_at DESC, m.id DESC LIMIT '.($limit + 1);
 
@@ -129,10 +148,10 @@ final class Media
                 return 0;
             }
             if ($owner === $viewer) {
-                $q = ['SELECT COUNT(*) AS n FROM media WHERE owner = :owner AND status = \'ready\'', [':owner' => $owner]];
+                $q = ['SELECT COUNT(*) AS n FROM media WHERE owner = :owner AND status = \'ready\' AND kind <> \'avatar\'', [':owner' => $owner]];
             } else {
                 [$uses, $params] = self::uses($owner, $viewer, $blacklist);
-                $q = ['SELECT COUNT(*) AS n FROM media m WHERE m.owner = :owner AND m.status = \'ready\' AND EXISTS ('.$uses.')', $params];
+                $q = ['SELECT COUNT(*) AS n FROM media m WHERE m.owner = :owner AND m.status = \'ready\' AND m.kind <> \'avatar\' AND EXISTS ('.$uses.')', $params];
             }
             $o = Db::query($q, Db::FETCH_OBJ);
 
