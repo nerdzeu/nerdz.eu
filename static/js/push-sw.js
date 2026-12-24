@@ -19,6 +19,12 @@ function link(name) {
     return encodeURIComponent(name || '').replace(/%20/g, '+');
 }
 
+// the message that got a reaction or the votes, in the page of its post: a comment, or the post;
+// for the votes, the page shows who voted (N.votes)
+function message(d) {
+    return (/_votes$/.test(d.type) ? '?votes=' + (d.hcid ? 'c' + d.hcid : 'post') : '') + (d.hcid ? '#c' + d.hcid : '');
+}
+
 // the page of the notification, as the notification list opens it
 function pageOf(d) {
     var comments = /_comment$/.test(d.type) ? '#last' : '';
@@ -29,6 +35,14 @@ function pageOf(d) {
         case 'user_post':
         case 'user_mention':
             return '/' + link(d.profile) + '.' + (d.pid || '') + comments;
+        case 'user_reaction':
+        case 'user_votes':
+            return '/' + link(d.profile) + '.' + (d.pid || '') + message(d);
+        case 'project_reaction':
+        case 'project_votes':
+            return '/' + link(d.project) + ':' + (d.pid || '') + message(d);
+        case 'pm_reaction':
+            return '/pm.php';
         case 'project_comment':
         case 'project_post':
         case 'project_mention':
@@ -46,7 +60,7 @@ function pageOf(d) {
 // notifications about the same post (or from the same PM sender) replace each other, as in the app
 function tagOf(d) {
     if (d.pid) {
-        return d.type + ':' + (d.profile || '') + (d.project || '') + ':' + d.pid;
+        return d.type + ':' + (d.profile || '') + (d.project || '') + ':' + d.pid + (d.hcid ? ':' + d.hcid : '');
     }
     return d.type === 'pm' ? 'pm:' + (d.username || '') : d.type + ':' + (d.username || '') + ':' + (d.project || '');
 }

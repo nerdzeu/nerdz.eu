@@ -212,7 +212,7 @@ N.json = function()
             }, 0);
             return;
         }
-        $.ajax({
+        return $.ajax({
             type: 'POST',
             url: path,
             data: param,
@@ -342,7 +342,7 @@ N.json.profile = function()
 
     this.post = function(path, jObj,done)
     {
-        N.json.post(pp + path,jObj,done);
+        return N.json.post(pp + path,jObj,done);
     };
 
     /**
@@ -691,7 +691,7 @@ N.json.project = function()
     var pp = '/pages/project/';
     this.post = function(path, jObj,done)
     {
-        N.json.post(pp + path,jObj,done);
+        return N.json.post(pp + path,jObj,done);
     };
 
     /**
@@ -1007,7 +1007,7 @@ N.json.pm = function()
 
     this.post = function(path, jObj,done)
     {
-        N.json.post(pp + path,jObj,done);
+        return N.json.post(pp + path,jObj,done);
     };
 
     /**
@@ -2435,18 +2435,55 @@ N.reactions = new (function() {
         $picker.find ('.reaction-search')[0].focus ({ preventScroll: true });
     };
 
+    // done, once data is there, or failed with the answer
+    var load = function (done, failed) {
+        if (data)
+            return done();
+        N.json.profile.post ('reactions.json.php', { action: 'picker' }, function (d) {
+            if (!d || d.status !== 'ok')
+                return failed (d);
+            data = d.message;
+            done();
+        });
+    };
+
+    /*
+     * The reactions whose name contains query, the ones that start with it first: what completes
+     * :name in a message ({name, url, still}). None when they can't be read.
+     */
+    this.find = function (query, done) {
+        query = String (query).toLowerCase();
+        load (function() {
+            var at = function (r) { return r.name.indexOf (query); };
+            done ($.grep (data.list, function (r) { return at (r) === 0; })
+                .concat ($.grep (data.list, function (r) { return at (r) > 0; })));
+        }, function() { done ([]); });
+    };
+
+    /* The settings of At.js that complete :name in a textarea. Two letters at least: :p is a smile. */
+    this.atwho = {
+        at: ':',
+        displayTpl: '<li data-value=":${name}:"><img class="reaction-inline" src="${still}" alt=""> ${name}</li>',
+        insertTpl: ':${name}:',
+        callbacks: {
+            matcher: function (flag, text) {
+                var m = /(?:^|[^\w:]|:[a-z0-9_]{2,32}:):([a-z0-9_]{2,32})$/i.exec (text);
+                return m ? m[1] : null;
+            },
+            sorter: function (query, items) { return items; },
+            remoteFilter: function (query, done) { self.find (query, done); }
+        }
+    };
+
     this.open = function ($b) {
         self.close();
         $bar = $b;
-        if (data)
-            return show();
-        request ($b, { action: 'picker' }, function (d) {
-            if (!d || d.status !== 'ok')
-                return window.alert ((d && d.message) || N.media.lang ('ERROR', 'Error'));
-            data = d.message;
+        load (function() {
             // still the one the user asked for, and still in the page
             if ($bar === $b && !$picker && $.contains (document.documentElement, $b[0]))
                 show();
+        }, function (d) {
+            window.alert ((d && d.message) || N.media.lang ('ERROR', 'Error'));
         });
     };
 
@@ -2529,6 +2566,84 @@ N.reactions = new (function() {
     }).on ('keydown.nerdzreactions', function (e) {
         if (e.which === 27 && $picker)
             self.close (true);
+    });
+})();
+
+/*
+ * Who voted a post or a comment: a dialog, .votes-dialog, that .thumbs-counter opens in the lists
+ * of the templates (next to the .nerdz_thumbs of the message). A page of a post opened with
+ * ?votes=post, or ?votes=c<hcid> for one of its comments, opens it too: the notifications of the
+ * votes lead there. The templates only style it.
+ */
+N.votes = new (function() {
+    var $dialog = null;
+
+    // type: profile or project
+    this.open = function (type, id, comment) {
+        var what = { id: id, comment: comment ? 1 : '' };
+        N.json[type].post ('votes.json.php', what, function (d) {
+            if (!d || d.status !== 'ok')
+                return window.alert ((d && d.message) || N.media.lang ('ERROR', 'Error'));
+            var v = d.message, $list = $('<ul>'), next = null, loading = false;
+            var add = function (page) {
+                $.each (page.list, function (i, voter) {
+                    $list.append ($('<li>').append (
+                        $('<a>').attr ('href', voter.link).append (
+                            $('<img alt="" width="24" height="24" loading="lazy">').attr ('src', voter.avatar),
+                            document.createTextNode (voter.username)),
+                        $('<b>').addClass (voter.vote > 0 ? 'up' : 'down').text (voter.vote > 0 ? '+1' : '-1')));
+                });
+                next = page.next;
+            };
+            if ($dialog)
+                $dialog.remove();
+            add (v);
+            var $me = $dialog = $('<dialog class="votes-dialog">').attr ('aria-label', v.title).append (
+                $('<div class="votes-head">').append (
+                    $('<strong>').text (v.title + (v.count ? ' (' + v.count + ')' : '')),
+                    $('<button type="button" class="votes-close">&times;</button>').attr ('aria-label', v.close)),
+                v.list.length ? $list : $('<p>').text (v.none));
+            // the next voters, when the end of the list is near
+            var more = function() {
+                var el = $me[0];
+                if (!next || loading || !el.open || el.scrollTop + el.clientHeight < el.scrollHeight - 200)
+                    return;
+                loading = true;
+                N.json[type].post ('votes.json.php', $.extend ({ after: next }, what), function (d) {
+                    loading = false;
+                    // an error: tried again at the next scroll
+                    if (d && d.status === 'ok') {
+                        add (d.message);
+                        more();
+                    }
+                }).fail (function() { loading = false; });
+            };
+            $('body').append ($me);
+            $me.on ('click', function (e) {
+                // outside of it (its backdrop), or its button
+                if (e.target === this || $(e.target).hasClass ('votes-close'))
+                    this.close();
+            }).on ('close', function() { $(this).remove(); }).on ('scroll', more);
+            $me[0].showModal();
+            more();
+        });
+    };
+
+    var self = this;
+    $(document).on ('click.nerdzvotes', '.thumbs-counter', function() {
+        var $box = $(this).siblings ('.nerdz_thumbs'), type = $(this).closest ('div[id^="post"][data-type]').attr ('data-type');
+        if (!$box.hasClass ('pm') && (type === 'profile' || type === 'project'))
+            self.open (type, $box.attr ('data-refto'), $box.hasClass ('comment'));
+    });
+
+    $(function() {
+        var m = /[?&]votes=(post|c(\d+))(?:&|$)/.exec (window.location.search), $post = $('div[id^="post"][data-type][data-hpid]').first();
+        if (!m || !$post.length)
+            return;
+        self.open ($post.attr ('data-type'), m[2] || $post.attr ('data-hpid'), !!m[2]);
+        // once: not again when the page is reloaded, or its address copied
+        if (window.history.replaceState)
+            window.history.replaceState (null, '', window.location.pathname + window.location.hash);
     });
 })();
 

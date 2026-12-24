@@ -4,6 +4,7 @@ namespace NERDZ\Core\Tests;
 
 use NERDZ\Core\Markdown;
 use NERDZ\Core\Notification;
+use NERDZ\Core\Reactions;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -92,6 +93,26 @@ final class MarkdownTest extends TestCase
                 }
             }
         }
+    }
+
+    public function testInlineReactions(): void
+    {
+        Reactions::files(['nessy' => 'aB3xK9q', 'party_cat' => 'reaction-party_cat', '30' => 'x']);
+        $base = Site::MEDIA_URL.'/aB3xK9q';
+        $image = '<picture><source media="(prefers-reduced-motion: reduce)" srcset="'.$base.'.thumb.webp">'
+            .'<img class="reaction-inline" src="'.$base.'.webp" alt=":nessy:" title=":nessy:" loading="lazy"></picture>';
+        foreach ([false, true] as $truncate) {
+            $this->assertSame("<p>look {$image}, <strong>{$image}</strong></p>\n", Markdown::render('look :nessy:, **:nessy:**', $truncate));
+            $this->assertSame("<p>{$image}{$image}</p>\n", Markdown::render(':nessy::nessy:', $truncate));
+            $this->assertStringContainsString('party_cat.webp', Markdown::render(':party_cat:', $truncate));
+        }
+        // not a name, part of a word or of a time, code: as written
+        foreach ([':unknown:', 'a:nessy:', ':nessy:a', ':Nessy:', '10:30:45', ': nessy:'] as $text) {
+            $this->assertSame("<p>{$text}</p>\n", Markdown::render($text));
+        }
+        $this->assertStringContainsString('>:nessy:<', Markdown::render('`:nessy:`'));
+        // the plain text of a notification keeps the name
+        $this->assertSame('look :nessy: :party_cat:', trim(Markdown::plain('look :nessy: **:party_cat:**')));
     }
 
     public function testFormatting(): void

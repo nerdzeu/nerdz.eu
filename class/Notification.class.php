@@ -39,6 +39,14 @@ class Notification
     public const PROJECT_OWNER = 'you_are_the_new_project_owner';
     public const PROJECT_MENTION = 'new_mention_on_project_post';
 
+    // reactions to the user's posts, comments (with a hcid) and private messages, and their
+    // votes, when they become a multiple of 5 (nerdz-api, 014_reaction_notifications.sql)
+    public const USER_REACTION = 'reaction_on_profile';
+    public const PROJECT_REACTION = 'reaction_on_project';
+    public const PM_REACTION = 'reaction_on_pm';
+    public const USER_VOTES = 'votes_on_profile';
+    public const PROJECT_VOTES = 'votes_on_project';
+
     public const PREVIEW_LENGTH = 140;
 
     // how many read notifications the history shows
@@ -56,12 +64,23 @@ class Notification
         self::PROJECT_MEMBER => 'project_member',
         self::PROJECT_OWNER => 'project_owner',
         self::PROJECT_MENTION => 'project_mention',
+        self::USER_REACTION => 'user_reaction',
+        self::PROJECT_REACTION => 'project_reaction',
+        self::PM_REACTION => 'pm_reaction',
+        self::USER_VOTES => 'user_votes',
+        self::PROJECT_VOTES => 'project_votes',
+    ];
+
+    // the notifications about a message of the user: message_notifications in the database
+    public const MESSAGE_TYPES = [
+        self::USER_REACTION, self::PROJECT_REACTION, self::PM_REACTION, self::USER_VOTES, self::PROJECT_VOTES,
     ];
 
     // the notifications about a post
     public const POST_TYPES = [
         self::USER_COMMENT, self::USER_POST, self::USER_MENTION,
         self::PROJECT_COMMENT, self::PROJECT_POST, self::PROJECT_MENTION,
+        self::USER_REACTION, self::PROJECT_REACTION, self::USER_VOTES, self::PROJECT_VOTES,
     ];
 
     public function __construct(private $rag = true)
@@ -145,6 +164,7 @@ class Notification
             'projects_members' => $this->countProjectMember(),
             'projects_owner' => $this->countProjectOwner(),
             'mentions' => $this->countMentions(),
+            'messages' => $this->countMessages(),
             'all' => $this->countUserComments()   +
                 $this->countUserPosts()       +
                 $this->countProjectComments() +
@@ -153,7 +173,8 @@ class Notification
                 $this->countProjectFollow()   +
                 $this->countProjectMember()   +
                 $this->countProjectOwner()    +
-                $this->countMentions(),
+                $this->countMentions()        +
+                $this->countMessages(),
             default => $c,
         };
 
@@ -323,6 +344,24 @@ class Notification
         return $o->cc;
     }
 
+    // the reactions and the votes
+    private function countMessages()
+    {
+        if (!($o = Db::query(
+            [
+                'SELECT COUNT(*) AS cc FROM "message_notify" WHERE "to" = :id AND "to_notify" = TRUE',
+                [
+                    ':id' => $_SESSION['id'],
+                ],
+            ],
+            Db::FETCH_OBJ
+        ))) {
+            return 0;
+        }
+
+        return $o->cc;
+    }
+
     /**
      * The unread notifications. With $del (only for 'all') they are marked read too, and go to
      * the history.
@@ -360,6 +399,9 @@ class Notification
             case 'mentions':
                 $ret = $this->getMentions();
                 break;
+            case 'messages':
+                $ret = $this->getMessages();
+                break;
             case 'all':
                 $ret = array_merge(
                     $this->getUserComments(),
@@ -370,7 +412,8 @@ class Notification
                     $this->getProjectFollowers(),
                     $this->getProjectMember(),
                     $this->getProjectOwner(),
-                    $this->getMentions()
+                    $this->getMentions(),
+                    $this->getMessages()
                 );
                 break;
         }
@@ -767,6 +810,80 @@ class Notification
         return $ret;
     }
 
+    private function getMessages()
+    {
+        $result = Db::query(
+            [
+                'SELECT "type", "from", "board", "pid", "hpid", "hcid", "pmid", "votes", EXTRACT(EPOCH FROM "time") AS time
+                FROM "message_notifications" WHERE "to" = :id AND "to_notify" = TRUE',
+                [
+                    ':id' => $_SESSION['id'],
+                ],
+            ],
+            Db::FETCH_STMT
+        );
+        $ret = [];
+        while ($result && ($o = $result->fetch(PDO::FETCH_OBJ))) {
+            $type = array_search($o->type, static::API_TYPES, true);
+            if ($type !== false && ($item = $this->messageItem($type, $o))) {
+                $ret[] = $item;
+            }
+        }
+
+        return $ret;
+    }
+
+    /**
+     * A reaction to a message of the user, or its votes: $o has the columns of
+     * message_notifications. Null when the message no longer exists. Besides what get() returns:
+     * - text_n: what happened. After from_n for the reactions, alone for the votes (from_n is '');
+     * - link_n: where it leads, without the / before; for the votes, the page shows who voted;
+     * - hcid_n, pmid_n, votes_n, when there are.
+     */
+    private function messageItem($type, $o)
+    {
+        $project = $this->isProject($type);
+        [$table, $key, $id, $what] = match (true) {
+            $type == static::PM_REACTION => ['pms', 'pmid', $o->pmid, 'PM'],
+            !empty($o->hcid) => [$project ? 'groups_comments' : 'comments', 'hcid', $o->hcid, 'COMMENT'],
+            default => [$project ? 'groups_posts' : 'posts', 'hpid', $o->hpid, 'POST'],
+        };
+        if (!($m = Db::query(['SELECT "message" FROM "'.$table.'" WHERE "'.$key.'" = :id', [':id' => $id]], Db::FETCH_OBJ))) {
+            return null;
+        }
+        $votes = $type == static::USER_VOTES || $type == static::PROJECT_VOTES;
+        $from = $votes ? '' : User::getUsername($o->from);
+        $ret = [
+            'fromid_n' => $votes ? 0 : $o->from,
+            'from_n' => $from,
+            'from4link_n' => $votes ? '' : Utils::userLink($from),
+            'type_n' => $type,
+            'text_n' => $votes ? sprintf($this->user->lang('VOTES_ON_YOUR_'.$what), $o->votes) : $this->user->lang('REACTED_TO_YOUR_'.$what),
+            'preview_n' => static::preview($m->message),
+            'date_n' => $this->user->getDate($o->time),
+            'time_n' => $this->user->getTime($o->time),
+            'timestamp_n' => $o->time,
+        ];
+        if ($type == static::PM_REACTION) {
+            return $ret + ['pmid_n' => $o->pmid, 'to_n' => $from, 'to4link_n' => 'pm.php', 'link_n' => 'pm.php'];
+        }
+        $ret['hpid_n'] = $o->hpid;
+        $ret['pid_n'] = $o->pid;
+        $ret['to_n'] = $project ? Project::getName($o->board) : User::getUsername($o->board);
+        $ret['to4link_n'] = ($project ? Utils::projectLink($ret['to_n']) : Utils::userLink($ret['to_n'])).$o->pid;
+        $ret['link_n'] = $ret['to4link_n'];
+        if ($votes) {
+            $ret['votes_n'] = $o->votes;
+            $ret['link_n'] .= '?votes='.($o->hcid ? 'c'.$o->hcid : 'post');
+        }
+        if ($o->hcid) {
+            $ret['hcid_n'] = $o->hcid;
+            $ret['link_n'] .= '#c'.$o->hcid;
+        }
+
+        return $ret;
+    }
+
     /**
      * Plain text of a message for the notification list: no markup, quotes, spoilers or embeds,
      * at most PREVIEW_LENGTH characters. $message is Markdown, stored as written; the result is
@@ -835,7 +952,7 @@ class Notification
     /**
      * Mark one notification as read. $type is one of the type_n values of show();
      * $hpid identifies the post of the post kinds, $to the project (or user) of the others,
-     * $from the follower. A post's notifications are read all together: they lead to the same page.
+     * $from the follower, or who reacted to the private messages. A post's notifications are read all together: they lead to the same page.
      *
      * The notifications are marked read by the database functions of the API's migration
      * 003_notification_history.sql, which the API calls too: they copy what is read into
@@ -899,7 +1016,7 @@ class Notification
         $me = $_SESSION['id'];
         $result = Db::query(
             [
-                'SELECT "type", "from", "board", "hpid", EXTRACT(EPOCH FROM "time") AS time
+                'SELECT "type", "from", "board", "hpid", "hcid", "pmid", "votes", EXTRACT(EPOCH FROM "time") AS time
                 FROM "notification_history" WHERE "to" = :me ORDER BY "time" DESC, "id" DESC LIMIT 200',
                 [':me' => $me],
             ],
@@ -934,6 +1051,9 @@ class Notification
     // a notification of the history as get() builds it, or null when its post no longer exists
     private function storyItem($type, $h, $me)
     {
+        if ($type == static::PM_REACTION) {
+            return $this->messageItem($type, $h);
+        }
         $o = new \stdClass();
         $o->time = $h->time;
         if (!in_array($type, static::POST_TYPES, true)) {
@@ -951,6 +1071,11 @@ class Notification
         }
         $o->from = $h->from;
         $o->hpid = $h->hpid;
+        if (in_array($type, static::MESSAGE_TYPES, true)) {
+            $h->pid = $p->pid;
+
+            return $this->messageItem($type, $h);
+        }
         if ($type == static::USER_COMMENT || $type == static::PROJECT_COMMENT) {
             [$o->preview, $o->previewfrom] = $this->commentPreview($project ? 'groups_comments' : 'comments', $h->hpid);
         } elseif ($type == static::USER_MENTION || $type == static::PROJECT_MENTION) {

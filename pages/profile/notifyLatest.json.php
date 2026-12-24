@@ -96,6 +96,15 @@ if (isset($_POST['kind']) && $_POST['kind'] === 'pm') {
                 $title = $to;
                 $body = $lang('YOU_ARE_THE_NEW_OWNER_OF').' '.$to;
                 break;
+            case Notification::USER_REACTION:
+            case Notification::PROJECT_REACTION:
+            case Notification::PM_REACTION:
+            case Notification::USER_VOTES:
+            case Notification::PROJECT_VOTES:
+                $title = trim($from.' '.$text($n['text_n']));
+                $body = $preview !== '' ? $preview : $title;
+                $url = '/'.$n['link_n'];
+                break;
             default:
                 continue 2;
         }
@@ -115,7 +124,8 @@ if (isset($_POST['kind']) && $_POST['kind'] === 'pm') {
         ];
         // one notification for each post (or follower, project): a newer one replaces it
         $item['tag'] = isset($n['hpid_n'])
-            ? (in_array($n['type_n'], [Notification::PROJECT_COMMENT, Notification::PROJECT_POST, Notification::PROJECT_MENTION], true) ? 'project:' : 'profile:').$n['hpid_n']
+            ? (str_contains($n['type_n'], 'project') ? 'project:' : 'profile:').$n['hpid_n']
+                .(in_array($n['type_n'], Notification::MESSAGE_TYPES, true) ? ':'.$n['type_n'].':'.($n['hcid_n'] ?? '') : '')
             : $n['type_n'].':'.$n['fromid_n'].':'.($n['toid_n'] ?? 0);
         $ret[] = $item;
     }

@@ -113,6 +113,8 @@ final class Markdown
         }
         Renderer::$code = null;
         $html = self::converter('truncate')->convert($text)->getContent();
+        // the inline reactions as they are written, :name:
+        $html = (string) preg_replace('#<img class="reaction-inline"[^>]* alt="([^"]*)"[^>]*>#', '$1', $html);
         $html = (string) preg_replace('#<(?:br|/p|/li|/h\d|/blockquote|/div|/tr|hr)[^>]*>#i', ' ', $html);
 
         return trim((string) preg_replace('#\s+#u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')));

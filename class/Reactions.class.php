@@ -44,6 +44,35 @@ final readonly class Reactions
     {
     }
 
+    /**
+     * The files of the reactions, by name: read once for the page, when a message has a :name:.
+     *
+     * @param array<array-key, string>|null $set in place of the ones of the database (the tests)
+     *
+     * @return array<array-key, string>
+     */
+    public static function files(?array $set = null): array
+    {
+        static $files = null;
+        if ($set !== null) {
+            $files = $set;
+        }
+
+        return $files ??= array_column(Db::query('SELECT name, media FROM reaction_images', Db::FETCH_OBJ, true) ?: [], 'media', 'name');
+    }
+
+    /** The image of the reaction $name inside a message (Markdown\Reaction), null when there is none. */
+    public static function inline(string $name): ?string
+    {
+        if (!self::enabled() || !isset(self::files()[$name])) {
+            return null;
+        }
+        $url = self::escape(Media::url().'/'.self::files()[$name]);
+
+        return '<picture><source media="(prefers-reduced-motion: reduce)" srcset="'.$url.'.thumb.webp">'
+            .'<img class="reaction-inline" src="'.$url.'.webp" alt=":'.$name.':" title=":'.$name.':" loading="lazy"></picture>';
+    }
+
     public static function enabled(): bool
     {
         return Media::url() !== '';

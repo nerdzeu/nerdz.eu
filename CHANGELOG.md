@@ -10,6 +10,24 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+### Italiano
+
+- Le reazioni nel testo: `:nome:` in un post, in un commento o in un messaggio privato diventa
+  l'immagine della reazione. Scrivi `:` e due lettere per sceglierla.
+- Le notifiche delle reazioni: una per ogni utente che reagisce a un tuo post, commento o messaggio
+  privato, anche se aggiunge più reazioni.
+- Le notifiche dei voti: ogni 5 voti ricevuti da un tuo post o commento.
+- Chi ha votato: premi sul numero dei voti di un post o di un commento.
+
+### English
+
+- Reactions in the text: `:name:` in a post, a comment or a private message becomes the image of the
+  reaction. Type `:` and two letters to choose it.
+- Notifications of the reactions: one for each user who reacts to a post, a comment or a private
+  message of yours, even if they add more than one.
+- Notifications of the votes: every 5 votes a post or a comment of yours receives.
+- Who voted: press the number of votes of a post or of a comment.
+
 ## 1.3.0 - 2026-12-24
 
 ### Italiano
