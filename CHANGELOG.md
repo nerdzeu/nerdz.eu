@@ -10,6 +10,16 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+### Italiano
+
+- Il player dei file video è grande come gli altri anche nella home e nelle bacheche, dove era
+  troppo piccolo.
+
+### English
+
+- The player of the video files is as large as the others in the home and on the boards too,
+  where it was too small.
+
 ## 1.1.0 - 2026-12-24
 
 ### Italiano

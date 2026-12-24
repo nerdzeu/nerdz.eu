@@ -175,7 +175,7 @@ final class MarkdownTest extends TestCase
             foreach ([false, true] as $truncate) {
                 $html = Markdown::render("look:\n\n{$file}\n\nnice", $truncate);
                 // nothing is loaded before it is played
-                $this->assertStringContainsString('<video src="'.$file.'" controls playsinline preload="none"', $html);
+                $this->assertStringContainsString('<video src="'.$file.'" controls playsinline preload="none" style="width:560px; max-width:100%;', $html);
             }
             $this->assertStringNotContainsString('<video', Markdown::render("see {$file}"));
         }

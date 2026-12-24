@@ -135,10 +135,11 @@ final class Embeds
         }
 
         // a video file of another host: the browser asks that host nothing until it is played, so
-        // there is no thumbnail and the compact form is a smaller player
+        // there is no thumbnail, and the compact form (the home, the boards, the comments) is the
+        // same player: as large as the others, or as the message when it is narrower
         if ($kind === 'file') {
             return '<div style="width:100%; text-align:center"><video src="'.$e($id).'" controls playsinline preload="none"'.
-                ' style="width:'.($truncate ? '260px' : '560px').'; max-width:100%; max-height:80vh"></video></div>';
+                ' style="width:560px; max-width:100%; max-height:80vh"></video></div>';
         }
 
         // the videos
