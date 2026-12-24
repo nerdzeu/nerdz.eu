@@ -1330,6 +1330,12 @@ class User
         }
         [$email, $avatar] = self::$avatars[$id];
 
+        return self::avatarUrl($email, $avatar, $side);
+    }
+
+    /** As getAvatar, from the columns email and avatar of the user: for the lists that read them. */
+    public static function avatarUrl(string $email, string $avatar, int $side): string
+    {
         return Media::avatarUrl($avatar, $side)
             ?? 'https://www.gravatar.com/avatar/'.md5(strtolower($email)).'?d=mm&amp;s='.$side;
     }

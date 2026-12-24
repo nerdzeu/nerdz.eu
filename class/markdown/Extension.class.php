@@ -43,6 +43,7 @@ final readonly class Extension implements ExtensionInterface
             ->addInlineParser(new Bbcode(), 100)
             ->addInlineParser(new Tags(), 45)
             ->addInlineParser(new Hashtags(), 0)
+            ->addInlineParser(new Reaction(), 0)
             ->addEventListener(DocumentParsedEvent::class, new Processor(), -100);
         foreach ([Html::class, Wrap::class, Link::class, Image::class, Code::class, BlockQuote::class] as $class) {
             $environment->addRenderer($class, $renderer, 100);
