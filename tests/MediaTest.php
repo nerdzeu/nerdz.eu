@@ -36,6 +36,16 @@ final class MediaTest extends TestCase
         $this->assertSame(Site::MEDIA_URL.'/aB3xK9q.webm', Embeds::url('nerdz', 'aB3xK9q'));
     }
 
+    // a profile picture (users.avatar): a file of the media host, its default one, or Gravatar's (null)
+    public function testAvatarUrl(): void
+    {
+        $this->assertSame(Site::MEDIA_URL.'/aB3xK9q.64.webp', Media::avatarUrl('aB3xK9q', 64));
+        $this->assertSame(Site::MEDIA_URL.'/avatar.256.webp', Media::avatarUrl('avatar', 256));
+        foreach (['', 'aB3xK9', 'aB3xK9qq', '../aB3x', "aB3xK9q\n", '"><b>aB'] as $avatar) {
+            $this->assertNull(Media::avatarUrl($avatar, 64), $avatar);
+        }
+    }
+
     // the post of a file of the user's media tab: a board's post, or a project's
     public function testPostLink(): void
     {
@@ -55,6 +65,7 @@ final class MediaTest extends TestCase
         foreach (glob(dirname(__DIR__).'/data/langs/*/default.json') ?: [] as $file) {
             $lang = json_decode((string) file_get_contents($file), true);
             $this->assertSame(3, substr_count($lang['MEDIA_LIMITS'], '%d'), $file);
+            $this->assertSame(1, substr_count($lang['AVATAR_HINT'], '%d'), $file);
         }
     }
 }

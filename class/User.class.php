@@ -482,6 +482,8 @@ class User
         $ret['name_n'] = ucfirst($o->name);
         $ret['surname_n'] = ucfirst($o->surname);
         $ret['gravatarurl_n'] = $this->getGravatar($id);
+        $ret['avatar64_n'] = $this->getAvatar($id, 64);
+        $ret['avatar128_n'] = $this->getAvatar($id, 128);
         $ret['canshowfollow_b'] = $this->isLogged() && $id !== $_SESSION['id'];
         $ret['canifollow_b'] = !$this->isFollowing($id);
         $ret['birthdate_n'] = $this->getDate(strtotime($o->birth_date));
@@ -1312,9 +1314,42 @@ class User
         return $o->email;
     }
 
+    /** @var array<int, array{string, string}> the email and users.avatar of the users of this request */
+    private static array $avatars = [];
+
+    /**
+     * The address of the profile picture of $id, a square of $side pixels (one of
+     * Media::AVATAR_SIDES), escaped for HTML: the one they set on the media host, or its default
+     * one when they removed it; the one of Gravatar for who never set any.
+     */
+    public function getAvatar($id, int $side): string
+    {
+        $id = (int) $id;
+        if (!isset(self::$avatars[$id])) {
+            $o = Db::query(['SELECT "email", "avatar" FROM "users" WHERE "counter" = :id', [':id' => $id]], Db::FETCH_OBJ);
+            self::$avatars[$id] = $o ? [(string) $o->email, (string) $o->avatar] : ['', ''];
+        }
+        [$email, $avatar] = self::$avatars[$id];
+
+        return Media::avatarUrl($avatar, $side)
+            ?? 'https://www.gravatar.com/avatar/'.md5(strtolower($email)).'?d=mm&amp;s='.$side;
+    }
+
+    /** Whether $id removed their profile picture: there is nothing left to remove. */
+    public function hasDefaultAvatar($id): bool
+    {
+        return $this->getAvatar($id, 64) === Media::avatarUrl('avatar', 64);
+    }
+
+    /**
+     * getAvatar() for the templates that add the size to the address of Gravatar themselves,
+     * '&amp;s=<side>': the largest one, that ignores it.
+     */
     public function getGravatar($id)
     {
-        return 'https://www.gravatar.com/avatar/'.md5(strtolower($this->getEmail($id))).'?d=mm';
+        $url = $this->getAvatar($id, 256);
+
+        return str_contains($url, '?') ? explode('&amp;', $url)[0] : $url.'?';
     }
 
     public function getId($username = null)

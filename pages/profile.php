@@ -66,6 +66,10 @@ $enter = $vals['interactions_b'] && !$vals['logged_b']
 
 if ($enter) {
     $vals['gravatarurl_n'] = $user->getGravatar($info->counter);
+    $vals['avatar256_n'] = $user->getAvatar($info->counter, 256);
+    // the user on their own profile: they can change the picture there (.avatar-box, N.media)
+    $vals['canchangeavatar_b'] = $vals['logged_b'] && $info->counter == $_SESSION['id'] && NERDZ\Core\Media::enabled();
+    $vals['avatardefault_b'] = $user->hasDefaultAvatar($info->counter);
 
     $vals['onerrorimgurl_n'] = System::getResourceDomain().'/static/images/onErrorImg.php';
     $vals['website_n'] = $vals['website4link_n'] = empty($info->website) ? 'http://'.Config\SITE_HOST : $info->website;

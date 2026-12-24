@@ -1830,7 +1830,11 @@ $(document).ready(function() {
  *   pasted in it, are uploaded too;
  * - #media-manager is the page of the user's media (media.php): it lists them in its
  *   .media-grid, newest first (.media-more loads the older ones), and a .media-upload in it, or
- *   the files dropped on it, add new ones.
+ *   the files dropped on it, add new ones;
+ * - .avatar-box is the user's profile picture: its img, a button .avatar-upload that changes it,
+ *   a button .avatar-remove that puts the default one, and .avatar-status, what is happening. A
+ *   button .avatar-edit shows and hides its .avatar-menu, that holds the others. The other
+ *   pictures of the user in the page follow.
  *
  * The strings are the template's (N.getLangData), English when the template has not got them.
  */
@@ -1991,9 +1995,9 @@ N.media = new (function() {
         next();
     };
 
-    // a file picker: done (files)
-    this.pick = function (multiple, done) {
-        var $in = $('<input type="file" accept="image/*,video/*" hidden>');
+    // a file picker: done (files); accept: the types of the files, images and videos by default
+    this.pick = function (multiple, done, accept) {
+        var $in = $('<input type="file" hidden>').attr ('accept', accept || 'image/*,video/*');
         if (multiple)
             $in.attr ('multiple', 'multiple');
         $in.on ('change', function() {
@@ -2129,6 +2133,77 @@ N.media = new (function() {
             $btn = $('.media-upload[data-refto="#' + $ta.attr ('id') + '"]').first();
         return $btn.length ? $btn : null;
     };
+
+    // the user's profile picture: done (error message or null, {url, sizes: {side: url}})
+    this.setAvatar = function (file, progress, done) {
+        self.token (function (t) {
+            if (t && file.size > t.maxImage)
+                return done (file.name + ': ' + lang ('MEDIA_TOO_LARGE', 'too large') + ' (max ' + Math.round (t.maxImage / 1048576) + ' MB)');
+            self.request ('PUT', '/avatar', file, done, progress);
+        });
+    };
+
+    this.removeAvatar = function (done) {
+        self.request ('DELETE', '/avatar', null, done);
+    };
+
+    // which picture src shows, and its side: [name, side], or null. The pictures of the media host
+    // are <name>.<side>.webp, the ones of Gravatar avatar/<hash>?…s=<side>
+    var avatarOf = function (src) {
+        var m = /\/([0-9A-Za-z]+)\.(\d+)\.webp$/.exec (src || '') || /\/avatar\/([0-9a-f]{32})\?.*\bs=(\d+)/.exec (src || '');
+        return m ? [m[1], m[2]] : null;
+    };
+
+    // shows the new picture in $box, and in place of the old one wherever the page has it; the
+    // default one is of many users: then only $box changes
+    var showAvatar = function ($box, a) {
+        var $img = $box.find ('img').first(), old = avatarOf ($img.attr ('src'));
+        if (old && old[0] !== 'avatar')
+            $('img').each (function() {
+                var is = avatarOf ($(this).attr ('src'));
+                if (is && is[0] === old[0] && a.sizes[is[1]])
+                    $(this).attr ('src', a.sizes[is[1]]);
+            });
+        $img.attr ('src', a.url);
+        $box.find ('.avatar-remove').prop ('hidden', a['default'] === true);
+    };
+
+    var avatarMenu = function ($box, open) {
+        $box.find ('.avatar-menu').prop ('hidden', !open);
+        $box.find ('.avatar-edit').attr ('aria-expanded', open ? 'true' : 'false');
+    };
+
+    $(document).on ('click.nerdzmedia', '.avatar-edit', function() {
+        var $box = $(this).closest ('.avatar-box');
+        avatarMenu ($box, $box.find ('.avatar-menu').prop ('hidden'));
+    }).on ('click.nerdzmedia', '.avatar-upload, .avatar-remove', function() {
+        var $box = $(this).closest ('.avatar-box'), $buttons = $box.find ('.avatar-upload, .avatar-remove');
+        var status = function (text, error) {
+            $box.find ('.avatar-status').toggleClass ('error', !!error).text (text);
+        };
+        var done = function (err, a) {
+            $buttons.prop ('disabled', false);
+            status (err || '', !!err);
+            if (err)
+                return;
+            showAvatar ($box, a);
+            if ($box.find ('.avatar-edit').length)
+                avatarMenu ($box, false);
+        };
+        if ($(this).hasClass ('avatar-remove')) {
+            if (!window.confirm (lang ('ARE_YOU_SURE', 'Are you sure?')))
+                return;
+            $buttons.prop ('disabled', true);
+            return self.removeAvatar (done);
+        }
+        self.pick (false, function (files) {
+            $buttons.prop ('disabled', true);
+            status (lang ('UPLOADING', 'Uploading') + '…');
+            self.setAvatar (files[0], function (p) {
+                status (lang ('UPLOADING', 'Uploading') + ' ' + Math.round (p * 100) + '%');
+            }, done);
+        }, 'image/*');
+    });
 
     // the page of the user's media
     var manager = new (function() {

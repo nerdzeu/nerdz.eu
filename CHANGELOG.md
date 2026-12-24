@@ -12,11 +12,17 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ### Italiano
 
+- L'immagine del profilo si carica direttamente su NERDZ: dal tuo profilo, con la matita
+  sull'immagine, o da Preferenze → Profilo. Chi non ne imposta una continua ad avere quella di
+  Gravatar; chi la rimuove ha quella predefinita.
 - Nella home, nelle bacheche e nei commenti il player dei file video si ingrandisce quando lo
   fai partire, e prima di partire ha le proporzioni giuste.
 
 ### English
 
+- Your profile picture is uploaded right on NERDZ: from your profile, with the pencil on the
+  picture, or from Settings → Profile. If you don't set one, you keep the one of Gravatar; if you
+  remove it, you get the default one.
 - In the home, on the boards and in the comments, the player of the video files becomes larger
   when you play it, and has the right proportions before that.
 
