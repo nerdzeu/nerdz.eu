@@ -10,21 +10,23 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+## 1.3.0 - 2026-12-24
+
 ### Italiano
 
 - Le reazioni: ai post, ai commenti e ai messaggi privati si può reagire con delle piccole
   animazioni, anche più di una per messaggio. Passando su una reazione si vede chi l'ha messa.
 - Anche i messaggi privati si possono votare: voti e reazioni li vedete solo voi due.
-- Chi ha almeno 1000 commenti può caricare le proprie immagini, anche animate, come reazioni, dal selettore delle
-  reazioni: diventano disponibili per tutti.
+- Chi ha almeno 1000 commenti può caricare le proprie immagini, anche animate, come reazioni, dal
+  selettore delle reazioni: diventano disponibili per tutti.
 
 ### English
 
 - Reactions: you can react to posts, comments and private messages with small animations, more
   than one for each message. Hover a reaction to see who added it.
 - Private messages can be voted too: only the two of you see the votes and the reactions.
-- With at least 1000 comments you can upload your own images, animated or not, as reactions, from the reaction picker:
-  everyone can use them.
+- With at least 1000 comments you can upload your own images, animated or not, as reactions, from
+  the reaction picker: everyone can use them.
 
 ## 1.2.0 - 2026-12-24
 
