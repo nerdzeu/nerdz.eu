@@ -19,6 +19,8 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 - Ogni tanto arriveranno via email gli annunci di NERDZ. Ogni email ha il link per non
   riceverli più, e nelle preferenze dell'account (**Annunci via email**) puoi disattivarli o
   riattivarli.
+- Il link a un file video (`.mp4`, `.m4v`, `.webm` o `.mov`, in https) di qualsiasi sito, da
+  solo sulla sua riga, diventa un player. Il video si carica solo quando lo fai partire.
 
 ### English
 
@@ -29,6 +31,8 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 - NERDZ announcements will now and then arrive by email. Every email has a link to stop
   receiving them, and in the account preferences (**Announcements by email**) you can turn them
   off or on again.
+- A link to a video file (`.mp4`, `.m4v`, `.webm` or `.mov`, over https) of any site, alone on
+  its line, becomes a player. The video loads only when you play it.
 
 ## 1.0.0 - 2026-12-23
 

@@ -25,7 +25,9 @@ use NERDZ\Core\Media;
  * The sites whose links become embedded players: a link alone on its line, to one of
  * these, and nothing else. Each site is a regular expression that takes the id out of
  * the link, and the embed is built from that id only, never from the link: an id is
- * letters and digits, so the user's text never reaches an iframe's src as it is.
+ * letters and digits, so the user's text never reaches an iframe's src as it is. The
+ * video files of any other host are the exception: their "id" is the whole link, and it
+ * goes (escaped) only in the src of a <video>, that runs nothing.
  */
 final class Embeds
 {
@@ -42,6 +44,9 @@ final class Embeds
         'soundcloud' => '#^https?://(?:www\.)?soundcloud\.com/([a-z0-9_-]+/[a-z0-9_-]+(?:/[a-z0-9_-]+)?)/?(?:[?\#].*)?$#i',
         'deezer' => '#^https?://(?:www\.)?deezer\.com/(?:[a-z]{2}/)?(track|album|playlist)/(\d+)(?:[?\#].*)?$#i',
     ];
+
+    // a video file on any host, https only: no user, quotes, brackets or backslashes in the link
+    private const string VIDEO_FILE = '#^https://[a-z0-9.-]+(?::\d+)?/[^\s"\'<>\\\\?\#]+\.(?:mp4|m4v|webm|mov)(?:[?\#][^\s"\'<>\\\\]*)?$#i';
 
     private const string BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
 
@@ -64,7 +69,7 @@ final class Embeds
             }
         }
 
-        return null;
+        return preg_match(self::VIDEO_FILE, $url) ? ['file', $url] : null;
     }
 
     /** The canonical link of an embed: what the migration writes in place of the old tags. */
@@ -82,6 +87,7 @@ final class Embeds
             'soundcloud' => 'https://soundcloud.com/'.$id,
             'deezer' => 'https://www.deezer.com/'.$id,
             'nerdz' => Media::url().'/'.$id.'.webm',
+            'file' => $id,
             default => throw new \InvalidArgumentException('Unknown site '.$kind),
         };
     }
@@ -126,6 +132,13 @@ final class Embeds
             }
 
             return '<div style="width:100%; text-align:center">'.self::nerdzVideo($base, $id).'</div>';
+        }
+
+        // a video file of another host: the browser asks that host nothing until it is played, so
+        // there is no thumbnail and the compact form is a smaller player
+        if ($kind === 'file') {
+            return '<div style="width:100%; text-align:center"><video src="'.$e($id).'" controls playsinline preload="none"'.
+                ' style="width:'.($truncate ? '260px' : '560px').'; max-width:100%; max-height:80vh"></video></div>';
         }
 
         // the videos
