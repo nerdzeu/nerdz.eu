@@ -109,9 +109,51 @@ final class Pms extends Messages
             $ret['read_b'] = $o->to_read;
             $ret['pmid_n'] = $pmid;
             $ret['timestamp_n'] = $time;
+            $ret['thumbs_n'] = $this->getThumbs($pmid);
+            $ret['uthumb_n'] = $this->getUserThumb($pmid);
+            $ret['reactions_n'] = new Reactions($this->user)->bar((int) $pmid, Reactions::PM);
         }
 
         return $ret;
+    }
+
+    /** Whether the logged user sent or received the message $pmid. */
+    public function isMine(int $pmid): bool
+    {
+        return $this->user->isLogged() && (bool) Db::query(
+            ['SELECT "pmid" FROM "pms" WHERE "pmid" = :pmid AND :me IN ("from", "to")', [':pmid' => $pmid, ':me' => (int) $_SESSION['id']]],
+            Db::FETCH_OBJ
+        );
+    }
+
+    // the votes of a message (pm_thumbs), for its two users: $project is of the other messages
+
+    public function getThumbs($pmid, $project = false)
+    {
+        return Db::query(
+            ['SELECT COALESCE(SUM("vote"), 0) AS "sum" FROM "pm_thumbs" WHERE "pmid" = :pmid', [':pmid' => (int) $pmid]],
+            Db::FETCH_OBJ
+        )->sum ?? 0;
+    }
+
+    public function getUserThumb($pmid, $project = false)
+    {
+        return Db::query(
+            ['SELECT "vote" FROM "pm_thumbs" WHERE "pmid" = :pmid AND "from" = :me', [':pmid' => (int) $pmid, ':me' => (int) $_SESSION['id']]],
+            Db::FETCH_OBJ
+        )->vote ?? 0;
+    }
+
+    // the trigger refuses who is not in the conversation; a vote of 0 takes the vote back
+    public function setThumbs($pmid, $vote, $project = false)
+    {
+        return Db::query(
+            [
+                'INSERT INTO "pm_thumbs" ("pmid", "from", "vote") VALUES (:pmid, :me, :vote)',
+                [':pmid' => (int) $pmid, ':me' => (int) $_SESSION['id'], ':vote' => (int) $vote <=> 0],
+            ],
+            Db::FETCH_ERRSTR
+        );
     }
 
     public function deleteConversation($from, $to)

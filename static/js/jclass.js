@@ -1024,6 +1024,18 @@ N.json.pm = function()
     };
 
     /**
+     * Vote a message
+     * @parameters: { pmid, thumb }
+     * thumb: 1, -1, or 0 to take the vote back
+     */
+    this.thumbs = function(jObj,done)
+    {
+        this.post('thumbs.json.php',jObj,function(d) {
+            done(d);
+        });
+    };
+
+    /**
      * Delete a conversation
      * @parameters: { to, from}
      * to: toid
@@ -2334,3 +2346,210 @@ N.media = new (function() {
             manager.start ($root);
     });
 })();
+
+/*
+ * The reactions to the posts, the comments and the private messages. The site writes them (Reactions::bar, {$reactions_n}
+ * in the templates): .reactions holds a button .reaction for each, that adds or removes the user's,
+ * and .reaction-add, that opens the picker, .reaction-picker, made here. The templates only style them.
+ *
+ * The list of the picker and its strings come from pages/common/reactions.json.php. The custom
+ * reactions are uploaded to the media host, as the images of the messages (N.media).
+ */
+N.reactions = new (function() {
+    // data: what the picker shows, loaded once for the page; $bar: the reactions it is open for
+    var self = this, data = null, $picker = null, $bar = null;
+
+    var request = function ($b, params, done) {
+        N.json[$b.attr ('data-type')].post ('reactions.json.php',
+            $.extend ({ id: $b.attr ('data-id'), comment: $b.attr ('data-comment') || '' }, params), done);
+    };
+
+    // adds or removes the user's reaction name, and shows the new ones in place of $b
+    var react = function ($b, name, add) {
+        if ($b.data ('busy'))
+            return;
+        $b.data ('busy', true);
+        request ($b, { action: add ? 'add' : 'remove', name: name }, function (d) {
+            $b.data ('busy', false);
+            if (!d || d.status !== 'ok')
+                return window.alert ((d && d.message) || N.media.lang ('ERROR', 'Error'));
+            // the focus stays where the user is
+            var focused = $.contains ($b[0], document.activeElement), $new = $(d.message);
+            $b.replaceWith ($new);
+            if (focused) {
+                var $same = $new.find ('.reaction').filter (function() { return $(this).attr ('data-name') === name; });
+                ($same.length ? $same : $new.find ('.reaction-add')).trigger ('focus');
+            }
+        });
+    };
+
+    this.close = function (refocus) {
+        if (!$picker)
+            return;
+        $picker.remove();
+        $picker = null;
+        if (refocus && $bar)
+            $bar.find ('.reaction-add').trigger ('focus');
+        $bar = null;
+    };
+
+    // the picker under its button, or above it when there is no room, inside the window
+    var place = function() {
+        var b = $bar.find ('.reaction-add')[0].getBoundingClientRect(), w = $picker.outerWidth(), h = $picker.outerHeight(),
+            top = b.bottom + 6 + h > window.innerHeight && b.top - 6 - h > 0 ? b.top - 6 - h : b.bottom + 6,
+            left = Math.max (8, Math.min (b.left, document.documentElement.clientWidth - w - 8));
+        $picker.css ({ top: top + window.pageYOffset, left: left + window.pageXOffset });
+    };
+
+    // the reactions whose name contains what is searched
+    var fill = function() {
+        var q = $.trim ($picker.find ('.reaction-search').val()).toLowerCase().replace (/^:|:$/g, ''),
+            $grid = $picker.find ('.reaction-grid').empty(),
+            found = $.grep (data.list, function (r) { return r.name.indexOf (q) >= 0; });
+        $.each (found, function (i, r) {
+            // still until the user is on it: there may be hundreds
+            var $img = $('<img height="22" loading="lazy">').attr ({ src: r.still, alt: ':' + r.name + ':', 'data-still': r.still, 'data-url': r.url }),
+                $item = $('<div class="reaction-item">').append (
+                    $('<button type="button" class="reaction-choose">').attr ({ 'data-name': r.name, title: ':' + r.name + ':' }).append ($img));
+            if (r.mine)
+                $item.append ($('<button type="button" class="reaction-delete">&times;</button>')
+                    .attr ({ 'data-name': r.name, title: data.strings['delete'].split ('?')[0] + '?', 'aria-label': data.strings['delete'] + ' :' + r.name + ':' }));
+            $grid.append ($item);
+        });
+        if (!found.length)
+            $grid.append ($('<p class="reaction-none">').text (data.strings.none));
+    };
+
+    var show = function() {
+        $picker = $('<div class="reaction-picker" role="dialog">').attr ('aria-label', data.strings.add).append (
+            $('<input type="search" class="reaction-search" autocomplete="off">').attr ({ placeholder: data.strings.search, 'aria-label': data.strings.search }),
+            $('<div class="reaction-grid">'));
+        if (data.upload)
+            $picker.append ($('<button type="button" class="reaction-upload">').text (data.strings.upload));
+        else if (data.hint)
+            $picker.append ($('<p class="reaction-hint">').text (data.hint));
+        $picker.append ($('<p class="reaction-status" role="status">'));
+        $('body').append ($picker);
+        fill();
+        place();
+        $picker.find ('.reaction-search')[0].focus ({ preventScroll: true });
+    };
+
+    this.open = function ($b) {
+        self.close();
+        $bar = $b;
+        if (data)
+            return show();
+        request ($b, { action: 'picker' }, function (d) {
+            if (!d || d.status !== 'ok')
+                return window.alert ((d && d.message) || N.media.lang ('ERROR', 'Error'));
+            data = d.message;
+            // still the one the user asked for, and still in the page
+            if ($bar === $b && !$picker && $.contains (document.documentElement, $b[0]))
+                show();
+        });
+    };
+
+    var status = function (text, error) {
+        if ($picker)
+            $picker.find ('.reaction-status').toggleClass ('error', !!error).text (text);
+    };
+
+    // a new custom reaction: a file, then its name (proposed from the one of the file)
+    var upload = function() {
+        N.media.pick (false, function (files) {
+            var file = files[0],
+                name = window.prompt (data.strings.name, String (file.name || '').replace (/\.[^.]*$/, '').toLowerCase()
+                    .replace (/[^a-z0-9_]+/g, '_').replace (/^_+|_+$/g, '').slice (0, 32));
+            if (name === null)
+                return;
+            name = $.trim (name).toLowerCase();
+            if (!/^[a-z0-9_]{2,32}$/.test (name))
+                return status (data.strings.name_invalid, true);
+            if (file.size > 8 * 1048576)
+                return status (N.media.lang ('MEDIA_TOO_LARGE', 'too large') + ' (max 8 MB)', true);
+            var $button = $picker ? $picker.find ('.reaction-upload').prop ('disabled', true) : $(),
+                uploading = N.media.lang ('UPLOADING', 'Uploading');
+            status (uploading + '…');
+            N.media.request ('PUT', '/reactions/' + name, file, function (err, r) {
+                $button.prop ('disabled', false);
+                if (err)
+                    return status (err, true);
+                data.list.push ({ name: r.name, url: r.url, still: r.still, mine: true });
+                status ('');
+                if ($picker) {
+                    $picker.find ('.reaction-search').val (r.name);
+                    fill();
+                }
+            }, function (p) { status (uploading + ' ' + Math.round (p * 100) + '%'); });
+        }, 'image/*');
+    };
+
+    var remove = function (name) {
+        if (!window.confirm (data.strings['delete'] + ' :' + name + ':'))
+            return;
+        N.media.request ('DELETE', '/reactions/' + name, null, function (err) {
+            if (err)
+                return status (err, true);
+            data.list = $.grep (data.list, function (r) { return r.name !== name; });
+            // its files are gone: it leaves the messages of the page as well
+            $('.reaction').filter (function() { return $(this).attr ('data-name') === name; }).remove();
+            if ($picker)
+                fill();
+        });
+    };
+
+    var animate = function (e) {
+        var $img = $(this).find ('img'),
+            on = (e.type === 'mouseenter' || e.type === 'focusin') &&
+                !(window.matchMedia && window.matchMedia ('(prefers-reduced-motion: reduce)').matches);
+        $img.attr ('src', $img.attr (on ? 'data-url' : 'data-still'));
+    };
+
+    $(document).on ('click.nerdzreactions', '.reaction', function() {
+        react ($(this).closest ('.reactions'), $(this).attr ('data-name'), !$(this).hasClass ('mine'));
+    }).on ('click.nerdzreactions', '.reaction-add', function() {
+        var $b = $(this).closest ('.reactions');
+        if ($picker && $bar[0] === $b[0])
+            return self.close (true);
+        self.open ($b);
+    }).on ('click.nerdzreactions', '.reaction-choose', function() {
+        var $b = $bar;
+        self.close (true);
+        react ($b, $(this).attr ('data-name'), true);
+    }).on ('click.nerdzreactions', '.reaction-upload', upload)
+    .on ('click.nerdzreactions', '.reaction-delete', function() {
+        remove ($(this).attr ('data-name'));
+    }).on ('input.nerdzreactions', '.reaction-search', fill)
+    .on ('mouseenter.nerdzreactions mouseleave.nerdzreactions focusin.nerdzreactions focusout.nerdzreactions', '.reaction-choose', animate)
+    .on ('mousedown.nerdzreactions', function (e) {
+        // a click elsewhere closes it; on its button, the click above does
+        if ($picker && !$(e.target).closest ('.reaction-picker, .reaction-add').length)
+            self.close();
+    }).on ('keydown.nerdzreactions', function (e) {
+        if (e.which === 27 && $picker)
+            self.close (true);
+    });
+})();
+
+/*
+ * The votes of the private messages: the ones of the posts and the comments are of the templates,
+ * in their lists. The markup is the same, a .nerdz_thumbs with the .vote in it, after the
+ * .thumbs-counter: with the class pm, and the message in data-refto.
+ */
+$(document).on ('click.nerdzpmvotes', '.nerdz_thumbs.pm .vote', function() {
+    var $vote = $(this), $box = $vote.parent(), $counter = $box.siblings ('.thumbs-counter'), voted = $vote.hasClass ('voted');
+    if ($box.data ('busy'))
+        return;
+    $box.data ('busy', true);
+    N.json.pm.thumbs ({ pmid: $box.attr ('data-refto'), thumb: voted ? 0 : ($vote.hasClass ('up') ? 1 : -1) }, function (d) {
+        var votes = parseInt (d && d.message, 10);
+        $box.data ('busy', false);
+        if (!d || d.status !== 'thumbs' || isNaN (votes))
+            return window.alert ((d && d.message) || N.media.lang ('ERROR', 'Error'));
+        $box.children ('.voted').removeClass ('voted');
+        $vote.toggleClass ('voted', !voted);
+        $counter.toggleClass ('nerdz_thumbsNumPos', votes > 0).toggleClass ('nerdz_thumbsNumNeg', votes < 0)
+            .text ((votes > 0 ? '+' : '') + votes);
+    });
+});
