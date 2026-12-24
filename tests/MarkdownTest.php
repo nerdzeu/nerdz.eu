@@ -19,7 +19,7 @@ final class MarkdownTest extends TestCase
         'table', 'thead', 'tbody', 'tr', 'th', 'td', 'html', 'head', 'body'];
 
     /** The handlers the renderer writes; any other on… attribute came from the text. */
-    private const array HANDLERS = ['N.imgErr(this)', 'N.imgLoad(this)', "$(this).toggleClass('img_frame-extended'); return false;", 'window.open(this.href); return false', 'N.loadTweet(this)', 'gistLoad(this)',
+    private const array HANDLERS = ["this.style.width='560px'", 'N.imgErr(this)', 'N.imgLoad(this)', "$(this).toggleClass('img_frame-extended'); return false;", 'window.open(this.href); return false', 'N.loadTweet(this)', 'gistLoad(this)',
         "var c = $(this).children('div'); c.toggle('fast'); c.on('click',function(e) {e.stopPropagation();});"];
 
     public static function hostile(): array
@@ -175,7 +175,9 @@ final class MarkdownTest extends TestCase
             foreach ([false, true] as $truncate) {
                 $html = Markdown::render("look:\n\n{$file}\n\nnice", $truncate);
                 // nothing is loaded before it is played
-                $this->assertStringContainsString('<video src="'.$file.'" controls playsinline preload="none" style="width:560px; max-width:100%;', $html);
+                $this->assertStringContainsString('<video src="'.$file.'" controls playsinline preload="none"', $html);
+                // compact: small, it grows when it is played
+                $this->assertStringContainsString($truncate ? ' onplay="this.style.width=\'560px\'" style="width:260px; aspect-ratio:auto 16/9;' : '"none" style="width:560px; aspect-ratio:auto 16/9;', $html);
             }
             $this->assertStringNotContainsString('<video', Markdown::render("see {$file}"));
         }

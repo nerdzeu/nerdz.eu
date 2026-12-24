@@ -12,13 +12,13 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ### Italiano
 
-- Il player dei file video è grande come gli altri anche nella home e nelle bacheche, dove era
-  troppo piccolo.
+- Nella home, nelle bacheche e nei commenti il player dei file video si ingrandisce quando lo
+  fai partire, e prima di partire ha le proporzioni giuste.
 
 ### English
 
-- The player of the video files is as large as the others in the home and on the boards too,
-  where it was too small.
+- In the home, on the boards and in the comments, the player of the video files becomes larger
+  when you play it, and has the right proportions before that.
 
 ## 1.1.0 - 2026-12-24
 
