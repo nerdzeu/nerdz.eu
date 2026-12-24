@@ -857,6 +857,7 @@ class Messages
         $ret['thumbs_n'] = $this->getThumbs($dbPost['hpid'], $project);
         $ret['revisions_n'] = $this->getRevisionsNumber($dbPost['hpid'], $project);
         $ret['uthumb_n'] = $this->getUserThumb($dbPost['hpid'], $project);
+        $ret['reactions_n'] = new Reactions($this->user)->bar((int) $dbPost['hpid'], Reactions::POST, $project);
         $ret['pid_n'] = $dbPost['pid'];
         $ret['news_b'] = $dbPost['news'];
         $ret['language_n'] = $dbPost['lang'];

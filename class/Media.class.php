@@ -111,7 +111,7 @@ final class Media
             CROSS JOIN LATERAL (SELECT * FROM ('.$uses.') x ORDER BY t DESC LIMIT 1) u
             LEFT JOIN users uu ON NOT u.grp AND uu.counter = u."to"
             LEFT JOIN groups gg ON u.grp AND gg.counter = u."to"
-            WHERE m.owner = :owner AND m.status = \'ready\' AND m.kind <> \'avatar\''.
+            WHERE m.owner = :owner AND m.status = \'ready\' AND m.kind NOT IN (\'avatar\', \'reaction\')'.
             ($older !== '' ? ' AND (m.created_at, m.id) < (SELECT created_at, id FROM media WHERE id = :older)' : '').
             ' ORDER BY m.created_at DESC, m.id DESC LIMIT '.($limit + 1);
 
@@ -148,10 +148,10 @@ final class Media
                 return 0;
             }
             if ($owner === $viewer) {
-                $q = ['SELECT COUNT(*) AS n FROM media WHERE owner = :owner AND status = \'ready\' AND kind <> \'avatar\'', [':owner' => $owner]];
+                $q = ['SELECT COUNT(*) AS n FROM media WHERE owner = :owner AND status = \'ready\' AND kind NOT IN (\'avatar\', \'reaction\')', [':owner' => $owner]];
             } else {
                 [$uses, $params] = self::uses($owner, $viewer, $blacklist);
-                $q = ['SELECT COUNT(*) AS n FROM media m WHERE m.owner = :owner AND m.status = \'ready\' AND m.kind <> \'avatar\' AND EXISTS ('.$uses.')', $params];
+                $q = ['SELECT COUNT(*) AS n FROM media m WHERE m.owner = :owner AND m.status = \'ready\' AND m.kind NOT IN (\'avatar\', \'reaction\') AND EXISTS ('.$uses.')', $params];
             }
             $o = Db::query($q, Db::FETCH_OBJ);
 

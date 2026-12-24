@@ -99,6 +99,7 @@ class Comments extends Messages
     {
         $i = 0;
         $ret = [];
+        $reactions = new Reactions($this->user);
 
         while (($o = $res->fetch(PDO::FETCH_OBJ))) {
             if (in_array($o->from, $blist)) {
@@ -119,6 +120,7 @@ class Comments extends Messages
             $ret[$i]['hpid_n'] = $hpid;
             $ret[$i]['thumbs_n'] = $this->getThumbs($o->hcid, $project);
             $ret[$i]['uthumb_n'] = $this->getUserThumb($o->hcid, $project);
+            $ret[$i]['reactions_n'] = $reactions->bar((int) $o->hcid, Reactions::COMMENT, (bool) $project);
             $ret[$i]['revisions_n'] = $this->getRevisionsNumber($o->hcid, $project);
             $ret[$i]['caneditcomment_b'] = $this->canEdit((array) $o);
 
