@@ -70,7 +70,6 @@ final class Pms extends Messages
             if (!in_array($o->from, $froms)) {
                 $from = User::getUsername($o->from);
                 $res[$c]['from4link_n'] = \NERDZ\Core\Utils::userLink($from);
-                $res[$c]['fromgravatarurl_n'] = $this->user->getGravatar($o->from);
                 $res[$c]['fromid_n'] = $o->from;
                 $res[$c]['from_n'] = $from;
                 $res[$c]['date_n'] = $this->user->getDate($o->lasttime);
@@ -101,7 +100,6 @@ final class Pms extends Messages
         if (($o = $res->fetch(PDO::FETCH_OBJ))) {
             $from = User::getUsername($fromid);
             $ret['from4link_n'] = \NERDZ\Core\Utils::userLink($from);
-            $ret['fromgravatarurl_n'] = $this->user->getGravatar($fromid);
             $ret['from_n'] = $from;
             $ret['date_n'] = $this->user->getDate($time);
             $ret['time_n'] = $this->user->getTime($time);

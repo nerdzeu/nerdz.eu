@@ -10,6 +10,8 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+## 1.2.0 - 2026-12-24
+
 ### Italiano
 
 - L'immagine del profilo si carica direttamente su NERDZ: dal tuo profilo, con la matita

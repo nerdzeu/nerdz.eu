@@ -95,7 +95,7 @@ class Comments extends Messages
         );
     }
 
-    private function getArray($res, $hpid, $luck, $project, $blist, $gravurl, $users, $cg, $times, $lkd)
+    private function getArray($res, $hpid, $luck, $project, $blist, $users, $cg, $times, $lkd)
     {
         $i = 0;
         $ret = [];
@@ -106,7 +106,6 @@ class Comments extends Messages
             }
 
             $ret[$i]['fromid_n'] = $o->from;
-            $ret[$i]['gravatarurl_n'] = $gravurl[$o->from];
             $ret[$i]['avatar64_n'] = $this->user->getAvatar($o->from, 64);
             $ret[$i]['toid_n'] = $o->to;
             $ret[$i]['from_n'] = $users[$o->from];
@@ -218,7 +217,7 @@ class Comments extends Messages
             return false;
         }
 
-        $times = $gravurl = $users = $nonot = $lkd = $blist = $ret = [];
+        $times = $users = $nonot = $lkd = $blist = $ret = [];
 
         if (!$useLimitedQuery) {
             $blist = $r->fetchAll(PDO::FETCH_COLUMN);
@@ -226,7 +225,6 @@ class Comments extends Messages
 
         while (($o = $f->fetch(PDO::FETCH_OBJ))) {
             $users[$o->from] = User::getUsername($o->from);
-            $gravurl[$o->from] = $this->user->getGravatar($o->from);
             $nonot[] = $o->from;
         }
 
@@ -241,7 +239,7 @@ class Comments extends Messages
 
         $cg = $project ? 'gc' : 'pc'; //per txt version code in commenti
 
-        $ret = $this->getArray($res, $hpid, $luck, $project, $blist, $gravurl, $users, $cg, $times, $lkd);
+        $ret = $this->getArray($res, $hpid, $luck, $project, $blist, $users, $cg, $times, $lkd);
 
         /* Per il beforeHcid, nel caso in cui nella fase di posting si siano uniti gli ultimi messaggi
         allora l'hpid passato dev'essere quello dell'ultimo messaggio e glielo fetcho. Se non lo è ritorna empty */
@@ -249,7 +247,7 @@ class Comments extends Messages
             if (!($res = Db::query(['SELECT "from","to",EXTRACT(EPOCH FROM "time") AS time,"message","hcid", "editable", "hpid" FROM "'.$glue.'comments" WHERE "hpid" = :hpid AND "hcid" = :hcid ORDER BY "hcid"', [':hpid' => $hpid, ':hcid' => $olderThanMe]], Db::FETCH_STMT))) {
                 return false;
             }
-            $ret = $this->getArray($res, $hpid, $luck, $project, $blist, $gravurl, $users, $cg, $times, $lkd);
+            $ret = $this->getArray($res, $hpid, $luck, $project, $blist, $users, $cg, $times, $lkd);
         }
 
         return $ret;

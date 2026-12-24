@@ -65,7 +65,6 @@ $enter = $vals['interactions_b'] && !$vals['logged_b']
     : (!$vals['privateprofile_b'] && $vals['logged_b']) || $vals['privateprofile_b'];
 
 if ($enter) {
-    $vals['gravatarurl_n'] = $user->getGravatar($info->counter);
     $vals['avatar256_n'] = $user->getAvatar($info->counter, 256);
     // the user on their own profile: they can change the picture there (.avatar-box, N.media)
     $vals['canchangeavatar_b'] = $vals['logged_b'] && $info->counter == $_SESSION['id'] && NERDZ\Core\Media::enabled();

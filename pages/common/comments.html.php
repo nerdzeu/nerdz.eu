@@ -75,7 +75,6 @@ switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
 
         $vals = [];
         $vals['currentuserprofile_n'] = \NERDZ\Core\Utils::userLink($_SESSION['id']);
-        $vals['currentusergravatar_n'] = $user->getGravatar($_SESSION['id']);
         $vals['currentuseravatar64_n'] = $user->getAvatar($_SESSION['id'], 64);
         $vals['currentusername_n'] = User::getUsername();
         $vals['onerrorimgurl_n'] = System::getResourceDomain().'/static/images/red_x.png';
