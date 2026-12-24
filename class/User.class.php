@@ -481,7 +481,6 @@ class User
         $ret['id_n'] = $id;
         $ret['name_n'] = ucfirst($o->name);
         $ret['surname_n'] = ucfirst($o->surname);
-        $ret['gravatarurl_n'] = $this->getGravatar($id);
         $ret['avatar64_n'] = $this->getAvatar($id, 64);
         $ret['avatar128_n'] = $this->getAvatar($id, 128);
         $ret['canshowfollow_b'] = $this->isLogged() && $id !== $_SESSION['id'];
@@ -1339,17 +1338,6 @@ class User
     public function hasDefaultAvatar($id): bool
     {
         return $this->getAvatar($id, 64) === Media::avatarUrl('avatar', 64);
-    }
-
-    /**
-     * getAvatar() for the templates that add the size to the address of Gravatar themselves,
-     * '&amp;s=<side>': the largest one, that ignores it.
-     */
-    public function getGravatar($id)
-    {
-        $url = $this->getAvatar($id, 256);
-
-        return str_contains($url, '?') ? explode('&amp;', $url)[0] : $url.'?';
     }
 
     public function getId($username = null)

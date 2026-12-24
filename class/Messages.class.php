@@ -396,7 +396,6 @@ class Messages
                     'fromid_n' => $o->from,
                     'from_n' => $from,
                     'from4link_n' => Utils::userLink($from),
-                    'gravatarurl_n' => $this->user->getGravatar($o->from),
                     'avatar64_n' => $this->user->getAvatar($o->from, 64),
                     'message_n' => $this->render($o->message, true, $project ? 'gc' : 'pc', 1, $o->hcid),
                     'date_n' => $this->user->getDate($o->time),
@@ -865,9 +864,7 @@ class Messages
         $ret['to4link_n'] = $toFuncLink($to);
         $ret['fromid_n'] = $dbPost['from'];
         $ret['toid_n'] = $dbPost['to'];
-        $ret['fromgravatarurl_n'] = $this->user->getGravatar($dbPost['from']);
         $ret['fromavatar64_n'] = $this->user->getAvatar($dbPost['from'], 64);
-        $ret['togravatarurl_n'] = $this->user->getGravatar($dbPost['to']);
         $ret['from_n'] = $from;
         $ret['to_n'] = $to;
         $ret['date_n'] = $this->user->getDate($dbPost['time']);
