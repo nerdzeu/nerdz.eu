@@ -10,6 +10,16 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+### Italiano
+
+- Nella home, nelle bacheche e nei commenti il player dei file video si ingrandisce quando lo
+  fai partire, e prima di partire ha le proporzioni giuste.
+
+### English
+
+- In the home, on the boards and in the comments, the player of the video files becomes larger
+  when you play it, and has the right proportions before that.
+
 ## 1.1.0 - 2026-12-24
 
 ### Italiano

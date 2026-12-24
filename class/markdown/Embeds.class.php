@@ -135,10 +135,13 @@ final class Embeds
         }
 
         // a video file of another host: the browser asks that host nothing until it is played, so
-        // there is no thumbnail and the compact form is a smaller player
+        // there is no thumbnail: the compact form (the home, the boards, the comments) is a small
+        // player, that becomes as large as the others when it is played. Its box is 16:9 until the
+        // video tells its own ratio
         if ($kind === 'file') {
             return '<div style="width:100%; text-align:center"><video src="'.$e($id).'" controls playsinline preload="none"'.
-                ' style="width:'.($truncate ? '260px' : '560px').'; max-width:100%; max-height:80vh"></video></div>';
+                ($truncate ? ' onplay="this.style.width=\'560px\'"' : '').
+                ' style="width:'.($truncate ? '260px' : '560px').'; aspect-ratio:auto 16/9; max-width:100%; max-height:80vh"></video></div>';
         }
 
         // the videos
