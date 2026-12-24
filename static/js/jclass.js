@@ -2408,7 +2408,7 @@ N.reactions = new (function() {
             found = $.grep (data.list, function (r) { return r.name.indexOf (q) >= 0; });
         $.each (found, function (i, r) {
             // still until the user is on it: there may be hundreds
-            var $img = $('<img height="32" loading="lazy">').attr ({ src: r.still, alt: ':' + r.name + ':', 'data-still': r.still, 'data-url': r.url }),
+            var $img = $('<img height="22" loading="lazy">').attr ({ src: r.still, alt: ':' + r.name + ':', 'data-still': r.still, 'data-url': r.url }),
                 $item = $('<div class="reaction-item">').append (
                     $('<button type="button" class="reaction-choose">').attr ({ 'data-name': r.name, title: ':' + r.name + ':' }).append ($img));
             if (r.mine)
