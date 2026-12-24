@@ -59,6 +59,9 @@ final class MarkdownTest extends TestCase
             'media video, quote in the id' => ['https://i.nerdz.test/ab"c1234.webm'],
             'media video, lookalike host' => ['https://i.nerdz.test.evil.example/abc1234.webm'],
             'media video, more path' => ['https://i.nerdz.test/abc1234.webm/x" onload="alert(1)'],
+            'video file, quote in the path' => ['https://evil.example/a"onerror="alert(1).mp4'],
+            'video file, quote in the query' => ['https://evil.example/a.mp4?"onerror="alert(1)'],
+            'video file, tag' => ['https://evil.example/<script>alert(1)</script>.mp4'],
             'table' => ["|<script>alert(1)</script>|\n|-|\n|x|"],
             'entities' => ['&lt;script&gt;alert(1)&lt;/script&gt; &#60;script&#62;'],
             'nesting' => [str_repeat('> ', 500).'<script>alert(1)</script>'],
@@ -160,7 +163,30 @@ final class MarkdownTest extends TestCase
         $this->assertStringContainsString('src="'.Site::MEDIA_URL.'/aB3xK9q.thumb.webp"', $html);
         // only a link alone on its line, to a file of the media host
         $this->assertStringNotContainsString('<video', Markdown::render("see {$video}"));
-        foreach (['https://e.com/aB3xK9q.webm', Site::MEDIA_URL.'/aB3xK9.webm', Site::MEDIA_URL.'/aB3xK9q.webm?x', Site::MEDIA_URL.'/x/aB3xK9q.webm'] as $other) {
+        // the other files have no poster
+        foreach (['https://e.com/aB3xK9q.webm', Site::MEDIA_URL.'/aB3xK9.webm', Site::MEDIA_URL.'/x/aB3xK9q.webm'] as $other) {
+            $this->assertStringNotContainsString('poster=', Markdown::render($other), $other);
+        }
+    }
+
+    public function testAVideoFileOfAnotherHostIsPlayed(): void
+    {
+        foreach (['https://files.example.com/pcb4l9.mp4', 'https://e.com/a/b.WEBM', 'https://e.com:8443/a.mov?x=1'] as $file) {
+            foreach ([false, true] as $truncate) {
+                $html = Markdown::render("look:\n\n{$file}\n\nnice", $truncate);
+                // nothing is loaded before it is played
+                $this->assertStringContainsString('<video src="'.$file.'" controls playsinline preload="none"', $html);
+            }
+            $this->assertStringNotContainsString('<video', Markdown::render("see {$file}"));
+        }
+        $this->assertStringContainsString('src="https://e.com/a.mp4?x=1&amp;y=2"', Markdown::render('https://e.com/a.mp4?x=1&y=2'));
+        foreach ([
+            'http://e.com/a.mp4',
+            'https://www.mov',
+            'https://e.com/a.mp4/page',
+            'https://e.com/?f=a.mp4',
+            'https://user@e.com/a.mp4',
+        ] as $other) {
             $this->assertStringNotContainsString('<video', Markdown::render($other), $other);
         }
     }
