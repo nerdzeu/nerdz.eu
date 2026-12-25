@@ -47,6 +47,10 @@ $vals['year_n'] = $date[0];
 $vals['month_n'] = $date[1];
 $vals['day_n'] = $date[2];
 $vals['timezones_a'] = DateTimeZone::listIdentifiers();
+if (!in_array($obj->timezone, $vals['timezones_a'], true)) {
+    // chosen in the app: without it, saving the form would change it
+    array_unshift($vals['timezones_a'], $obj->timezone);
+}
 // the announcements of tools/mailing.php
 $vals['announcements_b'] = !Mailing::optedOut((int) $_SESSION['id']);
 

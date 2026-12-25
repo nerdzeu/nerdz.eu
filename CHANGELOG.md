@@ -10,6 +10,31 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+## 1.4.2 - 2026-12-25
+
+### Italiano
+
+- Scorrendo i post con un hashtag, o i risultati di una ricerca, non mancano e non si ripetono più
+  dei post.
+- Cercare un hashtag in un profilo o in un progetto mostra solo i post di quel profilo o progetto.
+- Nel profilo si possono salvare anche gli indirizzi di x.com, i siti con lettere accentate e gli
+  utenti GitHub con il trattino, come nell'app. Il fuso orario scelto nell'app non cambia più
+  salvando le preferenze dal sito.
+- Smettere di seguire un progetto di cui si fa parte toglie sia dai membri sia da chi lo segue.
+- App: i post e i commenti di chi è nella tua blacklist non compaiono più nemmeno nei profili e nei
+  progetti, e non sono contati. Eliminare un commento elimina anche la sua notifica.
+
+### English
+
+- Scrolling the posts with a hashtag, or the results of a search, no longer skips or repeats posts.
+- Searching a hashtag in a profile or in a project shows only the posts of that profile or project.
+- The profile accepts the addresses of x.com, the websites with accented letters and the GitHub
+  users with a hyphen too, as the app does. The time zone chosen in the app no longer changes when
+  you save the preferences on the website.
+- Unfollowing a project you are a member of removes you both from its members and its followers.
+- App: the posts and the comments of who is in your blacklist are no longer shown in the profiles and
+  in the projects either, nor counted. Deleting a comment deletes its notification too.
+
 ## 1.4.1 - 2026-12-25
 
 ### Italiano

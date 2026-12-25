@@ -162,7 +162,7 @@ class Messages
         }
         if ($search) {
             if (preg_match('/^#[\w]{1,44}$/iu', $search)) {
-                return new Search()->topic($search, $limit, $hpid);
+                return new Search()->topic($search, $limit, $hpid, $project);
             } else {
                 // the posts that match, or whose comments match (search_matches, nerdz-api 010_search.sql)
                 $glue .= ' AND (p.type, p.hpid) IN (SELECT type, hpid FROM search_matches(:search, :id)) ';
@@ -185,8 +185,9 @@ class Messages
             END ";
 
         if ($hpid) {
+            // the kind of the last post: a post of the other kind can have the same id
             $realTable = ($project ? 'groups_' : '').'posts';
-            $glue .= 'AND p.time <= (SELECT time FROM '.$realTable.' WHERE hpid = :hpid) AND p.hpid <> :hpid ';
+            $glue .= 'AND p.time <= (SELECT time FROM '.$realTable.' WHERE hpid = :hpid) AND NOT (p.hpid = :hpid AND p.type = '.($project ? '0' : '1').') ';
         }
 
         $query = 'with blist as (select "to" from blacklist where "from" = :id) SELECT '.
@@ -267,7 +268,7 @@ class Messages
 
         if ($search) {
             if (preg_match('/^#[\w]{1,44}$/iu', $search)) {
-                return new Search()->topic($search, $limit, $hpid);
+                return new Search()->topic($search, $limit, $hpid, $project, $id);
             } else {
                 // the posts that match, or whose comments match (search_matches, nerdz-api 010_search.sql)
                 $glue .= ' AND p.hpid IN (SELECT hpid FROM search_matches(:search, :me) WHERE type = '.($project ? '0' : '1').') ';
