@@ -200,6 +200,8 @@
     "ON" : "Pri",
     "ONE_PER_LINE" : "Jednu po retku",
     "ONLINE" : "U skladu",
+    "ONLINE_DESKTOP" : "Na mreži s računala",
+    "ONLINE_MOBILE" : "Na mreži s mobitela ili tableta",
     "OPEN" : "Otvori",
     "OPEN_ISSUE_ON_GITHUB" : "Je li to bug? Otvaranje pitanja o GitHub",
     "OPEN_PROJECT" : "otvoren projekt",

@@ -17,6 +17,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
+use NERDZ\Core\User;
 use NERDZ\Core\Utils;
 use NERDZ\Core\Config;
 use NERDZ\Core\Db;
@@ -43,8 +44,8 @@ if (!($ret = Utils::apcu_get($cache))) {
             3 => 'SELECT COUNT(counter)     AS cc FROM groups',
             4 => 'SELECT COUNT(hpid)        AS cc FROM groups_posts',
             5 => 'SELECT COUNT(hcid)        AS cc FROM groups_comments',
-            6 => 'SELECT COUNT(counter)     AS cc FROM users  WHERE last > (NOW() - INTERVAL \'4 MINUTES\') AND viewonline IS TRUE',
-            7 => 'SELECT COUNT(counter)     AS cc FROM users  WHERE last > (NOW() - INTERVAL \'4 MINUTES\') AND viewonline IS FALSE',
+            6 => 'SELECT COUNT(counter)     AS cc FROM users  WHERE last > (NOW() - INTERVAL \''.User::ONLINE_SECONDS.' SECONDS\') AND viewonline IS TRUE',
+            7 => 'SELECT COUNT(counter)     AS cc FROM users  WHERE last > (NOW() - INTERVAL \''.User::ONLINE_SECONDS.' SECONDS\') AND viewonline IS FALSE',
             8 => 'SELECT COUNT(remote_addr) AS cc FROM guests WHERE last > (NOW() - INTERVAL \'4 MINUTES\')',
         ];
 

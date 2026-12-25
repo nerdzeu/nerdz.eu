@@ -29,9 +29,12 @@ if (!$user->isLogged()) {
     die(Utils::JSONResponse('error', $user->lang('REGISTER')));
 }
 
+// what the page says it is (N.device), or else what the browser says
+$device = in_array($_POST['device'] ?? null, ['mobile', 'desktop'], true) ? $_POST['device'] : $user->getDevice();
+
 $viewonline = empty($_SESSION['mark_offline']) ? '1' : '0';
 
-if (Db::NO_ERRNO != Db::query(['UPDATE "users" SET "last" = NOW(), "viewonline" = :on WHERE "counter" = :id', [':on' => $viewonline, ':id' => $_SESSION['id']]], Db::FETCH_ERRNO)) {
+if (Db::NO_ERRNO != Db::query(['UPDATE "users" SET "last" = NOW(), "last_'.$device.'" = NOW(), "viewonline" = :on WHERE "counter" = :id', [':on' => $viewonline, ':id' => $_SESSION['id']]], Db::FETCH_ERRNO)) {
     die(Utils::JSONResponse('error', 'Time'));
 }
 
