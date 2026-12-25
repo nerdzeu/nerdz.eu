@@ -86,6 +86,13 @@ class OAuth2
     // the key in the session of the token of each scope
     private const array SESSION_KEYS = [self::STREAM_SCOPE => 'stream_token', self::MEDIA_SCOPE => 'media_token'];
 
+    // What the database keeps of a token: its hash, so who reads the database can't use it. The
+    // API (nerdz.HashToken) and the media host look for the same value.
+    public static function hashToken(string $token): string
+    {
+        return 'sha256:'.hash('sha256', $token);
+    }
+
     /**
      * The address of the API's stream of notifications (a websocket) for the logged user, with
      * a token that can only read the notifications (siteToken), or null when that is not
@@ -142,7 +149,7 @@ class OAuth2
                 [
                     'SELECT EXTRACT(EPOCH FROM "created_at" + "expires_in" * INTERVAL \'1 second\' - timezone(\'utc\', now())) AS "left"
                     FROM "oauth2_access" WHERE "access_token" = :token AND "client_id" = :client AND "user_id" = :me AND "scope" = :scope',
-                    [':token' => $saved['token'], ':client' => $client, ':me' => $_SESSION['id'], ':scope' => $scope],
+                    [':token' => self::hashToken($saved['token']), ':client' => $client, ':me' => $_SESSION['id'], ':scope' => $scope],
                 ],
                 Db::FETCH_OBJ
             );
@@ -170,7 +177,7 @@ class OAuth2
                     VALUES (:client, :token, :expires, :redirect, :scope, :me)',
                     [
                         ':client' => $client,
-                        ':token' => $token,
+                        ':token' => self::hashToken($token),
                         ':expires' => self::STREAM_TOKEN_LIFETIME,
                         ':redirect' => $c->redirect_uri,
                         ':scope' => $scope,
@@ -196,7 +203,7 @@ class OAuth2
                 Db::query(
                     [
                         'DELETE FROM "oauth2_access" WHERE "access_token" = :token AND "client_id" = :client',
-                        [':token' => $_SESSION[$key]['token'], ':client' => intval(Config\STREAM_CLIENT_ID)],
+                        [':token' => self::hashToken($_SESSION[$key]['token']), ':client' => intval(Config\STREAM_CLIENT_ID)],
                     ],
                     Db::NO_RETURN
                 );

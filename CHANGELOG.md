@@ -10,6 +10,20 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+## 1.4.3 - 2026-12-25
+
+### Italiano
+
+- Sicurezza: le chiavi di accesso delle app sono salvate come hash, quindi chi leggesse il
+  database non potrebbe usarle. Non serve accedere di nuovo.
+- Un'applicazione può chiedere solo i permessi con cui è stata registrata.
+
+### English
+
+- Security: the access keys of the apps are stored hashed, so who read the database could not use
+  them. There is no need to log in again.
+- An application can ask only for the permissions it was registered with.
+
 ## 1.4.2 - 2026-12-25
 
 ### Italiano

@@ -30,4 +30,10 @@ final class OAuth2Test extends TestCase
             }
         }
     }
+
+    // the same value as in nerdz-api (TestHashToken) and nerdz-media
+    public function testHashToken(): void
+    {
+        $this->assertSame('sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad', OAuth2::hashToken('abc'));
+    }
 }
