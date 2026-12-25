@@ -10,6 +10,8 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+## 1.4.0 - 2026-12-25
+
 ### Italiano
 
 - Le reazioni nel testo: `:nome:` in un post, in un commento o in un messaggio privato diventa
