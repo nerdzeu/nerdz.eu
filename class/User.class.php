@@ -1672,6 +1672,7 @@ class User
         return false;
     }
 
+    // phpcs:ignore Generic.Metrics.CyclomaticComplexity
     public function parseDbMessage($msg, $otherInfo = '')
     {
         // [status, language string]: what the methods that need a login answer to a guest

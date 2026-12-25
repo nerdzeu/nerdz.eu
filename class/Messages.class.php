@@ -129,6 +129,7 @@ class Messages
         return $ret;
     }
 
+    // phpcs:ignore Generic.Metrics.CyclomaticComplexity
     public function getHome($options)
     {
         if (!$this->user->isLogged()) {
@@ -233,6 +234,7 @@ class Messages
         return $search ? $this->addMatchedComments($ret, $search) : $ret;
     }
 
+    // phpcs:ignore Generic.Metrics.CyclomaticComplexity
     public function getPosts($options = [])
     {
         extract($options);
@@ -804,6 +806,7 @@ class Messages
         );
     }
 
+    // phpcs:ignore Generic.Metrics.CyclomaticComplexity
     public function getPost($dbPost, $options = [])
     {
         extract($options);

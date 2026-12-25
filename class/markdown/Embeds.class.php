@@ -96,6 +96,7 @@ final class Embeds
      * The HTML of the embed of a link, or null if the link is not to a known site.
      * $truncate: the compact form of the lists of comments, a thumbnail for the videos.
      */
+    // phpcs:ignore Generic.Metrics.CyclomaticComplexity
     public static function html(string $url, bool $truncate, string $videoLabel = 'Video', string $loading = 'Loading'): ?string
     {
         if (($site = self::identify($url)) === null) {

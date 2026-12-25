@@ -318,6 +318,7 @@ class RainTPL
     /**
      * Compile the code.
      */
+    // phpcs:ignore Generic.Metrics.CyclomaticComplexity
     private function compileCode($parsed_code)
     {
         //variables initialization
@@ -638,6 +639,7 @@ class RainTPL
         return $html;
     }
 
+    // phpcs:ignore Generic.Metrics.CyclomaticComplexity
     private function var_replace($html, $tag_left_delimiter, $tag_right_delimiter, $php_left_delimiter = null, $php_right_delimiter = null, $loop_level = null, $echo = null)
     {
         //all variables

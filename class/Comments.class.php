@@ -152,6 +152,7 @@ class Comments extends Messages
         return $ret;
     }
 
+    // phpcs:ignore Generic.Metrics.CyclomaticComplexity
     private function showControl($from, $to, $hpid, $pid, $project = null, $olderThanMe = null, $maxNum = null, $startFrom = 0, $singleComment = false)
     {
         if (!$project && in_array($to, $this->user->getBlacklist())) { // $to is in my blacklist -> don't show comments

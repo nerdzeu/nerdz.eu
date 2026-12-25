@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<ruleset name="nerdz.eu complexity">
+    <description>
+        Only the complexity of the functions: the style is of PHP CS Fixer.
+        The functions with a phpcs:ignore were over the limit when it was added (2026-12):
+        simplify them and remove the comment, never add another one.
+    </description>
+    <file>.</file>
+    <arg name="extensions" value="php"/>
+    <arg name="parallel" value="8"/>
+    <arg value="sp"/>
+    <exclude-pattern>*/class/vendor/*</exclude-pattern>
+    <exclude-pattern>/tpl/*</exclude-pattern>
+    <exclude-pattern>/tmp/*</exclude-pattern>
+    <exclude-pattern>/ssltmp/*</exclude-pattern>
+    <!-- the converter of the old messages: it ran once -->
+    <exclude-pattern>/tools/markdown/*</exclude-pattern>
+    <rule ref="Generic.Metrics.CyclomaticComplexity">
+        <properties>
+            <property name="complexity" value="15"/>
+            <property name="absoluteComplexity" value="15"/>
+        </properties>
+    </rule>
+</ruleset>
