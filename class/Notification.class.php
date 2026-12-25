@@ -840,6 +840,7 @@ class Notification
      * - link_n: where it leads, without the / before; for the votes, the page shows who voted;
      * - hcid_n, pmid_n, votes_n, when there are.
      */
+    // phpcs:ignore Generic.Metrics.CyclomaticComplexity
     private function messageItem($type, $o)
     {
         $project = $this->isProject($type);

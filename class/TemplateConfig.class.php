@@ -42,6 +42,7 @@ final class TemplateConfig extends RainTPL
         parent::__construct();
     }
 
+    // phpcs:ignore Generic.Metrics.CyclomaticComplexity
     public function getTemplateVars($page = null)
     {
         $templatepath = $_SERVER['DOCUMENT_ROOT']."/tpl/{$this->tpl_no}/template.values";

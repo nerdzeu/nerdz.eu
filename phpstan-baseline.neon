@@ -1,0 +1,499 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Parameter \#1 \$name of function setcookie expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/Autoload.class.php
+
+		-
+			message: '#^Parameter \#1 \$options of function session_set_cookie_params expects array\{lifetime\?\: int, path\?\: string, domain\?\: string, secure\?\: bool, httponly\?\: bool, samesite\?\: ''Lax''\|''lax''\|''None''\|''none''\|''Strict''\|''strict'', partitioned\?\: bool\}, array\{lifetime\: 0, path\: string, domain\: string\|null, secure\: bool, httponly\: bool, samesite\: string\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/Autoload.class.php
+
+		-
+			message: '#^Parameter \#2 \$offset of function substr expects int, int\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/Autoload.class.php
+
+		-
+			message: '#^Parameter \#2 \$value of function setcookie expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/Autoload.class.php
+
+		-
+			message: '#^Parameter \#3 \$length of function substr expects int\|null, int\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/Autoload.class.php
+
+		-
+			message: '#^Parameter \#3 \$options of function setcookie expects array\{expires\?\: int, path\?\: string, domain\?\: string, secure\?\: bool, httponly\?\: bool, samesite\?\: ''Lax''\|''lax''\|''None''\|''none''\|''Strict''\|''strict'', partitioned\?\: bool\}, array\{expires\: int, path\: string, domain\: string\|null, secure\: bool, httponly\: bool, samesite\: string\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/Autoload.class.php
+
+		-
+			message: '#^Method NERDZ\\Core\\Browser\:\:info\(\) should return array\{name\: string, version\: string, platform\: string, platver\: string, mobile\: bool\} but returns array\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: class/Browser.class.php
+
+		-
+			message: '#^Parameter \#6 \$color of function imageline expects int, int\<0, max\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/Captcha.class.php
+
+		-
+			message: '#^Parameter \#6 \$color of function imagestring expects int, int\<0, max\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/Captcha.class.php
+
+		-
+			message: '#^Argument of an invalid type list\<string\>\|false supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: class/Changelog.class.php
+
+		-
+			message: '#^Method NERDZ\\Core\\Changelog\:\:parse\(\) should return array\<string, array\{date\: string, it\: string, en\: string\}\> but returns array\<non\-falsy\-string, non\-empty\-array\<''date''\|''en''\|''it'', string\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: class/Changelog.class.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_slice expects array, list\<string\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/Feed.class.php
+
+		-
+			message: '#^Parameter \#1 \$string of function strip_tags expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/Feed.class.php
+
+		-
+			message: '#^Parameter \#1 \$string of function trim expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/Feed.class.php
+
+		-
+			message: '#^Parameter \#1 \$value of function count expects array\|Countable, list\<string\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/Feed.class.php
+
+		-
+			message: '#^Binary operation "\-" between 128\|string and int\<0, max\> results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: class/IpUtils.class.php
+
+		-
+			message: '#^Binary operation "/" between 128\|string and 16 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: class/IpUtils.class.php
+
+		-
+			message: '#^Parameter \#2 \$string of function unpack expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: class/IpUtils.class.php
+
+		-
+			message: '#^Parameter \#2 \$trusted of static method NERDZ\\Core\\IpUtils\:\:forwardedFor\(\) expects list\<string\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/IpUtils.class.php
+
+		-
+			message: '#^Parameter \#4 \$length of function substr_compare expects int\|null, int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/IpUtils.class.php
+
+		-
+			message: '#^Method NERDZ\\Core\\Mailing\:\:counts\(\) should return array\{sending\: int, sent\: int, failed\: int\} but returns non\-empty\-array\<int\>\.$#'
+			identifier: return.type
+			count: 1
+			path: class/Mailing.class.php
+
+		-
+			message: '#^Method NERDZ\\Core\\Media\:\:publicList\(\) should return array\{list\<object\>, bool\} but returns array\{array, bool\}\.$#'
+			identifier: return.type
+			count: 1
+			path: class/Media.class.php
+
+		-
+			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/Messages.class.php
+
+		-
+			message: '#^Cannot call method fetch\(\) on PDOStatement\|null\.$#'
+			identifier: method.nonObject
+			count: 9
+			path: class/Notification.class.php
+
+		-
+			message: '#^Cannot access offset 0 on list\<string\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: class/RainTPL.class.php
+
+		-
+			message: '#^Cannot use \-\- on int\|null\.$#'
+			identifier: preDec.type
+			count: 1
+			path: class/RainTPL.class.php
+
+		-
+			message: '#^Method NERDZ\\Core\\RainTPL\:\:path_replace\(\) should return list\<string\>\|false but returns list\<string\>\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: class/RainTPL.class.php
+
+		-
+			message: '#^Method NERDZ\\Core\\RainTpl_SyntaxException\:\:getTag\(\) should return string but returns string\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: class/RainTPL.class.php
+
+		-
+			message: '#^Offset int\<min, \-1\>\|int\<1, max\> might not exist on non\-empty\-list\<string\>\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: class/RainTPL.class.php
+
+		-
+			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, list\<string\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/RainTPL.class.php
+
+		-
+			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/RainTPL.class.php
+
+		-
+			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/RainTPL.class.php
+
+		-
+			message: '#^Parameter \#3 \$subject of function str_replace expects array\<string\>\|string, string\|null given\.$#'
+			identifier: argument.type
+			count: 3
+			path: class/RainTPL.class.php
+
+		-
+			message: '#^Parameter \#1 \$string of function htmlspecialchars expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/System.class.php
+
+		-
+			message: '#^Parameter \#1 \$string of function trim expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/System.class.php
+
+		-
+			message: '#^Parameter \#2 \$string of function explode expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: class/System.class.php
+
+		-
+			message: '#^Possibly invalid array key type string\|null\.$#'
+			identifier: offsetAccess.invalidOffset
+			count: 1
+			path: class/System.class.php
+
+		-
+			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/TemplateConfig.class.php
+
+		-
+			message: '#^Offset 1 might not exist on array\{\}\|array\{non\-falsy\-string, string\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: class/User.class.php
+
+		-
+			message: '#^Parameter \#1 \$id of function session_id expects string\|null, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/User.class.php
+
+		-
+			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: class/User.class.php
+
+		-
+			message: '#^Parameter \#1 \$o of method NERDZ\\Core\\User\:\:startSession\(\) expects object\{counter\: int, username\: string, password\: string\}, object given\.$#'
+			identifier: argument.type
+			count: 3
+			path: class/User.class.php
+
+		-
+			message: '#^Parameter \#3 \$options of function setcookie expects array\{expires\?\: int, path\?\: string, domain\?\: string, secure\?\: bool, httponly\?\: bool, samesite\?\: ''Lax''\|''lax''\|''None''\|''none''\|''Strict''\|''strict'', partitioned\?\: bool\}, array\{expires\: int, path\: string, domain\: string\|null, secure\: bool, httponly\: bool, samesite\: string\} given\.$#'
+			identifier: argument.type
+			count: 3
+			path: class/User.class.php
+
+		-
+			message: '#^Cannot access offset ''host'' on array\{scheme\?\: string, host\?\: string, port\?\: int\<0, 65535\>, user\?\: string, pass\?\: string, path\?\: string, query\?\: string, fragment\?\: string\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: class/Utils.class.php
+
+		-
+			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/Utils.class.php
+
+		-
+			message: '#^Parameter \#1 \$string of function strtolower expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/Utils.class.php
+
+		-
+			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/Utils.class.php
+
+		-
+			message: '#^Parameter \#1 \$endpoint of static method NERDZ\\Core\\WebPush\:\:unsubscribe\(\) expects string, int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/WebPush.class.php
+
+		-
+			message: '#^Parameter \#1 \$width of function imagecreate expects int\<1, max\>, int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/error/Image.class.php
+
+		-
+			message: '#^Parameter \#6 \$color of function imagettftext expects int, int\<0, max\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/error/Image.class.php
+
+		-
+			message: '#^Cannot access property \$text on NERDZ\\Core\\Markdown\\Html\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: class/markdown/Processor.class.php
+
+		-
+			message: '#^Cannot call method next\(\) on NERDZ\\Core\\Markdown\\Html\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: class/markdown/Processor.class.php
+
+		-
+			message: '#^Cannot call method replaceWith\(\) on NERDZ\\Core\\Markdown\\Html\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: class/markdown/Processor.class.php
+
+		-
+			message: '#^Parameter \#1 \$object of function spl_object_id expects object, League\\CommonMark\\Node\\Node\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/markdown/Processor.class.php
+
+		-
+			message: '#^Parameter \#1 \$parent of static method NERDZ\\Core\\Markdown\\Processor\:\:pair\(\) expects League\\CommonMark\\Node\\Node, League\\CommonMark\\Node\\Node\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/markdown/Processor.class.php
+
+		-
+			message: '#^Parameter \#1 \$s of static method NERDZ\\Core\\Markdown\\Renderer\:\:e\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/markdown/Renderer.class.php
+
+		-
+			message: '#^Parameter \#1 \$string of function trim expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: class/markdown/Renderer.class.php
+
+		-
+			message: '#^Parameter \#1 \$otherId of method NERDZ\\Core\\FastFetch\:\:fetchMessages\(\) expects int, float\|int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: fastfetch.json.php
+
+		-
+			message: '#^Parameter \#2 \$start of method NERDZ\\Core\\FastFetch\:\:fetchMessages\(\) expects int, float\|int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: fastfetch.json.php
+
+		-
+			message: '#^Parameter \#3 \$limit of method NERDZ\\Core\\FastFetch\:\:fetchMessages\(\) expects int, float\|int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: fastfetch.json.php
+
+		-
+			message: '#^Parameter \#1 \$string of function trim expects string, float\|int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: oauth2/pages/authorize.php
+
+		-
+			message: '#^Binary operation "\+" between int\<0, max\> and 0\|non\-empty\-string results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: pages/common/userslist.html.php
+
+		-
+			message: '#^Offset ''name'' might not exist on array\{description\: non\-falsy\-string, owner\: mixed, name\?\: non\-falsy\-string\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: pages/common/validateproject.php
+
+		-
+			message: '#^Offset ''username'' might not exist on array\{name\: string, surname\: string, password\: mixed, username\?\: string\|false, timezone\: string, email\: string\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: pages/common/validateuser.php
+
+		-
+			message: '#^Offset ''username'' might not exist on array\{name\: string\|false, surname\: string\|false, password\: mixed, timezone\: string\|false, email\: string\|false\}\|array\{name\: string\|false, surname\: string\|false, password\: mixed, username\: string\|false, timezone\: string\|false, email\: string\|false\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: pages/common/validateuser.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function strpos expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 3
+			path: pages/common/validateuser.php
+
+		-
+			message: '#^Parameter \#1 \$string of function html_entity_decode expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: pages/common/validateuser.php
+
+		-
+			message: '#^Parameter \#1 \$string of function mb_strlen expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 4
+			path: pages/common/validateuser.php
+
+		-
+			message: '#^Parameter \#2 \$subject of function preg_match expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: pages/common/validateuser.php
+
+		-
+			message: '#^Parameter \#3 \$year of function checkdate expects int, float\|int\<1, max\>\|string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: pages/common/validateuser.php
+
+		-
+			message: '#^Parameter \#1 \$string of function htmlspecialchars expects string, float\|int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: pages/error.php
+
+		-
+			message: '#^Parameter \#1 \$string of function htmlspecialchars expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: pages/preferences/applications.html.html.json.php
+
+		-
+			message: '#^Parameter \#1 \$string of function trim expects string, float\|int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: pages/preferences/applications.html.html.json.php
+
+		-
+			message: '#^Parameter \#1 \$string of function trim expects string, float\|int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: pages/preferences/projects.html.html.json.php
+
+		-
+			message: '#^Possibly invalid array key type float\|int\<1, max\>\|string\.$#'
+			identifier: offsetAccess.invalidOffset
+			count: 2
+			path: pages/preferences/projects.html.html.json.php
+
+		-
+			message: '#^Parameter \#1 \$string of function trim expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: pages/profile/share.json.php
+
+		-
+			message: '#^Cannot call method fetch\(\) on PDOStatement\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: pages/rank.php
+
+		-
+			message: '#^Parameter \#1 \$string of function htmlspecialchars expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: pages/register.php
+
+		-
+			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: pages/stats.php
+
+		-
+			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: pages/stats.php
+
+		-
+			message: '#^Offset ''''\|''following''\|''online'' might not exist on array\{''''\: int, online\: int, following\?\: int\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: pages/userslist.php
+
+		-
+			message: '#^Parameter \#2 \$string of method PHPUnit\\Framework\\Assert\:\:assertMatchesRegularExpression\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/MarkdownTest.php
+
+		-
+			message: '#^Parameter \#2 \$trusted of static method NERDZ\\Core\\IpUtils\:\:forwardedFor\(\) expects list\<string\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/SessionSecurityTest.php

@@ -114,6 +114,7 @@ class Db
      *
      * @return ($action is self::FETCH_STMT ? \PDOStatement|null : ($action is self::FETCH_OBJ ? ($all is false ? object|false|null : list<object>|null) : ($action is self::ROW_COUNT ? int|null : ($action is self::NO_RETURN ? true|null : ($action is self::FETCH_ERRSTR ? string : int|string|false|null)))))
      */
+    // phpcs:ignore Generic.Metrics.CyclomaticComplexity
     public static function query($query, $action = self::NO_RETURN, $all = false)
     {
         $stmt = null; //PDO statement

@@ -35,6 +35,8 @@ jobs:
         run: tools/ci.sh cs
       - name: Rector (PHP 8.6 features)
         run: tools/ci.sh rector
+      - name: Complexity of the functions
+        run: tools/ci.sh complexity
       - name: PHPStan
         run: tools/ci.sh analyse -- --error-format=github
       - name: Composer dependencies

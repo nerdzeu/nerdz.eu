@@ -36,7 +36,8 @@ tools/ci.sh cs-fix     # any other composer script
 | `composer lint`    | [PHP Parallel Lint](https://github.com/php-parallel-lint/PHP-Parallel-Lint)            | Syntax errors                                     |
 | `composer cs`      | [PHP CS Fixer](https://github.com/PHP-CS-Fixer/PHP-CS-Fixer)                           | PSR-12 coding style; `composer cs-fix` fixes it   |
 | `composer rector`  | [Rector](https://getrector.com)                                                        | The code uses the PHP features up to 8.6 that Rector knows; `composer rector-fix` rewrites it |
-| `composer analyse` | [PHPStan](https://phpstan.org) (level 5, with deprecation rules)                       | Type errors, undefined variables and methods, dead code |
+| `composer complexity` | [PHP_CodeSniffer](https://github.com/PHPCSStandards/PHP_CodeSniffer)                | Functions with a cyclomatic complexity over 15    |
+| `composer analyse` | [PHPStan](https://phpstan.org) (level 8, with deprecation rules)                       | Type errors, unchecked null and false, undefined variables and methods, dead code. The old errors are in `phpstan-baseline.neon`: `composer analyse-baseline` writes it again after fixing some |
 | `composer deps`    | [composer-dependency-analyser](https://github.com/shipmonk-rnd/composer-dependency-analyser) | Unused, missing and shadow dependencies      |
 
 Files that a script `require`s into its own scope (`pages/*`) declare the variables they expect with `@var` tags, so PHPStan can check them.

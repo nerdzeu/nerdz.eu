@@ -1,8 +1,21 @@
 includes:
     - class/vendor/phpstan/phpstan-deprecation-rules/rules.neon
+    # the errors of the levels 6-8 there were in 2026-12: only new ones fail. Fix them and run
+    # `tools/ci.sh analyse-baseline`; never add to it.
+    - phpstan-baseline.neon
 
 parameters:
-    level: 5
+    level: 8
+    ignoreErrors:
+        # the types of the parameters and of the returned values are not written everywhere
+        - identifier: missingType.iterableValue
+        - identifier: missingType.parameter
+        - identifier: missingType.property
+        - identifier: missingType.return
+        - identifier: missingType.generics
+        # the rows of the database are plain objects
+        - '#^Access to an undefined property object::\$#'
+    reportUnmatchedIgnoredErrors: false
     phpVersion:
         min: 80600
         max: 80699
