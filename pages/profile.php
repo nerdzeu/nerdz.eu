@@ -207,13 +207,16 @@ if ($enter) {
 
     $vals['interests_a'] = $user->getInterests($info->counter);
 
+    // the invisible projects only for who is in them
+    $listed = \NERDZ\Core\Project::listed($user->isLogged() ? (int) $_SESSION['id'] : 0);
+
     if (!(
         $r = Db::query(
             [
             'SELECT "name"
             FROM "groups" g INNER JOIN "groups_owners" go
             ON go."to" = g.counter
-            WHERE go."from" = :id',
+            WHERE go."from" = :id AND '.$listed,
             $ida,
         ],
             Db::FETCH_STMT
@@ -235,7 +238,7 @@ if ($enter) {
     if (!(
         $r = Db::query(
             [
-            'SELECT "name" FROM "groups" INNER JOIN "groups_members" ON "groups"."counter" = "groups_members"."to" WHERE "from" = :id',
+            'SELECT "name" FROM "groups" g INNER JOIN "groups_members" ON g."counter" = "groups_members"."to" WHERE "from" = :id AND '.$listed,
             $ida,
         ],
             Db::FETCH_STMT
@@ -258,7 +261,7 @@ if ($enter) {
     if (!(
         $r = Db::query(
             [
-            'SELECT "name" FROM "groups" INNER JOIN "groups_followers" ON "groups"."counter" = "groups_followers"."to" WHERE "from" = :id',
+            'SELECT "name" FROM "groups" g INNER JOIN "groups_followers" ON g."counter" = "groups_followers"."to" WHERE "from" = :id AND '.$listed,
             $ida,
         ],
             Db::FETCH_STMT

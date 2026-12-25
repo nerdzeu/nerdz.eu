@@ -49,7 +49,13 @@ if (!$username) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('WRONG_USER_OR_PASSWORD')));
 }
 
+$ip = NERDZ\Core\IpUtils::getIp();
+if (NERDZ\Core\LoginLimit::exceeded($username, $ip)) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': '.$user->lang('TRY_LATER')));
+}
+
 if ($user->login($username, $pass, isset($_POST['setcookie']), isset($_POST['offline']))) {
+    NERDZ\Core\LoginLimit::succeeded($username, $ip);
     if (isset($_GET['redirect']) && is_string($_GET['redirect'])) {
         // Handle oauth2/authorize endpoint.
         // Send a jsonReponse to the client, in order to redirect back to the autorization endpoint
@@ -65,4 +71,5 @@ if ($user->login($username, $pass, isset($_POST['setcookie']), isset($_POST['off
     die(NERDZ\Core\Utils::JSONResponse('ok', $user->lang('LOGIN_OK')));
 }
 
+NERDZ\Core\LoginLimit::failed($username, $ip);
 die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('WRONG_USER_OR_PASSWORD')));

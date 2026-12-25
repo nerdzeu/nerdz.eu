@@ -70,7 +70,8 @@ class Db
                     ];
                 } catch (PDOException $e) {
                     static::dumpException($e);
-                    die($e->getTraceAsString());
+                    http_response_code(503);
+                    die('Database error');
                 }
             }, 86400);
         }

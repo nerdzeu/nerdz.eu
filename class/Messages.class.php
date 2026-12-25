@@ -283,6 +283,11 @@ class Messages
 
         $glue .= $hpid ? ' AND p.hpid < :hpid ' : '';
 
+        // a private profile or project is only for logged users
+        if (!$this->user->isLogged()) {
+            $glue .= ' AND p."to" NOT IN (SELECT counter FROM "'.($project ? 'groups' : 'users').'" WHERE private IS TRUE) ';
+        }
+
         if ($project) {
             $join .= ' INNER JOIN "groups" g ON p.to = g.counter
                 INNER JOIN "users" u ON p."from" = u.counter
@@ -457,7 +462,7 @@ class Messages
                     'nerdzeu',
                     'nerdz.eu',
                     [
-                        'title' => substr($message, 0, 128),
+                        'title' => mb_substr($message, 0, 128, 'UTF-8'),
                         'body' => User::getUsername().': '.$message,
                     ]
                 );
@@ -541,7 +546,7 @@ class Messages
             ],
             Db::FETCH_OBJ
         ))) {
-            return 'ERROR';
+            return false;
         }
 
         return $this->canRemove(['from' => $obj->from, 'to' => $obj->to], $project) &&
@@ -789,6 +794,10 @@ class Messages
     {
         if (!$this->user->isLogged()) {
             return Utils::$REGISTER_DB_MESSAGE;
+        }
+
+        if (!$this->canSeePost($hpid, $project)) {
+            return 'ERROR';
         }
 
         $table = ($project ? 'groups_' : '').'thumbs';

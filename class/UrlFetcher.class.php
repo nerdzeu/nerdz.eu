@@ -87,6 +87,11 @@ final class UrlFetcher
         }
 
         $host = strtolower(trim($parts['host'], '[]'));
+        // curl decodes the percent-encoded characters of the host: it would resolve another name,
+        // not the one checked here
+        if (filter_var($host, FILTER_VALIDATE_IP) === false && !preg_match('/^[a-z0-9._-]+$/D', $host)) {
+            return null;
+        }
         $ips = filter_var($host, FILTER_VALIDATE_IP) !== false ? [$host] : ($this->resolve)($host);
         if (empty($ips)) {
             return null;

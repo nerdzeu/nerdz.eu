@@ -197,14 +197,12 @@ if (!$user->isLogged() && mb_strlen($userData['username'], 'UTF-8') >= 90) { //U
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('USERNAME_LONG')));
 }
 
-if ($user->isLogged()) {
-    if (isset($userData['name'][60])) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('NAME_LONG')));
-    }
+if (isset($userData['name'][60])) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('NAME_LONG')));
+}
 
-    if (isset($userData['surname'][60])) {
-        die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('SURNAME_LONG')));
-    }
+if (isset($userData['surname'][60])) {
+    die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('SURNAME_LONG')));
 }
 
 if (!in_array($userData['timezone'], DateTimeZone::listIdentifiers())) {

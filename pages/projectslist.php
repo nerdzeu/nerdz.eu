@@ -34,13 +34,16 @@ $orderby = isset($_GET['orderby']) ? NERDZ\Core\Security::fieldControl($_GET['or
 
 $vals = [];
 
+// the name is stored escaped, the description as written
+$q = $orderby === 'description' && is_string($_GET['q'] ?? null) ? trim($_GET['q']) : $q;
+$listed = \NERDZ\Core\Project::listed($user->isLogged() ? (int) $_SESSION['id'] : 0);
 $query = empty($q)
     ? "SELECT name, description,counter
-      FROM groups
+      FROM groups g WHERE {$listed}
       ORDER BY {$orderby} {$order} LIMIT {$limit}"
     : [
           "SELECT name,description, counter
-           FROM groups WHERE CAST({$orderby} AS TEXT) ILIKE ?
+           FROM groups g WHERE {$listed} AND CAST({$orderby} AS TEXT) ILIKE ?
            ORDER BY {$orderby} {$order} LIMIT {$limit}",
            [
                "%{$q}%",
@@ -54,7 +57,7 @@ if (($r = Db::query($query, Db::FETCH_STMT))) {
     while (($o = $r->fetch(PDO::FETCH_OBJ))) {
         $vals['list_a'][$i]['id_n'] = $o->counter;
         $vals['list_a'][$i]['name_n'] = $o->name;
-        $vals['list_a'][$i]['description_n'] = $o->description;
+        $vals['list_a'][$i]['description_n'] = htmlspecialchars(\NERDZ\Core\Markdown::plain($o->description), ENT_QUOTES, 'UTF-8');
         $vals['list_a'][$i]['name4link_n'] = \NERDZ\Core\Utils::projectLink($o->name);
         ++$i;
     }
@@ -65,7 +68,7 @@ if (($r = Db::query($query, Db::FETCH_STMT))) {
     $limit,
     [
         'order' => $order,
-        'query' => $q,
+        'query' => $orderby === 'description' ? htmlspecialchars($q, ENT_QUOTES, 'UTF-8') : $q,
         'field' => empty($_GET['orderby']) ? '' : $_GET['orderby'],
         'validFields' => $validFields,
     ]

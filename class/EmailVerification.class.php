@@ -129,6 +129,20 @@ class EmailVerification
     }
 
     /**
+     * Cancels the change of the address of the account $userId that waits for its confirmation:
+     * with a new password, too, or who knew the old one could still take the account.
+     */
+    public static function cancelChange(int $userId): void
+    {
+        Db::query(
+            [
+                'DELETE FROM email_verifications WHERE kind = \'change\' AND "user" = :user',
+                [':user' => $userId],
+            ]
+        );
+    }
+
+    /**
      * A change of the address of the account $userId, waiting for the confirmation of the new
      * one. It replaces the change asked for before (whose link no longer works).
      *
@@ -137,12 +151,7 @@ class EmailVerification
     public static function startChange(int $userId, string $address, string $ip): ?array
     {
         self::deleteExpired();
-        Db::query(
-            [
-                'DELETE FROM email_verifications WHERE kind = \'change\' AND "user" = :user',
-                [':user' => $userId],
-            ]
-        );
+        self::cancelChange($userId);
 
         $token = LinkToken::generate();
         $row = Db::query(

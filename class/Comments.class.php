@@ -261,9 +261,13 @@ class Comments extends Messages
         $posts = ($project ? 'groups_' : '').'posts';
         $comments = ($project ? 'groups_' : '').'comments';
 
+        if (!$this->canSeePost($hpid, $project)) {
+            return 'ERROR';
+        }
+
         if (!($stmt = Db::query(
             [
-                'SELECT "hpid","from","hcid","message", "editable" FROM "'.$comments.'" WHERE "hpid" = :hpid AND "hcid" = (SELECT MAX("hcid") FROM "'.$comments.'" WHERE "hpid" = :hpid)',
+                'SELECT "hpid","from","hcid","message", "editable", (SELECT "closed" FROM "'.$posts.'" WHERE "hpid" = :hpid) AS "closed" FROM "'.$comments.'" WHERE "hpid" = :hpid AND "hcid" = (SELECT MAX("hcid") FROM "'.$comments.'" WHERE "hpid" = :hpid)',
                     [
                         ':hpid' => $hpid,
                     ],
@@ -283,7 +287,8 @@ class Comments extends Messages
                 return 'error: FLOOD';
             } //simulate Db response
 
-            if ($user->from == $_SESSION['id'] && $user->editable) {
+            // on a closed post it is a new comment, that the database refuses
+            if ($user->from == $_SESSION['id'] && $user->editable && !$user->closed) {
                 return $this->append($user, $message, $project);
             }
         }
@@ -512,9 +517,9 @@ class Comments extends Messages
 
         return Db::query(
             [
-                'UPDATE "'.($project ? 'groups_' : '').'comments" SET message = :message WHERE "hcid" = :hcid',
+                'UPDATE "'.($project ? 'groups_' : '').'comments" SET message = message || :message WHERE "hcid" = :hcid',
                 [
-                    ':message' => $oldMsgObj->message."\n\n".$parsedMessage,
+                    ':message' => "\n\n".$parsedMessage,
                     ':hcid' => $oldMsgObj->hcid,
                 ],
             ],
@@ -601,6 +606,10 @@ class Comments extends Messages
     {
         if (!$this->user->isLogged()) {
             return Utils::$REGISTER_DB_MESSAGE;
+        }
+
+        if (!$this->canSeeComment($hcid, $project)) {
+            return 'ERROR';
         }
 
         $table = ($project ? 'groups_' : '').'comment_thumbs';

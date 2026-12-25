@@ -23,6 +23,7 @@ use NERDZ\Core\EmailVerification;
 use NERDZ\Core\IpUtils;
 use NERDZ\Core\Mailer;
 use NERDZ\Core\Mailing;
+use NERDZ\Core\PasswordReset;
 use NERDZ\Core\User;
 use NERDZ\Core\Db;
 
@@ -111,6 +112,8 @@ if ($ret != Db::NO_ERRSTR) {
 
 // a new password ends every session of the account (User::checkSession): this one logs in again
 if ($updatedPassword) {
+    PasswordReset::deleteAll((int) $_SESSION['id']);
+    EmailVerification::cancelChange((int) $_SESSION['id']);
     if (!$user->login(User::getUsername(), $userData['password'], isset($_COOKIE['nerdz_u']), $_SESSION['mark_offline'])) {
         die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': Login'));
     }

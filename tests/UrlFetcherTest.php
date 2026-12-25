@@ -143,4 +143,19 @@ final class UrlFetcherTest extends TestCase
         $next = UrlFetcher::resolveLocation('http://public.example/a', 'http://169.254.169.254/latest/meta-data/');
         $this->assertNull(self::fetcher()->target($next));
     }
+
+    public function testAnEncodedHostIsRefused(): void
+    {
+        // curl would decode it, and resolve a name that was not checked
+        $asked = [];
+        $fetcher = new UrlFetcher(function (string $host) use (&$asked): array {
+            $asked[] = $host;
+
+            return ['93.184.216.34'];
+        });
+        $this->assertNull($fetcher->target('http://127.0.0.%31/'));
+        $this->assertNull($fetcher->target('http://localhos%74/'));
+        $this->assertSame([], $asked);
+        $this->assertNotNull($fetcher->target('http://public.example/'));
+    }
 }
