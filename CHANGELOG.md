@@ -10,6 +10,8 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+## 1.4.1 - 2026-12-25
+
 ### Italiano
 
 - Sicurezza: cambiare la password disconnette l'app e le altre applicazioni collegate, e annulla un
