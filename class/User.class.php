@@ -32,7 +32,10 @@ class User
     /** How long a user is online after the last time they were seen (users.last): the API has the same. */
     public const int ONLINE_SECONDS = 120;
 
-    private const string PRESENCE_SQL = '("viewonline" AND "last" > NOW() - INTERVAL \''.self::ONLINE_SECONDS.' SECONDS\') AS "online",
+    /** The condition of the users that are online: the ones that chose to appear offline are not. */
+    public const string ONLINE_SQL = '("viewonline" AND "last" > NOW() - INTERVAL \''.self::ONLINE_SECONDS.' SECONDS\')';
+
+    private const string PRESENCE_SQL = self::ONLINE_SQL.' AS "online",
         "last_mobile" > NOW() - INTERVAL \''.self::ONLINE_SECONDS.' SECONDS\' AS "mobile",
         "last_desktop" > NOW() - INTERVAL \''.self::ONLINE_SECONDS.' SECONDS\' AS "desktop"';
 
