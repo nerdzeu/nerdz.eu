@@ -10,6 +10,30 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+### Italiano
+
+- Sicurezza: cambiare la password disconnette l'app e le altre applicazioni collegate, e annulla un
+  cambio di indirizzo email non ancora confermato.
+- Sicurezza: dopo troppe password sbagliate, l'accesso va riprovato più tardi.
+- I progetti invisibili non compaiono più nella lista dei progetti, nella ricerca e nei profili di
+  chi ne fa parte, tranne che per chi è nel progetto.
+- I segnalibri non mostrano più i post dei progetti che non puoi più vedere, e la ricerca nei
+  segnalibri trova anche i testi con virgolette e simboli.
+- Non si può più aggiungere testo al proprio ultimo commento in un post chiuso.
+- La condivisione di un link crea di nuovo un post con l'immagine o il video.
+
+### English
+
+- Security: changing the password logs out the app and the other connected applications, and cancels
+  a change of email address not confirmed yet.
+- Security: after too many wrong passwords, you have to log in later.
+- The invisible projects are no longer in the list of projects, in the search and in the profiles of
+  their members, except for who is in the project.
+- The bookmarks no longer show the posts of the projects you can no longer see, and their search
+  finds the texts with quotes and symbols too.
+- It's no longer possible to add text to your last comment on a closed post.
+- Sharing a link creates a post with its image or video again.
+
 ## 1.4.0 - 2026-12-25
 
 ### Italiano

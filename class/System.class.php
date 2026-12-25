@@ -212,6 +212,9 @@ class System
             );
             Db::getDb()->commit();
         } catch (PDOException $e) {
+            if (Db::getDb()->inTransaction()) {
+                Db::getDb()->rollBack();
+            }
             Db::dumpException($e);
         }
     }

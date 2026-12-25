@@ -52,9 +52,11 @@ class Search
             $fetcher = $this->project;
         }
 
+        $listed = $project ? Project::listed($this->user->isLogged() ? (int) $_SESSION['id'] : 0) : 'TRUE';
+
         if (!($stmt = Db::query(
             [
-                'SELECT "'.$field.'" FROM "'.$table.'" u WHERE u.'.$field.' ILIKE :contains ORDER BY u.'.$field.' LIMIT '.$limit,
+                'SELECT "'.$field.'" FROM "'.$table.'" g WHERE '.$listed.' AND g.'.$field.' ILIKE :contains ORDER BY g.'.$field.' LIMIT '.$limit,
                 [
                     ':contains' => "%{$contains}%",
                 ],

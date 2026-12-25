@@ -31,7 +31,7 @@ if (!is_dir(CACHE_DIR) && !mkdir(CACHE_DIR, CACHE_DIR_PERMS)) {
     die(generate_error('N: I/O error', -1));
 }
 
-if (!isset($_POST['id']) || !is_numeric($_POST['id'])) {
+if (!isset($_POST['id']) || !is_string($_POST['id']) || !preg_match('/^\d{1,20}$/D', $_POST['id'])) {
     die(generate_error('N: Invalid ID', -2));
 }
 
@@ -50,9 +50,10 @@ curl_setopt($ce, CURLOPT_HEADER, false);
 curl_setopt($ce, CURLOPT_RETURNTRANSFER, true);
 // To let this work on platforms with broken SSL CAs (do not enable in production)
 // curl_setopt ($ce, CURLOPT_SSL_VERIFYPEER, false);
+curl_setopt($ce, CURLOPT_TIMEOUT, 5);
 $out = curl_exec($ce);
 
-if (!$out) { // don't cache empty responses, may be temporary errors
+if (!$out || curl_getinfo($ce, CURLINFO_RESPONSE_CODE) !== 200) { // don't cache empty responses, may be temporary errors
     die(generate_error('N: Bad response', -3));
 }
 

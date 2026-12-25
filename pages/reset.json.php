@@ -23,6 +23,7 @@ use NERDZ\Core\User;
 use NERDZ\Core\Config;
 use NERDZ\Core\Captcha;
 use NERDZ\Core\Db;
+use NERDZ\Core\EmailVerification;
 use NERDZ\Core\Mailer;
 use NERDZ\Core\PasswordReset;
 use NERDZ\Core\Security;
@@ -122,6 +123,7 @@ if ($password !== false && $token !== false && $key !== false) {
 
     // the password changed: no link works any more, this one included
     PasswordReset::deleteAll($account->to);
+    EmailVerification::cancelChange((int) $account->to);
 
     if (!$user->login($account->username, $password, $setCookie = true)) {
         die(Utils::JSONResponse('error', $user->lang('ERROR').': Login'));

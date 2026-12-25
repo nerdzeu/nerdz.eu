@@ -17,7 +17,6 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
-use NERDZ\Core\Messages;
 
 /**
  * Provided by the script that includes this file.
@@ -40,9 +39,6 @@ $vals['months_a'] = range(1, 12);
 $vals['days_a'] = range(1, 31);
 
 $vals['timezones_a'] = DateTimeZone::listIdentifiers();
-
-$messages = new Messages();
-$vals['list_a'] = $messages->getLatestMessages();
 
 if (!isset($included)) {
     $user->getTPL()->assign($vals);

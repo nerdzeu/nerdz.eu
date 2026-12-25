@@ -97,6 +97,17 @@ class Project
         return $visible || $viewer === $owner || in_array($viewer, array_map(intval(...), $members), true);
     }
 
+    /**
+     * The SQL condition of the projects (groups g) that $viewer (a user id, 0 for a guest) can
+     * find in the lists: an invisible one only if it is theirs.
+     */
+    public static function listed(int $viewer): string
+    {
+        return "(g.\"visible\"
+            OR EXISTS (SELECT 1 FROM \"groups_owners\" lo WHERE lo.\"to\" = g.counter AND lo.\"from\" = {$viewer})
+            OR EXISTS (SELECT 1 FROM \"groups_members\" lm WHERE lm.\"to\" = g.counter AND lm.\"from\" = {$viewer}))";
+    }
+
     /** Whether the user of this session (or the guest) can see what is posted in project $id. */
     public function isVisibleToMe($id): bool
     {

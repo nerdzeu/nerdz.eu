@@ -306,6 +306,12 @@ class User
             return false;
         }
 
+        // login() replaced an old SHA1 hash, but its query still reads the old one: a session
+        // started with that would end at the next page (checkSession)
+        if (strlen($o->password) === 40) {
+            return $this->loginAccount((int) $o->counter, $cookie, $setOffline);
+        }
+
         $this->startSession($o, $cookie, $setOffline);
 
         return true;
@@ -315,7 +321,7 @@ class User
      * Logs in account $id without its password: for a caller that has another proof (the link
      * of an email verification).
      */
-    public function loginAccount(int $id, $cookie = null): bool
+    public function loginAccount(int $id, $cookie = null, $setOffline = null): bool
     {
         if (!($o = Db::query(
             ['SELECT counter, username, "password" FROM users WHERE counter = :id', [':id' => $id]],
@@ -324,7 +330,7 @@ class User
             return false;
         }
 
-        $this->startSession($o, $cookie, null);
+        $this->startSession($o, $cookie, $setOffline);
 
         return true;
     }
@@ -825,6 +831,10 @@ class User
             return Utils::$REGISTER_DB_MESSAGE;
         }
 
+        if ($prj && !new Project()->isVisibleToMe($id)) {
+            return 'ERROR';
+        }
+
         $table = ($prj ? 'groups_' : '').'followers';
 
         return Db::query(
@@ -882,6 +892,10 @@ class User
     {
         if (!$this->isLogged()) {
             return Utils::$REGISTER_DB_MESSAGE;
+        }
+
+        if (!new Messages()->canSeePost($hpid, $prj)) {
+            return 'ERROR';
         }
 
         $table = ($prj ? 'groups_' : '').'bookmarks';
@@ -1054,6 +1068,10 @@ class User
     {
         if (!$this->isLogged()) {
             return Utils::$REGISTER_DB_MESSAGE;
+        }
+
+        if (!new Messages()->canSeePost($hpid, $prj)) {
+            return 'ERROR';
         }
 
         $table = ($prj ? 'groups_' : '').'lurkers';

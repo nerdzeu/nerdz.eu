@@ -36,7 +36,7 @@ $q = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
 $prj = isset($_GET['project']);
 
 if ($prj) {
-    $from = 'groups_bookmarks b INNER JOIN groups_posts p ON p.hpid = b.hpid';
+    $from = 'groups_bookmarks b INNER JOIN groups_posts p ON p.hpid = b.hpid INNER JOIN groups g ON g.counter = p."to"';
     $linkMethod = 'projectLink';
     $nameMethod = 'getName';
     $object = new Project();
@@ -49,10 +49,14 @@ if ($prj) {
 
 $where = 'b."from" = :id';
 $bind = [':id' => $_SESSION['id']];
+if ($prj) {
+    // the posts of a project that became invisible, or that the user left
+    $where .= ' AND '.Project::listed((int) $_SESSION['id']);
+}
 if ($q !== '') {
-    // the messages are escaped in the database
+    // the messages are stored as written
     $where .= ' AND p.message ILIKE :q';
-    $bind[':q'] = '%'.addcslashes(htmlspecialchars($q, ENT_QUOTES, 'UTF-8'), '\\%_').'%';
+    $bind[':q'] = '%'.addcslashes($q, '\\%_').'%';
 }
 
 $count = Db::query(["SELECT COUNT(*) AS cc FROM {$from} WHERE {$where}", $bind], Db::FETCH_OBJ);
