@@ -1703,13 +1703,25 @@ $(document).ready(function() {
     // The stream announces the new notifications and, with the subprotocol nerdz.read, the ones
     // read in another tab or in the app. In case an event is lost (the API restarting) the
     // counters are refreshed also when the page is shown again, and every 2 minutes.
-    // It keeps the user online too (the subprotocol nerdz.online): the online ping runs once,
+    // It keeps the user online too (the subprotocol nerdz.online), on the device of this page
+    // (nerdz.mobile or nerdz.desktop), and says who is online among the followed users
+    // (nerdz.presence) to the pages that show them (N.presence). The online ping runs once,
     // for what only the website knows (appear offline, IP, browser), then only while polling.
 
     // sets the user online: every 60 seconds while polling
     var updateOnlineStatus = function() {
-        N.json.post ('/pages/profile/online.json.php', {}, function(){});
+        N.json.post ('/pages/profile/online.json.php', { device: N.device }, function(){});
+    },
+    updatePresence = function() {
+        N.json.post ('/pages/profile/following-online.json.php', {}, function (obj) {
+            // the stream may have connected meanwhile: it knows better
+            if (obj.status === 'ok' && !live)
+                N.presence.update (obj.message);
+        });
     };
+    // an iPad says it is a Mac: no Mac has a touch screen
+    if (/Macintosh/.test (navigator.userAgent) && navigator.maxTouchPoints > 1)
+        N.device = 'mobile';
     updateOnlineStatus();
 
     var updatePmCounter = function() {
@@ -1733,6 +1745,8 @@ $(document).ready(function() {
         startPolling = function() {
             if (!polls.length)
                 polls = [ setInterval (updatePmCounter, 16000), setInterval (updateNotifyCounter, 12000), setInterval (updateOnlineStatus, 60000) ];
+            if (N.presence.shown() && polls.length === 3)
+                polls.push (setInterval (updatePresence, 60000));
         },
         stopPolling = function() {
             $.each (polls, function (i, id) { clearInterval (id); });
@@ -1770,10 +1784,12 @@ $(document).ready(function() {
                     reconnectLater();
                     return;
                 }
-                var ws, opened = false;
+                var ws, opened = false, protocols = [ 'nerdz', 'nerdz.online', 'nerdz.' + N.device, 'nerdz.read' ];
+                if (N.presence.shown())
+                    protocols.push ('nerdz.presence');
                 try {
                     // nerdz.online: keep the user online; nerdz.read: the read events too
-                    ws = new WebSocket (d.message.url, [ 'nerdz', 'nerdz.online', 'nerdz.read', 'access_token.' + d.message.token ]);
+                    ws = new WebSocket (d.message.url, protocols.concat ('access_token.' + d.message.token));
                 } catch (e) {
                     reconnectLater();
                     return;
@@ -1795,6 +1811,10 @@ $(document).ready(function() {
                     }
                     if (!data || data.type === 'ping')
                         return;
+                    if (data.type === 'presence') {
+                        N.presence.update (data.online);
+                        return;
+                    }
                     // a new notification or PM, or one read elsewhere ({type: 'read', what: 'notification' | 'pm'})
                     refreshSoon (data.type === 'pm' || (data.type === 'read' && data.what === 'pm') ? 'pm' : 'notification');
                 };
@@ -1829,6 +1849,66 @@ $(document).ready(function() {
         }
     });
 });
+
+
+/*
+ * Who is online among the followed users, live, in the home page. The templates place the list,
+ * .presence-list, with an item for each user: data-id, data-username, and the classes online,
+ * mobile and desktop, that say if they are online and on what (both, or none when it is not known).
+ * How they look is up to the template. .presence-count is the number of the ones online.
+ *
+ * The API's stream sends the whole list of who is online whenever it changes; the page asks the
+ * website for it while it is not connected.
+ */
+N.presence = new (function() {
+    // the online ones first, then by name, as the page does (pages/main.php)
+    var sort = function ($list) {
+        var key = function (item) {
+                return ($(item).hasClass ('online') ? '0' : '1') + $(item).attr ('data-username').toLowerCase();
+            },
+            before = $list.children().get(),
+            after = before.slice().sort (function (a, b) {
+                var x = key (a), y = key (b);
+                return x < y ? -1 : x > y ? 1 : 0;
+            });
+        // moved only when needed: it would drop the focus and restart the animations
+        if (after.some (function (item, i) { return item !== before[i]; })) {
+            var focused = document.activeElement;
+            $list.append (after);
+            if (focused && focused !== document.activeElement && $.contains ($list[0], focused))
+                focused.focus ({ preventScroll: true });
+        }
+    };
+
+    // whether the page has the list
+    this.shown = function() {
+        return $('.presence-list').length > 0;
+    };
+
+    // online: [{id, devices: ['mobile', 'desktop']}], all the followed users that are online
+    this.update = function (online) {
+        var devices = {};
+        $.each (online || [], function (i, user) {
+            devices[user.id] = user.devices || [];
+        });
+        $('.presence-list').each (function() {
+            var $list = $(this);
+            $list.children ('[data-id]').each (function() {
+                var on = devices[$(this).data ('id')];
+                $(this).toggleClass ('online', !!on)
+                    .toggleClass ('mobile', !!on && on.indexOf ('mobile') !== -1)
+                    .toggleClass ('desktop', !!on && on.indexOf ('desktop') !== -1);
+            });
+            $('.presence-count').text ($list.children ('.online').length);
+            // not under the mouse, that is about to press one of them
+            $list.off ('mouseleave.presence');
+            if ($list.is (':hover'))
+                $list.one ('mouseleave.presence', function() { sort ($list); });
+            else
+                sort ($list);
+        });
+    };
+})();
 
 
 /*

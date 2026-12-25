@@ -104,7 +104,7 @@ if ($enter) {
     $vals['username_n'] = $info->username;
     $vals['username4link_n'] = Utils::userLink($info->username);
     $vals['lang_n'] = $user->getLanguage($info->counter);
-    $vals['online_b'] = $user->isOnline($info->counter);
+    $vals += $user->getPresence($info->counter);
 
     $vals['name_n'] = ucfirst($info->name);
     $vals['surname_n'] = ucfirst($info->surname);
@@ -183,7 +183,11 @@ if ($enter) {
         $vals['canwrite_b'] = false; // don't show textarea when in a singlepost
     }
 
-    $vals['useragent_a'] = new Browser($info->http_user_agent)->getArray();
+    // escaped in the database; parts of it are in the names and in the versions
+    $vals['useragent_a'] = array_map(
+        static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8'),
+        new Browser(html_entity_decode($info->http_user_agent, ENT_QUOTES, 'UTF-8'))->getArray()
+    );
 
     $vals['karmaposts_n'] = $user->getKarma('post', $info->counter);
     $vals['karmacomments_n'] = $user->getKarma('comment', $info->counter);

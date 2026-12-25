@@ -39,7 +39,6 @@ use NERDZ\Core\User;
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <?php
 $logged = $user->isLogged();
-$uagdata = new Browser($_SERVER['HTTP_USER_AGENT'] ?? '')->getArray();
 $tno = $user->getTemplate();
 /* BEGIN MOBILE_META_TAGS */
 if (User::isOnMobileHost()) {
@@ -49,7 +48,7 @@ if (User::isOnMobileHost()) {
 } /* END MOBILE_META_TAGS */
 $static_domain = System::getResourceDomain();
 /* BEGIN WINDOWS_META_TAGS */
-if ($uagdata['platform'] == 'Windows' && (float) $uagdata['version'] >= 10) {
+if (new Browser($_SERVER['HTTP_USER_AGENT'] ?? '')->getArray()['platform'] == 'Windows') {
     ?>
     <meta name="application-name" content="NERDZ" /> 
     <meta name="msapplication-TileColor" content="#171A21" />
@@ -130,6 +129,8 @@ echo $tracking;
 N.static = <?=json_encode($headers['js']['staticData'] ?? [], JSON_HEX_TAG)?>;
 /* the uploads of images and videos: the forms the templates build in JS show their button */
 N.mediaEnabled = <?=json_encode($user->isLogged() && NERDZ\Core\Media::enabled())?>;
+/* what the user is online with: 'mobile' (a phone or a tablet) or 'desktop' */
+N.device = <?=json_encode($user->getDevice())?>;
 /* the session's CSRF token, sent with every AJAX request to this site */
 (function (tok) {
     $.ajaxPrefilter(function (options, original, xhr) {

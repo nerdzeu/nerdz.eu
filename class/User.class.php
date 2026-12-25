@@ -29,6 +29,13 @@ if (isset($_GET['id']) && !is_numeric($_GET['id']) && !is_array($_GET['id'])) {
 
 class User
 {
+    /** How long a user is online after the last time they were seen (users.last): the API has the same. */
+    public const int ONLINE_SECONDS = 120;
+
+    private const string PRESENCE_SQL = '("viewonline" AND "last" > NOW() - INTERVAL \''.self::ONLINE_SECONDS.' SECONDS\') AS "online",
+        "last_mobile" > NOW() - INTERVAL \''.self::ONLINE_SECONDS.' SECONDS\' AS "mobile",
+        "last_desktop" > NOW() - INTERVAL \''.self::ONLINE_SECONDS.' SECONDS\' AS "desktop"';
+
     private $tpl;
     private $lang;
     private $tpl_no;
@@ -190,6 +197,12 @@ class User
     public function isFromMobileDevice()
     {
         return $this->browser->isMobile();
+    }
+
+    /** 'mobile' or 'desktop': the page says it to the API's stream and to online.json.php (N.device). */
+    public function getDevice(): string
+    {
+        return $this->browser->getDevice();
     }
 
     public static function isOnMobileHost()
@@ -488,9 +501,8 @@ class User
         $ret['birthdate_n'] = $this->getDate(strtotime($o->birth_date));
         $ret['birthday_b'] = date('d-m', strtotime($o->birth_date)) == date('d-m', time());
         $ret['since_n'] = $this->getDate(strtotime($o->registration_time));
-        $ret['online_b'] = $this->isOnline($id);
 
-        return $ret;
+        return $ret + $this->getPresence($id);
     }
 
     public function getBoardLanguage($id = null)
@@ -1077,22 +1089,65 @@ class User
         );
     }
 
-    public function isOnline($id)
+    /**
+     * Whether the user is online (online_b), and on what: a phone or a tablet (mobile_b), a computer
+     * (desktop_b), both, or none when the client didn't say it. Who appears offline is on nothing.
+     *
+     * @return array{online_b: bool, mobile_b: bool, desktop_b: bool}
+     */
+    public function getPresence($id): array
     {
-        if (!($o = Db::query(
+        $o = Db::query(
             [
-                'SELECT ("last" + INTERVAL \'300 SECONDS\') > NOW() AS online,"viewonline"
-                FROM "users" WHERE "counter" = :id',
+                'SELECT '.self::PRESENCE_SQL.' FROM "users" WHERE "counter" = :id',
                 [
                     ':id' => $id,
                 ],
             ],
             Db::FETCH_OBJ
-        ))) {
-            return false;
+        );
+        $online = $o && $o->online;
+
+        return ['online_b' => $online, 'mobile_b' => $online && $o->mobile, 'desktop_b' => $online && $o->desktop];
+    }
+
+    public function isOnline($id): bool
+    {
+        return $this->getPresence($id)['online_b'];
+    }
+
+    /**
+     * The users followed by the logged user that are online, as the API's stream sends them
+     * (nerdz.presence): for the pages that are not connected to it.
+     *
+     * @return list<array{id: int, devices: list<string>}>|null null on error
+     */
+    public function getFollowingOnline(): ?array
+    {
+        $rows = Db::query(
+            [
+                'SELECT * FROM (SELECT "counter", '.self::PRESENCE_SQL.' FROM "users"
+                WHERE "counter" IN (SELECT "to" FROM "followers" WHERE "from" = :id)) AS f
+                WHERE "online" ORDER BY "counter"',
+                [
+                    ':id' => $_SESSION['id'],
+                ],
+            ],
+            Db::FETCH_STMT
+        );
+        if (!$rows) {
+            return null;
         }
 
-        return $o->viewonline && $o->online;
+        $users = [];
+        while (($o = $rows->fetch(\PDO::FETCH_OBJ))) {
+            $users[] = [
+                'id' => (int) $o->counter,
+                'devices' => array_keys(array_filter(['mobile' => $o->mobile, 'desktop' => $o->desktop])),
+            ];
+        }
+
+        return $users;
     }
 
     public function hasClosedProfile($id)

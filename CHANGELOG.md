@@ -18,6 +18,10 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
   privato, anche se aggiunge più reazioni.
 - Le notifiche dei voti: ogni 5 voti ricevuti da un tuo post o commento.
 - Chi ha votato: premi sul numero dei voti di un post o di un commento.
+- Nella home, gli utenti in linea che segui si aggiornano da soli, senza ricaricare la pagina.
+- Si vede se un utente è in linea dal computer, dal telefono o dal tablet, o da entrambi: nella home
+  e nel suo profilo. Chi sceglie di apparire non in linea non mostra nemmeno questo.
+- Chi lascia il sito risulta non in linea dopo 2 minuti, non più dopo 5.
 
 ### English
 
@@ -27,6 +31,10 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
   message of yours, even if they add more than one.
 - Notifications of the votes: every 5 votes a post or a comment of yours receives.
 - Who voted: press the number of votes of a post or of a comment.
+- In the home page, the online users you follow update on their own, without reloading the page.
+- You see whether a user is online on a computer, on a phone or tablet, or on both: in the home page
+  and in their profile. Who chooses to appear offline does not show this either.
+- Who leaves the site appears offline after 2 minutes, no longer after 5.
 
 ## 1.3.0 - 2026-12-24
 

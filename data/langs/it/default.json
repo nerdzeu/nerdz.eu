@@ -200,6 +200,8 @@
     "ON" : "Il",
     "ONE_PER_LINE" : "Uno per riga",
     "ONLINE" : "In linea",
+    "ONLINE_DESKTOP" : "In linea dal computer",
+    "ONLINE_MOBILE" : "In linea dal telefono o dal tablet",
     "OPEN" : "Apri",
     "OPEN_ISSUE_ON_GITHUB" : "È un bug? Apri una issue su GitHub",
     "OPEN_PROJECT" : "Progetto aperto",
