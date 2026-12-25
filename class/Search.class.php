@@ -85,59 +85,78 @@ class Search
         return $this->byName($contains, $limit, true);
     }
 
-    public function topic($tag, $limit, $hpid = 0)
+    /**
+     * The posts of the users with the hashtag, that $viewer (0: a guest) can open: as
+     * Messages::canSeePost.
+     *
+     * @param string $blacklist the ids of the users in the blacklist of the viewer, or ''
+     */
+    private static function taggedProfilePosts(int $viewer, string $blacklist, bool $oneBoard): string
     {
-        $imp_blist = implode(',', $this->user->getBlacklist());
+        return 'SELECT p.hpid, p.from, p.to, p.closed, p.lang, p.news, p."time" AS posted, p.message, p.pid, false as "group"
+            FROM posts p INNER JOIN (select u_hpid FROM tagged_posts) AS pc ON pc.u_hpid = p.hpid
+            WHERE TRUE'
+            .($oneBoard ? ' AND p."to" = :board' : '')
+            .($blacklist !== '' ? ' AND p."from" NOT IN ('.$blacklist.') AND p."to" NOT IN ('.$blacklist.')' : '')
+            .($viewer === 0 ? ' AND p."to" NOT IN (SELECT counter FROM users WHERE private IS TRUE)' : '');
+    }
+
+    /** The same, for the posts of the projects: as Project::canSee. */
+    private static function taggedProjectPosts(int $viewer, string $blacklist, bool $oneBoard): string
+    {
+        return 'SELECT gp.hpid, gp.from, gp.to, gp.closed, gp.lang, gp.news, gp."time" AS posted, gp.message, gp.pid, true as "group"
+            FROM "groups_posts" gp INNER JOIN (select g_hpid FROM tagged_posts) AS pc ON pc.g_hpid = gp.hpid
+            WHERE TRUE'
+            .($oneBoard ? ' AND gp."to" = :board' : '')
+            .($blacklist !== '' ? ' AND gp."from" NOT IN ('.$blacklist.')' : '')
+            .' AND gp.to IN (SELECT g.counter FROM groups g WHERE '.(
+                $viewer === 0
+                ? 'g.visible IS TRUE AND g.private IS FALSE'
+                : 'g.visible IS TRUE OR g.counter IN (
+                    SELECT "to" FROM groups_members WHERE "from" = :viewer
+                    UNION ALL
+                    SELECT "to" FROM groups_owners WHERE "from" = :viewer)'
+            ).')';
+    }
+
+    /**
+     * The posts with the hashtag $tag, the newest first.
+     * Posts of the users and of the projects are in the same list but have separate ids: the
+     * last post of the previous page is $hpid with its kind, $project.
+     *
+     * @param int|string|false $board only the posts of this board (of a project when $project, else of a user)
+     */
+    public function topic($tag, $limit, $hpid = 0, bool $project = false, $board = false)
+    {
+        $viewer = $this->user->isLogged() ? (int) $_SESSION['id'] : 0;
+        $blacklist = implode(',', $this->user->getBlacklist());
+        $posts = [];
+        if (!$board || !$project) {
+            $posts[] = '('.self::taggedProfilePosts($viewer, $blacklist, (bool) $board).')';
+        }
+        if (!$board || $project) {
+            $posts[] = '('.self::taggedProjectPosts($viewer, $blacklist, (bool) $board).')';
+        }
 
         $query = 'with tagged_posts(u_hpid, g_hpid) as (
-            select u_hpid, g_hpid from posts_classification
-            where lower(tag) = lower(:tag)) ';
-
-        $query .= ' SELECT * FROM ( (SELECT p.hpid, p.from, p.to, p.closed, p.lang, p.news, EXTRACT(EPOCH FROM p."time") AS time, p.message, p.pid, false as "group"
-                    FROM posts p INNER JOIN (select u_hpid FROM tagged_posts) AS pc
-                    ON pc.u_hpid = p.hpid WHERE TRUE ';
-
-        if (!empty($imp_blist)) {
-            $query .= ' AND p."from" NOT IN ('.$imp_blist.') AND p."to" NOT IN ('.$imp_blist.') ';
-        }
-        // the posts these readers could not open (Messages::canSeePost, Project::canSee)
-        $viewer = $this->user->isLogged() ? (int) $_SESSION['id'] : 0;
-        if ($viewer === 0) {
-            $query .= ' AND p."to" NOT IN (SELECT counter FROM users WHERE private IS TRUE) ';
-        }
-
-        $query .= ') union (
-                   SELECT gp.hpid, gp.from, gp.to, gp.closed, gp.lang, gp.news, EXTRACT(EPOCH FROM gp."time") AS time, gp.message, gp.pid, true as "group"
-                    FROM "groups_posts" gp INNER JOIN (select g_hpid FROM tagged_posts) AS pc
-                    ON pc.g_hpid = gp.hpid ';
-
-        if (!empty($imp_blist)) {
-            $query .= ' WHERE gp."from" NOT IN ('.$imp_blist.')';
-        } else {
-            $query .= ' WHERE TRUE';
-        }
-
-        $query .= ' AND gp.to IN (SELECT g.counter FROM groups g WHERE '.(
-            $viewer === 0
-            ? 'g.visible IS TRUE AND g.private IS FALSE'
-            : 'g.visible IS TRUE OR g.counter IN (
-                SELECT "to" FROM groups_members WHERE "from" = :viewer
-                UNION ALL
-                SELECT "to" FROM groups_owners WHERE "from" = :viewer)'
-        ).') )) AS t ';
+            select distinct u_hpid, g_hpid from posts_classification
+            where lower(tag) = lower(:tag))
+            SELECT t.*, EXTRACT(EPOCH FROM t.posted) AS time FROM ('.implode(' UNION ALL ', $posts).') AS t ';
 
         if ($hpid) {
-            $query .= ' WHERE t.hpid < :hpid ';
+            $query .= ' WHERE (t.posted, t."group", t.hpid) < (
+                SELECT "time", '.($project ? 'TRUE' : 'FALSE').', hpid FROM "'.($project ? 'groups_' : '').'posts" WHERE hpid = :hpid) ';
         }
-        $query .= ' ORDER BY t.time DESC LIMIT '.$limit;
+        $query .= ' ORDER BY t.posted DESC, t."group" DESC, t.hpid DESC LIMIT '.$limit;
 
         if (!($result = Db::query(
             [
                 $query,
                 array_merge(
                     [':tag' => $tag],
-                    $viewer === 0 ? [] : [':viewer' => $viewer],
-                    $hpid ? [':hpid' => $hpid] : []
+                    $viewer === 0 || ($board && !$project) ? [] : [':viewer' => $viewer],
+                    $hpid ? [':hpid' => $hpid] : [],
+                    $board ? [':board' => $board] : []
                 ),
             ],
             Db::FETCH_STMT

@@ -857,20 +857,20 @@ class User
             return Utils::$REGISTER_DB_MESSAGE;
         }
 
-        // defollow to remove from members, if member
+        // who unfollows a project leaves it
         if ($prj) {
-            $project = new Project($id);
-            if (in_array($_SESSION['id'], $project->getMembers())) {
-                return Db::query(
+            $left = Db::query(
+                [
+                    'DELETE FROM "groups_members" WHERE "to" = :id AND "from" = :me',
                     [
-                        'DELETE FROM "groups_members" WHERE "to" = :id AND "from" = :me',
-                        [
-                            ':id' => $id,
-                            ':me' => $_SESSION['id'],
-                        ],
+                        ':id' => $id,
+                        ':me' => $_SESSION['id'],
                     ],
-                    Db::FETCH_ERRSTR
-                );
+                ],
+                Db::FETCH_ERRSTR
+            );
+            if ($left !== Db::NO_ERRSTR) {
+                return $left;
             }
         }
 

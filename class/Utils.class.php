@@ -65,6 +65,27 @@ class Utils
     }
 
     /**
+     * Whether $url is an address to show in a profile: as isValidURL, but with letters outside
+     * ASCII too, as the API accepts (nerdz-api IsValidURL). Not for the addresses the server opens.
+     */
+    public static function isValidLink(string $url): bool
+    {
+        $ascii = preg_replace('/[^\x00-\x7f]/u', 'x', $url);
+
+        return $ascii !== null && static::isValidURL($ascii);
+    }
+
+    /**
+     * Whether $zone is a time zone of the users: also the other names of a zone (US/Pacific),
+     * that the API accepts and DateTimeZone::listIdentifiers() doesn't list.
+     */
+    public static function isValidTimezone(string $zone): bool
+    {
+        return in_array($zone, \DateTimeZone::listIdentifiers(\DateTimeZone::ALL_WITH_BC), true)
+            && ($zone === 'UTC' || preg_match('#^(?!(?:Etc|SystemV)/)[A-Z][A-Za-z_]+/#', $zone) === 1);
+    }
+
+    /**
      * Schemes that run code or read local data where a browser opens them. The consent page
      * links to the redirect URI (to deny), so a client registered with one of them could run
      * script on this site.

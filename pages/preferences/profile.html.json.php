@@ -60,15 +60,15 @@ if (!mb_check_encoding($userData['biography'], 'UTF-8')) {
 $closed = isset($_POST['closed']);
 $flag = true;
 
-if (!empty($userData['website']) && !Utils::isValidURL($userData['website'])) {
+if (!empty($userData['website']) && !Utils::isValidLink($userData['website'])) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('WEBSITE').': '.$user->lang('INVALID_URL')));
 }
 
-if (!empty($userData['userscript']) && !Utils::isValidURL($userData['userscript'])) {
+if (!empty($userData['userscript']) && !Utils::isValidLink($userData['userscript'])) {
     die(NERDZ\Core\Utils::JSONResponse('error', 'Userscript: '.$user->lang('INVALID_URL')));
 }
 
-if (!empty($userData['github']) && !preg_match('#^https?://(www\.)?github\.com/[a-z0-9]+$#i', $userData['github'])) {
+if (!empty($userData['github']) && !preg_match('#^https?://(www\.)?github\.com/[a-z0-9-]+$#i', $userData['github'])) {
     die(NERDZ\Core\Utils::JSONResponse('error', 'GitHub: '.$user->lang('INVALID_URL')));
 }
 
@@ -94,7 +94,7 @@ if (!empty($userData['facebook']) &&
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': Facebook URL'));
 }
 
-if (!empty($userData['twitter']) && !preg_match('#^https?://twitter.com/([a-z0-9_]+)#i', $userData['twitter'])) {
+if (!empty($userData['twitter']) && !preg_match('#^https?://(www\.)?(twitter|x)\.com/([a-z0-9_]+)#i', $userData['twitter'])) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': Twitter URL'));
 }
 

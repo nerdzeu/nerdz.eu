@@ -31,6 +31,51 @@ final class UtilsTest extends TestCase
         $this->assertSame($valid, Utils::isValidURL($url));
     }
 
+    public static function links(): array
+    {
+        return [
+            'ASCII' => ['https://example.com/a?b=c', true],
+            'accents in the path' => ['https://it.wikipedia.org/wiki/Città', true],
+            'accents in the host' => ['https://città.example/', true],
+            'javascript:' => ['javascript:alert("è")', false],
+            'spaces' => ['https://example.com/a è', false],
+            'not UTF-8' => ["https://example.com/\xE0", false],
+            'empty' => ['', false],
+        ];
+    }
+
+    #[DataProvider('links')]
+    public function testIsValidLink(string $url, bool $valid): void
+    {
+        $this->assertSame($valid, Utils::isValidLink($url));
+    }
+
+    public function testIsValidURLRefusesWhatIsNotASCII(): void
+    {
+        // the server opens these addresses: no letters that an IDN conversion can turn into others
+        $this->assertFalse(Utils::isValidURL('https://città.example/'));
+    }
+
+    public static function timezones(): array
+    {
+        return [
+            'listed' => ['Europe/Rome', true],
+            'three parts' => ['America/Argentina/Buenos_Aires', true],
+            'UTC' => ['UTC', true],
+            'another name of a zone, chosen in the app' => ['US/Pacific', true],
+            'Etc' => ['Etc/GMT+5', false],
+            'abbreviation' => ['EST', false],
+            'unknown' => ['Europe/Nowhere', false],
+            'empty' => ['', false],
+        ];
+    }
+
+    #[DataProvider('timezones')]
+    public function testIsValidTimezone(string $zone, bool $valid): void
+    {
+        $this->assertSame($valid, Utils::isValidTimezone($zone));
+    }
+
     public static function redirectURIs(): array
     {
         return [

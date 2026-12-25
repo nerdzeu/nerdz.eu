@@ -1517,15 +1517,16 @@ N.html.search = function()
     };
 
     /**
-     * @Parameters: num, q, hpid
+     * @Parameters: num, q, hpid, done, type
      * q:query string
      * num: number of posts
      * hpid: hidden post id
+     * type: profile or project, the kind of the post hpid (the list can have both)
      * returns n <= num posts matching q with id < hpid
      */
-    this.globalPostsBeforeHpid = function(num, q, hpid, done)
+    this.globalPostsBeforeHpid = function(num, q, hpid, done, type)
     {
-        this.post('posts.html.php',{q: q, hpid: hpid, limit: num},function(d) {
+        this.post('posts.html.php',{q: q, hpid: hpid, limit: num, type: type},function(d) {
                 done(d);
         });
     };
@@ -1544,15 +1545,16 @@ N.html.search = function()
     };
 
     /**
-     * @Parameters: num, q, hpid
+     * @Parameters: num, q, hpid, done, type
      * q:query string
      * num: number of posts
      * hpid: hidden post id
+     * type: profile or project, the kind of the post hpid (the list can have both)
      * returns n <= num posts matching q with id < hpid
      */
-    this.globalProfilePostsBeforeHpid = function(num, q, hpid, done)
+    this.globalProfilePostsBeforeHpid = function(num, q, hpid, done, type)
     {
-        this.post('posts.html.php?action=profile',{q: q, hpid: hpid, limit: num},function(d) {
+        this.post('posts.html.php?action=profile',{q: q, hpid: hpid, limit: num, type: type},function(d) {
                 done(d);
         });
     };
@@ -1571,15 +1573,16 @@ N.html.search = function()
     };
 
     /**
-     * @Parameters: num, q, hpid
+     * @Parameters: num, q, hpid, done, type
      * q:query string
      * num: number of posts
      * hpid: hidden post id
+     * type: profile or project, the kind of the post hpid (the list can have both)
      * returns n <= num posts matching q with id < hpid
      */
-    this.globalProjectPostsBeforeHpid = function(num, q, hpid, done)
+    this.globalProjectPostsBeforeHpid = function(num, q, hpid, done, type)
     {
-        this.post('posts.html.php?action=project', {q: q, hpid: hpid, limit: num},function(d) {
+        this.post('posts.html.php?action=project', {q: q, hpid: hpid, limit: num, type: type},function(d) {
             done(d);
         });
     };

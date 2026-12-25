@@ -205,7 +205,7 @@ if (isset($userData['surname'][60])) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('SURNAME_LONG')));
 }
 
-if (!in_array($userData['timezone'], DateTimeZone::listIdentifiers())) {
+if (!NERDZ\Core\Utils::isValidTimezone($userData['timezone'])) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': Time zone'));
 }
 
