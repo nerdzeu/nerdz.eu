@@ -17,6 +17,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 use NERDZ\Core\Db;
+use NERDZ\Core\Pager;
 
 /**
  * Provided by the script that includes this file.
@@ -24,7 +25,10 @@ use NERDZ\Core\Db;
  * @var \NERDZ\Core\User $user
  */
 
-if (!($stmt = Db::query('SELECT counter, username, motivation ,EXTRACT(EPOCH FROM "time") AS time FROM "deleted_users" ORDER BY "time" DESC', Db::FETCH_STMT))) {
+$count = Db::query('SELECT COUNT(*) AS cc FROM "deleted_users"', Db::FETCH_OBJ);
+$pager = new Pager($count ? (int) $count->cc : 0, 50);
+
+if (!($stmt = Db::query('SELECT counter, username, motivation ,EXTRACT(EPOCH FROM "time") AS time FROM "deleted_users" ORDER BY "time" DESC, counter DESC'.$pager->sql(), Db::FETCH_STMT))) {
     echo $user->lang('ERROR');
 } else {
     $i = 0;
@@ -38,6 +42,6 @@ if (!($stmt = Db::query('SELECT counter, username, motivation ,EXTRACT(EPOCH FRO
         ++$i;
     }
 
-    $user->getTPL()->assign('list_a', $ret);
+    $user->getTPL()->assign(['list_a' => $ret] + $pager->vals());
     $user->getTPL()->draw('base/deleted');
 }

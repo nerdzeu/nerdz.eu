@@ -22,6 +22,10 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 - Si vede se un utente è in linea dal computer, dal telefono o dal tablet, o da entrambi: nella home
   e nel suo profilo. Chi sceglie di apparire non in linea non mostra nemmeno questo.
 - Chi lascia il sito risulta non in linea dopo 2 minuti, non più dopo 5.
+- La lista degli utenti: solo quelli in linea o quelli che segui, in ordine di nome, di ultima visita
+  o di registrazione, e la ricerca per nome.
+- Gli utenti cancellati e quelli bannati sono divisi in pagine. I segnalibri dei progetti cambiano
+  pagina senza passare a quelli dei profili, e la ricerca nei segnalibri cerca nel testo dei post.
 
 ### English
 
@@ -35,6 +39,10 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 - You see whether a user is online on a computer, on a phone or tablet, or on both: in the home page
   and in their profile. Who chooses to appear offline does not show this either.
 - Who leaves the site appears offline after 2 minutes, no longer after 5.
+- The users list: only the ones online or the ones you follow, by name, by last visit or by
+  registration, and the search by name.
+- The deleted and the banned users are split into pages. The bookmarks of the projects change page
+  without going to the ones of the profiles, and the search in the bookmarks looks in the posts.
 
 ## 1.3.0 - 2026-12-24
 
