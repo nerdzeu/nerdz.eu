@@ -76,6 +76,8 @@ jobs:
         run: ${{ matrix.path }}/ci/check.sh site
         env:
           NERDZ_SRC: ${{ github.workspace }}
+          # the migrations: of the branch of nerdz-api with the same name, or master (ci/stack.sh)
+          NERDZ_BRANCH: ${{ github.head_ref || github.ref_name }}
           NERDZ_CI_DIR: ${{ runner.temp }}/nerdz-template-ci
           CHROME_PATH: /usr/bin/google-chrome
 
@@ -85,4 +87,5 @@ jobs:
         with:
           name: template-${{ matrix.template }}
           path: ${{ matrix.path }}/.ci-out/
+          include-hidden-files: true
           if-no-files-found: ignore
