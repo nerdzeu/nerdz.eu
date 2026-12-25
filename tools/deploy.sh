@@ -6,9 +6,10 @@
 #
 #   tools/deploy.sh            master, as GitHub has it
 #
-# 1. git pull --ff-only, and the templates (tpl/0, tpl/1) at the commits master pins.
-# 2. composer install --no-dev, in the php container, when composer.lock changed
-#    the production packages.
+# 1. When composer.lock changed the production packages: composer install --no-dev, in the php
+#    container, on a copy (tmp/vendor-next: a failure changes nothing of the site), and the new
+#    packages go in class/vendor before the code that needs them. The removed ones leave it last.
+# 2. master, fast-forward only, and the templates (tpl/0, tpl/1) at the commits it pins.
 # 3. A graceful php-fpm reload when data/ changed (APCu caches files of data/,
 #    such as trusted-hosts.json, for up to a day).
 # 4. The home page must answer 200, and data/error.log must not grow.
@@ -26,12 +27,75 @@ cd "$site"
 step() { printf '\n==> %s\n' "$*"; }
 compose() { (cd "$stack" && docker compose "$@"); }
 
+# The production packages of composer.lock (name and version) in a commit: dev packages
+# (the CI tools) are not installed here.
+packages() { git show "$1:composer.lock" | jq -c '[.packages[] | {name, version}]'; }
+
+next=tmp/vendor-next # composer.json, composer.lock and class/vendor of the commit to deploy
+
+# opcache looks at a changed file again after opcache.revalidate_freq (2 seconds)
+settle() { sleep 3; }
+
+# composer install --no-dev of $next/composer.json and .lock, in $next/class/vendor
+install_next() {
+    compose run -T --rm --no-deps --user "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer \
+        -w "/srv/http/nerdz.eu/$next" php composer install --no-dev --no-interaction < /dev/null
+}
+
+# class/vendor/composer and autoload.php as in $next. After the packages, when it adds them, and
+# before, when it removes them: the autoloader never names a file that is not there.
+use_autoloader() {
+    rsync -a "$next/class/vendor/composer" "$next/class/vendor/autoload.php" class/vendor/
+    settle
+}
+
+# add_packages BEFORE COMMIT: the packages of COMMIT in class/vendor, with the ones of BEFORE that it
+# removes, so that the code of both runs
+add_packages() {
+    step "composer install --no-dev (the production packages changed)"
+    rm -rf "$next"
+    mkdir -p "$next/class" class/vendor
+    # from a copy of the current ones composer downloads only what changed, and it keeps the name
+    # of the class of the autoloader: its old and new files work together while opcache has both
+    cp -a class/vendor "$next/class/"
+    jq -s '.[0].require as $old | .[1] | .require = $old + .require | del(."require-dev")' \
+        <(git show "$1:composer.json") <(git show "$2:composer.json") > "$next/composer.json"
+    jq -s '.[0].packages as $old | .[1] | [.packages[].name] as $names | ."packages-dev" = []
+        | .packages += [$old[] | select(.name | IN($names[]) | not)]' \
+        <(git show "$1:composer.lock") <(git show "$2:composer.lock") > "$next/composer.lock"
+    if ! install_next; then
+        # a removed package can need an old version of another one
+        echo "WARNING: the old and the new packages can't be installed together: only the new ones, the site can fail for some seconds"
+        only_packages_of "$2"
+    fi
+    rsync -a --exclude=/composer --exclude=/autoload.php "$next/class/vendor/" class/vendor/
+    use_autoloader
+}
+
+# only_packages_of COMMIT: in $next, exactly its packages
+only_packages_of() {
+    git show "$1:composer.json" > "$next/composer.json"
+    git show "$1:composer.lock" > "$next/composer.lock"
+    install_next
+}
+
 if [[ ${1:-} != --after ]]; then
     step "pull"
     [[ -z $(git status --porcelain --untracked-files=no) ]] || { git status --short; echo "the checkout has local changes: deploy refused"; exit 1; }
     [[ $(git rev-parse --abbrev-ref HEAD) == master ]] || { echo "the checkout is not on master: deploy refused"; exit 1; }
     before=$(git rev-parse HEAD)
-    git pull --ff-only -q
+    git fetch -q origin master
+    target=$(git rev-parse FETCH_HEAD)
+    git merge-base --is-ancestor "$before" "$target" || { echo "the checkout has commits that master does not have: deploy refused"; exit 1; }
+    # downloaded now, so that the templates change right after the code
+    for tpl in tpl/0 tpl/1; do
+        if [[ -e $tpl/.git ]]; then git -C "$tpl" fetch -q origin; fi
+    done
+    rm -rf "$next"
+    if [[ $(packages "$before") != "$(packages "$target")" ]]; then
+        add_packages "$before" "$target"
+    fi
+    git merge --ff-only -q "$target"
     # the new version of this script does the rest
     exec "$site/tools/deploy.sh" --after "$before"
 fi
@@ -48,13 +112,16 @@ changed=$(git diff --name-only "$before" "$after")
 # what was announced already: the CHANGELOG.md of before (none before the first version)
 git show "$before:CHANGELOG.md" > tmp/changelog.before.md 2>/dev/null || rm -f tmp/changelog.before.md
 
-# The production packages of composer.lock (name and version): dev packages
-# (the CI tools) are not installed here.
-packages() { git show "$1:composer.lock" | jq -c '[.packages[] | {name, version}]'; }
-if grep -qx composer.lock <<< "$changed" && [[ $(packages "$before") != "$(packages "$after")" ]]; then
-    step "composer install --no-dev (the production packages changed)"
-    compose run --rm --no-deps --user "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer \
-        -w /srv/http/nerdz.eu php composer install --no-dev --no-interaction
+if [[ $(packages "$before") != "$(packages "$after")" ]]; then
+    # not there when the version of this script that pulled did not add the packages first
+    [[ -d $next ]] || add_packages "$before" "$after"
+    step "only the packages of $(git log -1 --format=%h)"
+    only_packages_of "$after"
+    settle # the code of before is out of opcache
+    use_autoloader
+    rsync -a --delete --itemize-changes "$next/class/vendor/" class/vendor/ |
+        sed -n 's/^\*deleting *//p' | cut -d/ -f1,2 | sort -u
+    rm -rf "$next"
 fi
 
 if grep -q '^data/' <<< "$changed"; then
