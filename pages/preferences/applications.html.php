@@ -37,7 +37,7 @@ $vals = [];
 if (!($r = Db::query(
     [
         'SELECT
-        c.id, c.name, c.secret, c.redirect_uri, c.user_id, c.description, c.scope
+        c.id, c.name, c.redirect_uri, c.user_id, c.description, c.scope
         FROM oauth2_clients c
         WHERE c.user_id = :id',
         [
@@ -51,7 +51,6 @@ if (!($r = Db::query(
     $i = 0;
     while (($o = $r->fetch(PDO::FETCH_OBJ))) {
         $vals['myapplications_a'][$i]['name_n'] = $o->name;
-        $vals['myapplications_a'][$i]['secret_n'] = $o->secret;
         $vals['myapplications_a'][$i]['redirecturi_n'] = htmlspecialchars($o->redirect_uri, ENT_QUOTES, 'UTF-8');
         $vals['myapplications_a'][$i]['id_n'] = $o->id;
         $vals['myapplications_a'][$i]['description_n'] = $o->description;

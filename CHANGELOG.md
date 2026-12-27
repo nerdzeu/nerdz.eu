@@ -10,6 +10,18 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+### Italiano
+
+- Sicurezza: il segreto di un'applicazione si vede solo quando viene creato, e nel database ne resta
+  solo l'hash. Le applicazioni continuano a usare quello che hanno; chi l'ha perso ne crea uno nuovo
+  dalle preferenze.
+
+### English
+
+- Security: the secret of an application is shown only when it is made, and the database keeps only
+  its hash. The applications keep using the one they have; who lost it makes a new one in the
+  preferences.
+
 ## 1.5.0 - 2026-12-27
 
 ### Italiano
