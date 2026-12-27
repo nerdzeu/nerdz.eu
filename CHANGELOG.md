@@ -10,6 +10,18 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+### Italiano
+
+- I nuovi post compaiono da soli anche nei profili e nei progetti, come nella home.
+- Un post o un commento modificato si aggiorna da solo, e uno eliminato sparisce, senza ricaricare
+  la pagina.
+
+### English
+
+- The new posts appear by themselves on the profiles and the projects too, as in the home.
+- A post or a comment that is edited updates by itself, and a deleted one goes away, without loading
+  the page again.
+
 ## 1.5.0 - 2026-12-27
 
 ### Italiano

@@ -1927,12 +1927,15 @@ N.presence = new (function() {
 
 
 /*
- * The new posts of the home, and the new comments below the posts that have them open, live. The
- * API's stream says that there is something new (nerdz.feed), and the page asks the website for it.
+ * The new posts of the home, of the profiles and of the projects, and the new comments below the
+ * posts that have them open, live; and the ones that are edited, or deleted. The API's stream says
+ * what happened (nerdz.feed), and the page asks the website for it.
  *
  * The posts are the div[data-hpid] of #postlist, with data-type (profile or project); the comments
  * are the div[data-hcid] of the div[id^="commentlist"] of the post, followed by the block with
- * form.frmcomment. The home of the template says how to load its first page: N.feed.home (load, done).
+ * form.frmcomment. The template says how to load the first page of a list: N.feed.home (load, done),
+ * for the home and for the boards, the ones with data-location profile or project in #postlist (and
+ * data-id). A post has its author and date in .nerdz_from, and its text in .nerdz_message or .news.
  *
  * The new posts are shown at once to who is at the top of the page. To who reads further down, or
  * writes, a button .feed-new above #postlist says that they are there: how it looks is up to the
@@ -1966,7 +1969,20 @@ N.feed = new (function() {
         return $('#postlist').length > 0;
     };
 
-    /* The home */
+    var kindOf = { profile: 'user', project: 'project' },
+        // the posts of the event on the page: one, unless the page shows it twice
+        $postsOf = function (event) {
+            return $('#postlist').find ('div[data-hpid][data-type]').filter (function() {
+                return kindOf[$(this).attr ('data-type')] === event.kind && Number ($(this).attr ('data-hpid')) === event.hpid;
+            });
+        },
+        // whether the event is about the list on screen: the home has every board
+        listed = function (event) {
+            var $list = $('#postlist'), kind = kindOf[$list.attr ('data-location')];
+            return !kind || (kind === event.kind && Number ($list.attr ('data-id')) === event.board);
+        };
+
+    /* The home, and the boards */
 
     // load (function (html) {}) asks for the first page of the posts on screen, done() is called after
     // new ones are added. The template calls it when it has shown them, and with null when it is
@@ -1992,6 +2008,28 @@ N.feed = new (function() {
         writing = function() {
             var focused = document.activeElement;
             return !!focused && /^(TEXTAREA|INPUT|SELECT)$/.test (focused.tagName) && $.contains ($('#postlist')[0], focused);
+        },
+        // the posts of the list that are not in $page, its first page, among the ones that are:
+        // they were deleted
+        dropMissing = function ($page) {
+            var inPage = {}, $list = $posts(), first = -1, last = -1;
+            $page.each (function() { inPage[idOf (this)] = true; });
+            $list.each (function (i) {
+                if (inPage[idOf (this)]) {
+                    first = first === -1 ? i : first;
+                    last = i;
+                }
+            });
+            $list.each (function (i) {
+                if (i > first && i < last && !inPage[idOf (this)])
+                    drop ($(this));
+            });
+        },
+        // a post that is no longer there. Not from under who writes a comment to it, or edits it.
+        drop = function ($post) {
+            var written = $post.find ('textarea').filter (function() { return $.trim ($(this).val()) !== ''; }).length > 0;
+            if (!written && !$.contains ($post[0], document.activeElement))
+                $post.remove();
         },
         button = function() {
             var $button = $('.feed-new'), n = $waiting ? newOf ($waiting).length : 0;
@@ -2043,6 +2081,7 @@ N.feed = new (function() {
                 checking = 0;
                 if (asked === generation) {
                     var $page = $($.parseHTML (html || '', document, true)).filter ('div[data-hpid]');
+                    dropMissing ($page);
                     $waiting = newOf ($page).length ? $page : null;
                     if ($waiting && $(window).scrollTop() <= 8 && !writing())
                         show();
@@ -2062,6 +2101,42 @@ N.feed = new (function() {
         $('html, body').animate ({ scrollTop: 0 }, 200);
     });
 
+    // the post was edited: its new text, and date. Its comments stay as they are.
+    var edited = function (event) {
+            $postsOf (event).each (function() {
+                var $post = $(this), api = N.html[$post.attr ('data-type')];
+                api.getPost ({ hpid: event.hpid }, function (html) {
+                    var $new = $($.parseHTML (html || '', document, true)), some = false;
+                    // the user is changing or deleting it
+                    if ($post.find ('.edit-form, .delete-confirm').not ('div[id^="commentlist"] *').length)
+                        return;
+                    $.each (['.nerdz_from', '.nerdz_message, .news'], function (i, part) {
+                        var own = function ($in) { return $in.find (part).not ('div[id^="commentlist"] *, .matched-comments *').first(); },
+                            $part = own ($new);
+                        if ($part.length) {
+                            own ($post).replaceWith ($part);
+                            some = true;
+                        }
+                    });
+                    if (some && done)
+                        done();
+                });
+            });
+        },
+        deleted = function (event) {
+            // on the page of the post it stays: there is nothing else
+            if (load)
+                $postsOf (event).each (function() { drop ($(this)); });
+            if ($waiting) {
+                $waiting = $waiting.filter (function() {
+                    return kindOf[$(this).attr ('data-type')] !== event.kind || Number ($(this).attr ('data-hpid')) !== event.hpid;
+                });
+                if (!$waiting.length)
+                    $waiting = null;
+                button();
+            }
+        };
+
     /* The comments */
 
     // the lists of comments on the page, with their form
@@ -2080,11 +2155,20 @@ N.feed = new (function() {
     // are replaced: the next comment of their author is appended to them. Then calls then().
     this.comments = function ($list, then) {
         var $post = $postOf ($list), hpid = $post.data ('hpid'), api = N.html[$post.attr ('data-type')],
-            $shown = $list.children ('div[data-hcid]'),
+            $shown = $list.children ('div[data-hcid]'), after = $shown.length > 1 ? Number ($shown.eq (-2).attr ('data-hcid')) : 0,
             add = function (html) {
                 var $all = $($.parseHTML (html || '', document, true)),
                     total = parseInt ($all.filter ('.commentcount').text(), 10),
-                    $form = $list.find ('form.frmcomment').first().parent();
+                    $form = $list.find ('form.frmcomment').first().parent(), sent = {};
+                // no comments at all: the answer is empty
+                if (isNaN (total) && !$list.children ('div[data-hcid]').length)
+                    total = 0;
+                $all.filter ('div[data-hcid]').each (function() { sent[$(this).attr ('data-hcid')] = true; });
+                // it has every comment after that one: the others were deleted
+                if (after && !$.isEmptyObject (sent))
+                    $list.children ('div[data-hcid]').filter (function() {
+                        return Number ($(this).attr ('data-hcid')) > after && !sent[$(this).attr ('data-hcid')] && !busy (this);
+                    }).remove();
                 $all.filter ('div[data-hcid]').each (function() {
                     var hcid = $(this).attr ('data-hcid'),
                         $old = $list.children ('div[data-hcid]').filter (function() { return $(this).attr ('data-hcid') === hcid; });
@@ -2102,14 +2186,42 @@ N.feed = new (function() {
             };
         if (!api || !hpid)
             return;
-        if ($shown.length > 1)
-            api.getCommentsAfterHcid ({ hpid: hpid, hcid: $shown.eq (-2).data ('hcid') }, add);
+        if (after)
+            api.getCommentsAfterHcid ({ hpid: hpid, hcid: after }, add);
         else
             api.getComments ({ hpid: hpid, start: 0, num: 10, forceNoForm: true }, add);
     };
 
-    // tells the API the posts whose comments are open, when they change
-    var kindOf = { profile: 'user', project: 'project' },
+    var $listsOf = function (event) {
+            return $lists().filter (function() { return $postsOf (event).is ($postOf ($(this))); });
+        },
+        // a comment is new, or changed: the last ones are asked for together, an older one alone
+        commented = function (event) {
+            $listsOf (event).each (function() {
+                var $list = $(this), $shown = $list.children ('div[data-hcid]'),
+                    $old = $shown.slice (0, -2).filter (function() { return Number ($(this).attr ('data-hcid')) === event.hcid; });
+                if (!$old.length) {
+                    soon (event.kind + event.hpid, function() { self.comments ($list); });
+                    return;
+                }
+                N.html[$postOf ($list).attr ('data-type')].getComment ({ hcid: event.hcid }, function (html) {
+                    var $new = $($.parseHTML (html || '', document, true)).filter ('div[data-hcid]');
+                    if ($new.length && !busy ($old[0]))
+                        $old.replaceWith ($new);
+                });
+            });
+        },
+        uncommented = function (event) {
+            $listsOf (event).each (function() {
+                var $list = $(this);
+                $list.children ('div[data-hcid]').filter (function() {
+                    return Number ($(this).attr ('data-hcid')) === event.hcid && !$.contains (this, document.activeElement);
+                }).remove();
+                // how many are left
+                soon (event.kind + event.hpid, function() { self.comments ($list); });
+            });
+        },
+        // tells the API the posts whose comments are open, when they change
         watch = function() {
             var posts = !visible() ? [] : $lists().map (function() {
                     var $post = $postOf ($(this));
@@ -2140,15 +2252,16 @@ N.feed = new (function() {
             missed = true;
             return;
         }
-        if (event.what === 'post')
+        if (event.what === 'post' && listed (event))
             soon ('posts', check);
+        else if (event.what === 'post_edit')
+            edited (event);
+        else if (event.what === 'post_delete')
+            deleted (event);
         else if (event.what === 'comment')
-            soon (event.kind + event.hpid, function() {
-                $lists().filter (function() {
-                    var $post = $postOf ($(this));
-                    return kindOf[$post.attr ('data-type')] === event.kind && Number ($post.attr ('data-hpid')) === event.hpid;
-                }).each (function() { self.comments ($(this)); });
-            });
+            commented (event);
+        else if (event.what === 'comment_delete')
+            uncommented (event);
     };
 
     this.connected = function (sender) {
