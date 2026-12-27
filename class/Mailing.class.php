@@ -96,7 +96,7 @@ final class Mailing
             'SELECT m.id, m.subject_en, m."time",
                 count(d.id) FILTER (WHERE d.status = \'sent\') AS sent,
                 count(d.id) FILTER (WHERE d.status = \'failed\') AS failed,
-                count(d.bounce) AS bounced,
+                count(d.bounce) FILTER (WHERE d.status = \'sent\') AS bounced,
                 count(d.id) FILTER (WHERE d.status = \'sending\') AS sending
             FROM mailings m LEFT JOIN mailing_deliveries d ON d.mailing = m.id
             GROUP BY m.id ORDER BY m.id DESC',
@@ -174,6 +174,7 @@ final class Mailing
                 VALUES (:mailing, :user, :email, :token)
                 ON CONFLICT (mailing, "user") DO UPDATE
                     SET email = EXCLUDED.email, token = EXCLUDED.token, status = \'sending\', error = NULL,
+                        bounce = NULL, bounced_at = NULL,
                         "time" = timezone(\'utc\'::text, now())
                     WHERE mailing_deliveries.status = \'failed\'
                 RETURNING id',
@@ -246,11 +247,14 @@ final class Mailing
         return $row ? (int) $row->n : null;
     }
 
-    /** How many emails of the mailing bounced, or were reported as spam. */
+    /**
+     * How many emails of the mailing bounced, or were reported as spam. Not the addresses that failed
+     * and were marked by hand as bounced, for no mailing to go to them: nothing was sent.
+     */
     public static function bounced(int $mailing): int
     {
         $row = Db::query(
-            ['SELECT count(bounce) AS n FROM mailing_deliveries WHERE mailing = :mailing', [':mailing' => $mailing]],
+            ['SELECT count(bounce) AS n FROM mailing_deliveries WHERE mailing = :mailing AND status = \'sent\'', [':mailing' => $mailing]],
             Db::FETCH_OBJ
         );
 
