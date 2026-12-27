@@ -26,8 +26,8 @@ require_once __DIR__.'/Autoload.class.php';
 
 /**
  * The announcements emailed to every user (tools/mailing.php), in the tables of migration 011
- * of the API: mailings, mailing_deliveries (one row for each user a mailing went to) and
- * mailing_optouts (the users who unsubscribed).
+ * of the API: mailings, mailing_deliveries (one row for each user a mailing went to; its bounce
+ * in the columns of migration 018) and mailing_optouts (the users who unsubscribed).
  *
  * A mailing has a subject and a Markdown body in Italian and in English: a user whose language
  * is Italian gets the Italian one, any other the English one. Each email carries its own
@@ -96,6 +96,7 @@ final class Mailing
             'SELECT m.id, m.subject_en, m."time",
                 count(d.id) FILTER (WHERE d.status = \'sent\') AS sent,
                 count(d.id) FILTER (WHERE d.status = \'failed\') AS failed,
+                count(d.bounce) FILTER (WHERE d.status = \'sent\') AS bounced,
                 count(d.id) FILTER (WHERE d.status = \'sending\') AS sending
             FROM mailings m LEFT JOIN mailing_deliveries d ON d.mailing = m.id
             GROUP BY m.id ORDER BY m.id DESC',
@@ -107,7 +108,7 @@ final class Mailing
     /**
      * The users the mailing has still to go to, the most recently seen first (users.last): not
      * banned, not unsubscribed, and that it didn't reach yet (with $retryFailed, those it
-     * failed to reach too). One account for each address (its most recently seen): the emails
+     * failed to reach too). Never an address that bounced, in any mailing. One account for each address (its most recently seen): the emails
      * are compared in lower case.
      *
      * @param string|null $activeSince only the users seen since this date (YYYY-MM-DD)
@@ -144,6 +145,10 @@ final class Mailing
                     WHERE d.mailing = :mailing AND lower(d.email) = lower(u.email)
                     AND (d.status <> \'failed\' OR NOT :retry::boolean)
                 )
+                AND NOT EXISTS (
+                    SELECT 1 FROM mailing_deliveries b
+                    WHERE b.bounce IS NOT NULL AND lower(b.email) = lower(u.email)
+                )
                 ORDER BY u.last DESC, u.counter
                 '.$limitSql,
                 $params,
@@ -169,6 +174,7 @@ final class Mailing
                 VALUES (:mailing, :user, :email, :token)
                 ON CONFLICT (mailing, "user") DO UPDATE
                     SET email = EXCLUDED.email, token = EXCLUDED.token, status = \'sending\', error = NULL,
+                        bounce = NULL, bounced_at = NULL,
                         "time" = timezone(\'utc\'::text, now())
                     WHERE mailing_deliveries.status = \'failed\'
                 RETURNING id',
@@ -198,6 +204,61 @@ final class Mailing
                 [':id' => $delivery, ':error' => mb_substr($error, 0, 1000)],
             ]
         );
+    }
+
+    /**
+     * Writes the suppression list of SES (Mailer::suppressed) on the deliveries: each address on
+     * the last email that went to it before SES suppressed it. The addresses no mailing went to
+     * are left out, and running it again changes nothing.
+     *
+     * @param list<array{email: string, reason: string, time: string}> $suppressed
+     *
+     * @return int|null how many deliveries were not known to have bounced, null when the query failed
+     */
+    public static function recordBounces(array $suppressed): ?int
+    {
+        // the addresses are stored escaped for HTML
+        $rows = array_map(static fn (array $s): array => [
+            'email' => htmlspecialchars($s['email'], ENT_QUOTES, 'UTF-8'),
+            'reason' => $s['reason'],
+            'time' => $s['time'],
+        ], $suppressed);
+        // a minute more: the clocks of SES and of the database are not the same
+        $row = Db::query(
+            [
+                'WITH last AS (
+                    SELECT DISTINCT ON (lower(d.email)) d.id, s.reason, s."time"
+                    FROM mailing_deliveries d
+                    JOIN json_to_recordset(:suppressed::json) AS s(email text, reason text, "time" timestamp)
+                        ON lower(s.email) = lower(d.email)
+                    WHERE d.status <> \'failed\' AND d."time" <= s."time" + INTERVAL \'1 minute\'
+                    ORDER BY lower(d.email), d."time" DESC, d.id DESC
+                ), recorded AS (
+                    UPDATE mailing_deliveries d SET bounce = last.reason, bounced_at = last."time"
+                    FROM last WHERE d.id = last.id AND d.bounce IS NULL
+                    RETURNING d.id
+                )
+                SELECT count(*) AS n FROM recorded',
+                [':suppressed' => json_encode($rows, JSON_THROW_ON_ERROR)],
+            ],
+            Db::FETCH_OBJ
+        );
+
+        return $row ? (int) $row->n : null;
+    }
+
+    /**
+     * How many emails of the mailing bounced, or were reported as spam. Not the addresses that failed
+     * and were marked by hand as bounced, for no mailing to go to them: nothing was sent.
+     */
+    public static function bounced(int $mailing): int
+    {
+        $row = Db::query(
+            ['SELECT count(bounce) AS n FROM mailing_deliveries WHERE mailing = :mailing AND status = \'sent\'', [':mailing' => $mailing]],
+            Db::FETCH_OBJ
+        );
+
+        return $row ? (int) $row->n : 0;
     }
 
     /**
