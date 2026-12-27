@@ -10,6 +10,8 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+## 1.7.0 - 2026-12-27
+
 ### Italiano
 
 - Chi segnala un bug in NERDZilla e sceglie di aprire una issue la scrive col proprio account GitHub:
