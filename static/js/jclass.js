@@ -1710,6 +1710,7 @@ $(document).ready(function() {
     // (nerdz.mobile or nerdz.desktop), and says who is online among the followed users
     // (nerdz.presence) to the pages that show them (N.presence). The online ping runs once,
     // for what only the website knows (appear offline, IP, browser), then only while polling.
+    // In the pages with posts it says when there are new ones, and new comments (nerdz.feed, N.feed).
 
     // sets the user online: every 60 seconds while polling
     var updateOnlineStatus = function() {
@@ -1790,6 +1791,8 @@ $(document).ready(function() {
                 var ws, opened = false, protocols = [ 'nerdz', 'nerdz.online', 'nerdz.' + N.device, 'nerdz.read' ];
                 if (N.presence.shown())
                     protocols.push ('nerdz.presence');
+                if (N.feed.shown())
+                    protocols.push ('nerdz.feed');
                 try {
                     // nerdz.online: keep the user online; nerdz.read: the read events too
                     ws = new WebSocket (d.message.url, protocols.concat ('access_token.' + d.message.token));
@@ -1802,6 +1805,8 @@ $(document).ready(function() {
                     opened = true;
                     liveRetry = 0;
                     stopPolling();
+                    if (N.feed.shown())
+                        N.feed.connected (function (message) { ws.send (JSON.stringify (message)); });
                     // what arrived while connecting
                     refreshAll();
                 };
@@ -1818,6 +1823,10 @@ $(document).ready(function() {
                         N.presence.update (data.online);
                         return;
                     }
+                    if (data.type === 'feed') {
+                        N.feed.event (data);
+                        return;
+                    }
                     // a new notification or PM, or one read elsewhere ({type: 'read', what: 'notification' | 'pm'})
                     refreshSoon (data.type === 'pm' || (data.type === 'read' && data.what === 'pm') ? 'pm' : 'notification');
                 };
@@ -1825,6 +1834,7 @@ $(document).ready(function() {
                     if (live !== ws)
                         return;
                     live = null;
+                    N.feed.disconnected();
                     startPolling();
                     if (opened)
                         refreshAll(); // events in between are lost
@@ -1837,8 +1847,10 @@ $(document).ready(function() {
     connectLive();
     // the stream says only what is new: what was read elsewhere shows when the page is shown again
     setInterval (function() {
-        if (live)
+        if (live) {
             refreshAll();
+            N.feed.refresh();
+        }
     }, 120000);
     $(document).on ('visibilitychange.nerdz', function() {
         if (document.visibilityState !== 'visible')
@@ -1911,6 +1923,261 @@ N.presence = new (function() {
                 sort ($list);
         });
     };
+})();
+
+
+/*
+ * The new posts of the home, and the new comments below the posts that have them open, live. The
+ * API's stream says that there is something new (nerdz.feed), and the page asks the website for it.
+ *
+ * The posts are the div[data-hpid] of #postlist, with data-type (profile or project); the comments
+ * are the div[data-hcid] of the div[id^="commentlist"] of the post, followed by the block with
+ * form.frmcomment. The home of the template says how to load its first page: N.feed.home (load, done).
+ *
+ * The new posts are shown at once to who is at the top of the page. To who reads further down, or
+ * writes, a button .feed-new above #postlist says that they are there: how it looks is up to the
+ * template. While the page is hidden nothing is asked: it catches up when it is shown.
+ */
+N.feed = new (function() {
+    var self = this, send = null, wasConnected = false, watched = '', watchTimer = null, timers = {},
+        missed = false, // something new may have come while the page was hidden
+        load = null, done = null, generation = 0, checking = 0, again = false, $waiting = null;
+
+    var visible = function() {
+            return document.visibilityState !== 'hidden';
+        },
+        $posts = function() {
+            return $('#postlist').children ('div[data-hpid]');
+        },
+        idOf = function (post) {
+            return $(post).attr ('data-type') + $(post).attr ('data-hpid');
+        },
+        // several events at once are one request
+        soon = function (key, f) {
+            if (!timers[key])
+                timers[key] = setTimeout (function() {
+                    timers[key] = null;
+                    f();
+                }, 300);
+        };
+
+    // whether the page has posts
+    this.shown = function() {
+        return $('#postlist').length > 0;
+    };
+
+    /* The home */
+
+    // load (function (html) {}) asks for the first page of the posts on screen, done() is called after
+    // new ones are added. The template calls it when it has shown them, and with null when it is
+    // about to show others.
+    this.home = function (loadPosts, added) {
+        generation++;
+        load = loadPosts;
+        done = added;
+        $waiting = null;
+        button();
+    };
+
+    // the posts of $page that are not in the list, and are newer than one that is: the ones
+    // after them were not loaded yet. All of them, when it has nothing in common with the list.
+    var newOf = function ($page) {
+            var known = {}, last = -1;
+            $posts().each (function() { known[idOf (this)] = true; });
+            $page.each (function (i) { if (known[idOf (this)]) last = i; });
+            return $page.filter (function (i) {
+                return !known[idOf (this)] && (last === -1 || i < last);
+            });
+        },
+        writing = function() {
+            var focused = document.activeElement;
+            return !!focused && /^(TEXTAREA|INPUT|SELECT)$/.test (focused.tagName) && $.contains ($('#postlist')[0], focused);
+        },
+        button = function() {
+            var $button = $('.feed-new'), n = $waiting ? newOf ($waiting).length : 0;
+            if (!n) {
+                $button.remove();
+                return;
+            }
+            if (!$button.length)
+                $button = $('<div class="feed-new" role="status"><button type="button"></button></div>').insertBefore ('#postlist');
+            // with a whole page of them, there may be more
+            $button.children().text (N.media.lang ('NEW_POSTS', 'New posts') + (n < $waiting.length ? ' (' + n + ')' : ''));
+        },
+        show = function() {
+            var $page = $waiting, $list = $('#postlist'), $new = newOf ($page);
+            $waiting = null;
+            button();
+            if (!$new.length)
+                return;
+            if ($new.length === $page.length)
+                // others may be missing in between: the list starts again
+                $list.empty().append ($page);
+            else {
+                // each one before the post that follows it, from the last
+                var $next = null;
+                $($page.get().reverse()).each (function() {
+                    var id = idOf (this), $same = $posts().filter (function() { return idOf (this) === id; });
+                    if ($same.length)
+                        $next = $same.first();
+                    else if ($next) {
+                        $next.before (this);
+                        $next = $posts().filter (function() { return idOf (this) === id; }).first();
+                    }
+                });
+            }
+            if (done)
+                done();
+        },
+        check = function() {
+            if (!load)
+                return;
+            // a request that failed says nothing: after a while it is given up
+            if (Date.now() - checking < 30000) {
+                again = true;
+                return;
+            }
+            var asked = generation;
+            checking = Date.now();
+            load (function (html) {
+                checking = 0;
+                if (asked === generation) {
+                    var $page = $($.parseHTML (html || '', document, true)).filter ('div[data-hpid]');
+                    $waiting = newOf ($page).length ? $page : null;
+                    if ($waiting && $(window).scrollTop() <= 8 && !writing())
+                        show();
+                    else
+                        button();
+                }
+                if (again) {
+                    again = false;
+                    check();
+                }
+            });
+        };
+
+    $(document).on ('click', '.feed-new button', function() {
+        if ($waiting)
+            show();
+        $('html, body').animate ({ scrollTop: 0 }, 200);
+    });
+
+    /* The comments */
+
+    // the lists of comments on the page, with their form
+    var $lists = function() {
+            return $('#postlist div[id^="commentlist"]').filter (function() { return $(this).find ('form.frmcomment').length > 0; });
+        },
+        $postOf = function ($list) {
+            return $list.closest ('div[data-hpid][data-type]');
+        },
+        // the user is changing or deleting it
+        busy = function (comment) {
+            return $(comment).find ('form, .delete-confirm, .delcommentyes').length > 0 || $.contains (comment, document.activeElement);
+        };
+
+    // Adds to $list, the div[id^="commentlist"] of a post, the comments it has not got. The last ones
+    // are replaced: the next comment of their author is appended to them. Then calls then().
+    this.comments = function ($list, then) {
+        var $post = $postOf ($list), hpid = $post.data ('hpid'), api = N.html[$post.attr ('data-type')],
+            $shown = $list.children ('div[data-hcid]'),
+            add = function (html) {
+                var $all = $($.parseHTML (html || '', document, true)),
+                    total = parseInt ($all.filter ('.commentcount').text(), 10),
+                    $form = $list.find ('form.frmcomment').first().parent();
+                $all.filter ('div[data-hcid]').each (function() {
+                    var hcid = $(this).attr ('data-hcid'),
+                        $old = $list.children ('div[data-hcid]').filter (function() { return $(this).attr ('data-hcid') === hcid; });
+                    if (!$old.length)
+                        $form.before (this);
+                    else if (!busy ($old[0]))
+                        $old.replaceWith (this);
+                });
+                if (!isNaN (total))
+                    $post.find ('.showcomments').first().text (function (i, text) {
+                        return text.replace (/\(\d+\)/, '(' + total + ')');
+                    });
+                if (then)
+                    then();
+            };
+        if (!api || !hpid)
+            return;
+        if ($shown.length > 1)
+            api.getCommentsAfterHcid ({ hpid: hpid, hcid: $shown.eq (-2).data ('hcid') }, add);
+        else
+            api.getComments ({ hpid: hpid, start: 0, num: 10, forceNoForm: true }, add);
+    };
+
+    // tells the API the posts whose comments are open, when they change
+    var kindOf = { profile: 'user', project: 'project' },
+        watch = function() {
+            var posts = !visible() ? [] : $lists().map (function() {
+                    var $post = $postOf ($(this));
+                    return { kind: kindOf[$post.attr ('data-type')], hpid: Number ($post.attr ('data-hpid')) };
+                }).get(),
+                now = JSON.stringify (posts);
+            if (send && now !== watched) {
+                watched = now;
+                send ({ watch: posts });
+            }
+        };
+
+    // asks for what is new: the events may have been lost
+    this.refresh = function() {
+        if (!visible()) {
+            missed = true;
+            return;
+        }
+        missed = false;
+        check();
+        $lists().each (function() { self.comments ($(this)); });
+    };
+
+    /* The stream */
+
+    this.event = function (event) {
+        if (!visible()) {
+            missed = true;
+            return;
+        }
+        if (event.what === 'post')
+            soon ('posts', check);
+        else if (event.what === 'comment')
+            soon (event.kind + event.hpid, function() {
+                $lists().filter (function() {
+                    var $post = $postOf ($(this));
+                    return kindOf[$post.attr ('data-type')] === event.kind && Number ($post.attr ('data-hpid')) === event.hpid;
+                }).each (function() { self.comments ($(this)); });
+            });
+    };
+
+    this.connected = function (sender) {
+        send = sender;
+        watched = '[]';
+        watch();
+        if (wasConnected)
+            self.refresh();
+        wasConnected = true;
+    };
+
+    this.disconnected = function() {
+        send = null;
+    };
+
+    $(document).ready (function() {
+        if (!N.isLoggedIn() || !self.shown() || typeof MutationObserver === 'undefined')
+            return;
+        new MutationObserver (function() {
+            clearTimeout (watchTimer);
+            watchTimer = setTimeout (watch, 200);
+        }).observe ($('#postlist')[0], { childList: true, subtree: true });
+        $(document).on ('visibilitychange.nerdzfeed', function() {
+            // what came while hidden first: from here on the stream tells
+            watch();
+            if (visible() && missed)
+                self.refresh();
+        });
+    });
 })();
 
 
