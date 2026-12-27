@@ -10,6 +10,8 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+## 1.6.0 - 2026-12-27
+
 ### Italiano
 
 - I nuovi post compaiono da soli anche nei profili e nei progetti, come nella home.
