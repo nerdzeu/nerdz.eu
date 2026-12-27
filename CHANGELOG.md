@@ -10,6 +10,18 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+## 1.6.1 - 2026-12-27
+
+### Italiano
+
+- Nella home, chi segui e torna online sale in cima alla lista con la sua immagine del profilo, non
+  più con quella grigia predefinita.
+
+### English
+
+- In the home, a user you follow who comes online goes to the top of the list with their profile
+  picture, no longer with the grey default one.
+
 ## 1.6.0 - 2026-12-27
 
 ### Italiano
