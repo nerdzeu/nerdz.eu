@@ -33,6 +33,4 @@ return $config
     ->ignoreUnknownClassesRegex('~^NERDZ\\\\Core\\\\~')
     // the one-off tools of tools/ (the old BBCode renderer, for its tests) are not scanned
     ->ignoreUnknownClassesRegex('~^NERDZ\\\\Tools\\\\~')
-    // Guzzle is also the HTTP client knplabs/github-api finds through
-    // php-http/discovery; WebPush uses it by name.
     ->ignoreErrorsOnExtensions($unseenExtensions, [ErrorType::UNUSED_DEPENDENCY]);

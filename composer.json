@@ -23,7 +23,6 @@
         "ext-session": "*",
         "voku/html-min": "dev-master",
         "matthiasmullie/minify": "dev-master",
-        "knplabs/github-api": "^3.0",
         "guzzlehttp/guzzle": "^8.7",
         "aws/aws-sdk-php": "^3.415",
         "league/commonmark": "^2.10",

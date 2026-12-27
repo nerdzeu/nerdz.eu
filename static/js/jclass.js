@@ -699,7 +699,8 @@ N.json.project = function()
     * @Parameters: { message, to [, news, issue] }
     * to: project id
     * news:  optional. If present: 1 if news 0 otherwise
-    * issue: optional. Open issue on GitHub. If present: 1 if issue 0 otherwise
+    * issue: optional. If present: 1 to get, in the answer, issue: the address of the form of a new
+    *        issue on GitHub filled in with the post (null: none), 0 otherwise
     */
     this.newPost = function(jObj,done)
     {

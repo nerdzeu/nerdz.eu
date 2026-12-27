@@ -29,7 +29,6 @@ const POSTGRESQL_PORT = '';
 const SITE_HOST = '';
 const SITE_NAME = '';
 const MOBILE_HOST = '';
-const ISSUE_GIT_KEY = '';
 const SES_FROM_ADDRESS = '';
 const SES_REGION = 'eu-central-1';
 const SES_MAILING_FROM_ADDRESS = '';
