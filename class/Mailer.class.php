@@ -157,6 +157,42 @@ class Mailer
     }
 
     /**
+     * The account-level suppression list of SES in the region of this mailer
+     * (ListSuppressedDestinations: it needs the permission ses:ListSuppressedDestinations): the
+     * addresses that bounced for good, or whose owner reported an email as spam. SES takes the
+     * emails to them, and does not deliver them.
+     *
+     * @return list<array{email: string, reason: string, time: string}> "reason": BOUNCE or
+     *         COMPLAINT; "time": when SES last put it there, UTC (YYYY-MM-DD HH:MM:SS)
+     *
+     * @throws \RuntimeException in console mode, or when SES didn't answer
+     */
+    public function suppressed(): array
+    {
+        if ($this->client === null) {
+            throw new \RuntimeException('console mode: SES_FROM_ADDRESS is empty');
+        }
+        $list = [];
+        try {
+            foreach ($this->client->getPaginator('ListSuppressedDestinations', ['PageSize' => 1000]) as $page) {
+                foreach ($page['SuppressedDestinationSummaries'] ?? [] as $row) {
+                    $list[] = [
+                        'email' => (string) $row['EmailAddress'],
+                        'reason' => (string) $row['Reason'],
+                        'time' => gmdate('Y-m-d H:i:s', $row['LastUpdateTime']->getTimestamp()),
+                    ];
+                }
+            }
+        } catch (\Exception $e) {
+            $error = $e instanceof AwsException ? ($e->getAwsErrorMessage() ?? $e->getMessage()) : $e::class.': '.$e->getMessage();
+
+            throw new \RuntimeException("SES ListSuppressedDestinations: {$error}", 0, $e);
+        }
+
+        return $list;
+    }
+
+    /**
      * The SES account (GetAccount: it needs the permission ses:GetAccount): whether it can send
      * to anyone (ProductionAccessEnabled: out of the sandbox), its quota (SendQuota:
      * Max24HourSend, MaxSendRate, SentLast24Hours), whether sending is enabled and the reasons of

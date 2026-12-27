@@ -25,10 +25,14 @@
  *                                    It never emails a user twice: a run that stops goes on
  *                                    from where it stopped when started again.
  *   status <id>                      the deliveries of a mailing, by status
+ *   bounces                          records the emails that bounced, or were reported as spam:
+ *                                    SES takes an email and learns it later, so they count as
+ *                                    sent until this reads its suppression list. No mailing goes
+ *                                    to them again. send does it too, before sending.
  *
  * SES pauses an account whose bounces pass 10% (it reviews it from 5%): the first mailings go
  * to addresses that were never verified, so send in batches (--limit 500, then more), and look
- * at the bounces in the SES console before the next. send keeps a reserve of the daily quota
+ * at the bounces (some minutes later: bounces, then status) before the next. send keeps a reserve of the daily quota
  * for the other emails of the site (registrations, password resets), and stops at once when
  * SES pauses the account, refuses the sender or the quota is over.
  *
@@ -64,7 +68,7 @@ function usage(string $message = ''): never
     if ($message !== '') {
         fwrite(STDERR, "mailing: {$message}\n");
     }
-    fwrite(STDERR, "usage: php tools/mailing.php account | create | list | preview | test | send | status (see the top of tools/mailing.php)\n");
+    fwrite(STDERR, "usage: php tools/mailing.php account | create | list | preview | test | send | status | bounces (see the top of tools/mailing.php)\n");
     exit(2);
 }
 
@@ -167,6 +171,30 @@ function account(Mailer $mailer): ?array
     ];
 }
 
+/**
+ * Records the bounces SES knows of (its suppression list).
+ *
+ * @return bool false when they could not be read or saved: the reason is on the standard error
+ */
+function recordBounces(Mailer $mailer): bool
+{
+    try {
+        $new = Mailing::recordBounces($mailer->suppressed());
+    } catch (RuntimeException $e) {
+        fwrite(STDERR, 'mailing: '.$e->getMessage()."\n");
+
+        return false;
+    }
+    if ($new === null) {
+        fwrite(STDERR, "mailing: the bounces could not be saved: see data/error.log\n");
+
+        return false;
+    }
+    echo "bounces: {$new} new\n";
+
+    return true;
+}
+
 /** The part of the daily quota send leaves to the other emails of the site. */
 function reserve(float $max24): int
 {
@@ -228,7 +256,7 @@ switch ($command) {
 
     case 'list':
         foreach (Mailing::all() as $row) {
-            echo "{$row->id}\t{$row->time}\tsent {$row->sent}, failed {$row->failed}, sending {$row->sending}\t{$row->subject_en}\n";
+            echo "{$row->id}\t{$row->time}\tsent {$row->sent}, failed {$row->failed}, bounced {$row->bounced}, sending {$row->sending}\t{$row->subject_en}\n";
         }
         exit(0);
 
@@ -267,8 +295,24 @@ switch ($command) {
         $left = count(Mailing::recipients((int) $mailing->id));
         echo "mailing {$mailing->id}: {$mailing->subject_en}\n";
         echo "sent {$counts['sent']}, failed {$counts['failed']}, left {$left}\n";
+        $bounced = Mailing::bounced((int) $mailing->id);
+        if ($bounced > 0) {
+            echo "{$bounced} of those sent bounced, or were reported as spam\n";
+        }
         if ($counts['sending'] > 0) {
             echo "{$counts['sending']} stopped while being sent: they may have gone, and are not sent again\n";
+        }
+        exit(0);
+
+    case 'bounces':
+        if ($mailer->consoleMode()) {
+            fail('console mode (SES_FROM_ADDRESS is empty): nothing bounces');
+        }
+        if (!recordBounces($mailer)) {
+            exit(1);
+        }
+        foreach (Mailing::all() as $row) {
+            echo "mailing {$row->id}: {$row->bounced} bounced of {$row->sent} sent\n";
         }
         exit(0);
 
@@ -316,6 +360,9 @@ switch ($command) {
                 if ($account['rate'] > 0 && $rate > $account['rate']) {
                     $rate = $account['rate'];
                 }
+            }
+            if (!$mailer->consoleMode() && !recordBounces($mailer)) {
+                echo "WARNING: the last bounces are not recorded: this run may send to addresses that bounced\n";
             }
         }
 
