@@ -50,7 +50,6 @@ parameters:
         - NERDZ\Core\Config\SITE_HOST
         - NERDZ\Core\Config\SITE_NAME
         - NERDZ\Core\Config\MOBILE_HOST
-        - NERDZ\Core\Config\ISSUE_GIT_KEY
         - NERDZ\Core\Config\SES_FROM_ADDRESS
         - NERDZ\Core\Config\SES_REGION
         - NERDZ\Core\Config\SES_MAILING_FROM_ADDRESS

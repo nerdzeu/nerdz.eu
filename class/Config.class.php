@@ -60,7 +60,6 @@ class Config
             'SITE_HOST' => -1,
             'SITE_NAME' => -1,
             'MOBILE_HOST' => -1,
-            'ISSUE_GIT_KEY' => '',
             // Amazon SES (Mailer): an empty sender address logs the emails instead of sending them
             'SES_FROM_ADDRESS' => '',
             'SES_REGION' => 'eu-central-1',
@@ -90,7 +89,7 @@ class Config
         ];
 
         // settings of features that no longer exist: ignored, so that an old config.json still works
-        $RETIRED = ['SMTP_SERVER', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASS'];
+        $RETIRED = ['SMTP_SERVER', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASS', 'ISSUE_GIT_KEY'];
 
         foreach ($config as $const_key => $const_val) {
             if (in_array($const_key, $RETIRED, true)) {

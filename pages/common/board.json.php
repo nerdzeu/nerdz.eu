@@ -48,19 +48,23 @@ switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
             }
         }
 
-        die(NERDZ\Core\Utils::jsonDbResponse(
+        [$status, $text] = $user->parseDbMessage(
             $messages->add(
                 $_POST['to'],
                 $_POST['message'] ?? '',
                 [
                     'news' => !empty($_POST['news']),
-                    'issue' => !empty($_POST['issue']),
                     'project' => $prj,
                     'language' => !empty($_POST['language']) ? $_POST['language'] : false,
                 ]
             )
-        )
         );
+        $response = ['status' => $status, 'message' => $text];
+        if ($status === 'ok' && $prj && !empty($_POST['issue']) && $_POST['to'] == NERDZ\Core\Config\ISSUE_BOARD) {
+            $response['issue'] = $messages->issueUrl($_POST['message']);
+        }
+
+        die(NERDZ\Core\Utils::JSONResponse($response));
 
     case 'del':
 

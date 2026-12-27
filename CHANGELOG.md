@@ -10,6 +10,16 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+### Italiano
+
+- Chi segnala un bug in NERDZilla e sceglie di aprire una issue la scrive col proprio account GitHub:
+  dopo il post si apre la pagina di GitHub già compilata, da controllare e inviare.
+
+### English
+
+- Who reports a bug in NERDZilla and chooses to open an issue writes it with their own GitHub
+  account: after the post, GitHub's page opens already filled in, to check and send.
+
 ## 1.6.1 - 2026-12-27
 
 ### Italiano

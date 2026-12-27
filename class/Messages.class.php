@@ -422,7 +422,6 @@ class Messages
         extract($options);
         $news = !empty($news);
         $project = !empty($project);
-        $issue = !empty($issue);
         $language = !empty($language) ? $language : false;
 
         if ($language) {
@@ -453,27 +452,26 @@ class Messages
             return $retStr;
         }
 
-        if ($project && $issue && $to == Config\ISSUE_BOARD) {
-            require_once $_SERVER['DOCUMENT_ROOT'].'/class/vendor/autoload.php';
-            $client = new \Github\Client();
-            $client->authenticate(Config\ISSUE_GIT_KEY, null, \Github\AuthMethod::ACCESS_TOKEN);
-            $message = Markdown::plain($message);
-            try {
-                $client->issue()->create(
-                    'nerdzeu',
-                    'nerdz.eu',
-                    [
-                        'title' => mb_substr($message, 0, 128, 'UTF-8'),
-                        'body' => User::getUsername().': '.$message,
-                    ]
-                );
-            } catch (\Github\Exception\RuntimeException $exception) {
-                System::dumpError('GitHub API: '.$exception->getMessage());
-                System::dumpError('GitHub API: '.$exception->getPrevious());
-            }
-        }
-
         return $retStr;
+    }
+
+    /** The form of a new issue on GitHub with the last post of the user in ISSUE_BOARD; null: none. */
+    public function issueUrl(string $message): ?string
+    {
+        $post = Db::query(
+            [
+                'SELECT p."pid", g."name" FROM "groups_posts" p JOIN "groups" g ON g."counter" = p."to" WHERE p."to" = :to AND p."from" = :id ORDER BY p."hpid" DESC LIMIT 1',
+                [
+                    ':to' => Config\ISSUE_BOARD,
+                    ':id' => $_SESSION['id'],
+                ],
+            ],
+            Db::FETCH_OBJ
+        );
+
+        return $post
+            ? Issue::url($message, System::getScheme().'://'.Config\SITE_HOST.'/'.Utils::projectLink($post->name).$post->pid)
+            : null;
     }
 
     public function reOpen($hpid, $project = false)
