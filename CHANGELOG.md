@@ -10,6 +10,19 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+### Italiano
+
+- I nuovi post compaiono da soli in cima alla home. Se stai leggendo più in basso, o scrivendo, ti
+  aspettano dietro un pulsante e la pagina non si sposta.
+- I nuovi commenti compaiono da soli sotto i post che hanno i commenti aperti, anche mentre scrivi.
+
+### English
+
+- The new posts appear by themselves at the top of the home. If you are reading further down, or
+  writing, they wait behind a button and the page does not move.
+- The new comments appear by themselves below the posts that have the comments open, even while you
+  write.
+
 ## 1.4.3 - 2026-12-25
 
 ### Italiano
