@@ -31,6 +31,15 @@ final class OAuth2Test extends TestCase
         }
     }
 
+    // the page shows the secret, the database keeps its hash
+    public function testNewClientSecret(): void
+    {
+        [$secret, $hash] = \NERDZ\Core\OAuth2Client::newSecret();
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $secret);
+        $this->assertSame(OAuth2::hashToken($secret), $hash);
+        $this->assertNotSame($secret, \NERDZ\Core\OAuth2Client::newSecret()[0]);
+    }
+
     // the same value as in nerdz-api (TestHashToken) and nerdz-media
     public function testHashToken(): void
     {

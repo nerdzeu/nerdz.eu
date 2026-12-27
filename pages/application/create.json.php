@@ -21,6 +21,7 @@ require_once $_SERVER['DOCUMENT_ROOT'].'/class/Autoload.class.php';
 use NERDZ\Core\User;
 use NERDZ\Core\Captcha;
 use NERDZ\Core\Db;
+use NERDZ\Core\OAuth2Client;
 use NERDZ\Core\OAuth2;
 use NERDZ\Core\Utils;
 
@@ -111,15 +112,17 @@ $clientType = $_POST['client_type'] ?? 'confidential';
 if (!in_array($clientType, ['confidential', 'public'], true)) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').': invalid client type'));
 }
-$secret = $clientType === 'public' ? "''" : "crypt(:description, gen_salt('bf', 7))";
+// the database keeps its hash: this is the only time it is shown
+[$secret, $secretHash] = $clientType === 'public' ? ['', ''] : OAuth2Client::newSecret();
 
 $ret = Db::query(
     [
         'INSERT INTO oauth2_clients ("name","secret", "description","scope","redirect_uri","user_id")
-        VALUES (:name, '.$secret.', :description, :scope, :redirect_uri, :user_id)
+        VALUES (:name, :secret, :description, :scope, :redirect_uri, :user_id)
         RETURNING oauth2_clients.*',
             [
                 ':name' => $appData['name'],
+                ':secret' => $secretHash,
                 ':description' => $appData['description'],
                 ':redirect_uri' => $appData['redirect_uri'],
                 ':user_id' => $appData['user'],
@@ -128,6 +131,10 @@ $ret = Db::query(
       ],
     Db::FETCH_OBJ
 );
+
+if ($ret && $secret !== '') {
+    die(NERDZ\Core\Utils::JSONResponse('ok', ['id' => $ret->id, 'secret' => $secret]));
+}
 
 if ($ret) {
     die(NERDZ\Core\Utils::JSONResponse('ok', "Going to settings to manage your application..."));
