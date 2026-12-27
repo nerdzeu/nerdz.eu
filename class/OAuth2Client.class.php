@@ -32,6 +32,29 @@ class OAuth2Client
         }
     }
 
+    // A new secret for a client, and what the database keeps of it (OAuth2::hashToken): the
+    // secret is shown once, when it is made.
+    /** @return array{string, string} */
+    public static function newSecret(): array
+    {
+        $secret = bin2hex(random_bytes(32));
+
+        return [$secret, OAuth2::hashToken($secret)];
+    }
+
+    // Gives the client a new secret, in place of the one it has, and returns it; null when it can't
+    // be saved.
+    public function renewSecret(): ?string
+    {
+        [$secret, $hash] = self::newSecret();
+        $errno = Db::query(
+            ['UPDATE "oauth2_clients" SET "secret" = :secret WHERE "id" = :id AND "secret" <> \'\'', [':secret' => $hash, ':id' => $this->id]],
+            Db::FETCH_ERRNO
+        );
+
+        return $errno == Db::NO_ERRNO ? $secret : null;
+    }
+
     public function getObject()
     {
         return Db::query(

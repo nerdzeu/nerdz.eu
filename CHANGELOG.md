@@ -15,12 +15,18 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 - I nuovi post compaiono da soli anche nei profili e nei progetti, come nella home.
 - Un post o un commento modificato si aggiorna da solo, e uno eliminato sparisce, senza ricaricare
   la pagina.
+- Sicurezza: il segreto di un'applicazione si vede solo quando viene creato, e nel database ne resta
+  solo l'hash. Le applicazioni continuano a usare quello che hanno; chi l'ha perso ne crea uno nuovo
+  dalle preferenze.
 
 ### English
 
 - The new posts appear by themselves on the profiles and the projects too, as in the home.
 - A post or a comment that is edited updates by itself, and a deleted one goes away, without loading
   the page again.
+- Security: the secret of an application is shown only when it is made, and the database keeps only
+  its hash. The applications keep using the one they have; who lost it makes a new one in the
+  preferences.
 
 ## 1.5.0 - 2026-12-27
 

@@ -44,6 +44,16 @@ if (!$info || $info->user_id != $_SESSION['id']) {
     die($user->lang('ERROR'));
 }
 
+// a new secret in place of the one of a confidential client, shown only here: the database keeps its
+// hash. The old one stops working at once.
+if (strtolower((string) ($_GET['action'] ?? '')) === 'secret') {
+    $secret = $info->secret === '' ? null : $client->renewSecret();
+    if ($secret === null) {
+        die(Utils::JSONResponse('error', $user->lang('ERROR')));
+    }
+    die(Utils::JSONResponse('ok', ['id' => $info->id, 'secret' => $secret]));
+}
+
 $appData = [];
 $appData["id"] = $id;
 
