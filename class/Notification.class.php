@@ -908,13 +908,15 @@ class Notification
         return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
     }
 
-    // The newest comment on the post that is not the user's, and its author's name. The notification
-    // row keeps the first comment's author until it is read: the newest one says more.
+    // The newest comment on the post that is neither the user's nor of who is in their blacklist,
+    // and its author's name. The notification row keeps the first comment's author until it is read:
+    // the newest one says more.
     private function commentPreview($table, $hpid)
     {
         $c = Db::query(
             [
-                'SELECT "message", "from" FROM "'.$table.'" WHERE "hpid" = :hpid AND "from" <> :me ORDER BY "hcid" DESC LIMIT 1',
+                'SELECT "message", "from" FROM "'.$table.'" WHERE "hpid" = :hpid AND "from" <> :me
+                AND "from" NOT IN (SELECT "to" FROM "blacklist" WHERE "from" = :me) ORDER BY "hcid" DESC LIMIT 1',
                 [
                     ':hpid' => $hpid,
                     ':me' => $_SESSION['id'],
