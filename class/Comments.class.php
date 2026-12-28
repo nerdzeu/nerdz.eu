@@ -144,11 +144,6 @@ class Comments extends Messages
             ++$i;
         }
 
-        if ($this->user->isLogged() && $i > 1) {
-            // read: into the history, like the notifications read from the list
-            Notification::markCommentsRead($hpid, $project);
-        }
-
         return $ret;
     }
 
@@ -251,6 +246,12 @@ class Comments extends Messages
                 return false;
             }
             $ret = $this->getArray($res, $hpid, $luck, $project, $blist, $users, $cg, $times, $lkd);
+        }
+
+        // read: into the history, like the notifications read from the list. A comment alone is the
+        // whole thread when the post was opened, not when it was asked for by its hcid
+        if ($this->user->isLogged() && count($ret) > ($olderThanMe || $singleComment ? 1 : 0)) {
+            Notification::markCommentsRead($hpid, $project);
         }
 
         return $ret;
