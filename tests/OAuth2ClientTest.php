@@ -26,6 +26,16 @@ final class OAuth2ClientTest extends TestCase
         ];
     }
 
+    // the name to write to delete an application is the one its owner reads, not the escaped one
+    public function testIsNameOf(): void
+    {
+        $client = (object) ['name' => htmlspecialchars('L\'app "R&D"', ENT_QUOTES, 'UTF-8')];
+        $this->assertTrue(OAuth2Client::isNameOf($client, ' L\'app "R&D" '));
+        foreach (['', 'l\'app "r&d"', $client->name, 'L\'app'] as $other) {
+            $this->assertFalse(OAuth2Client::isNameOf($client, $other), $other);
+        }
+    }
+
     #[DataProvider('descriptions')]
     public function testDescribe(string $written, string $html): void
     {

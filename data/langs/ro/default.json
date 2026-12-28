@@ -5,6 +5,8 @@
     "ACCOUNT_DESCR" : "Modifica preferintele tale de pe account-ul tau Nerdz.",
     "ADVERTISEMENT" : "Publicitate",
     "ALREADY_LOGGED" : "Deja ai intrat",
+    "APPS_DELETE_DESCR" : "Șterge aplicația definitiv: cine o folosește este deconectat, iar numele ei devine liber. Ce a fost scris cu ea rămâne. Pentru confirmare, scrie numele aplicației.",
+    "APPS_DELETE_NAME" : "acesta nu este numele aplicației",
     "APPS_LIST" : "Aplicații",
     "APPS_LIST_DESCR" : "Aplicații care folosesc NERDZ. Cele marcate ca oficiale sunt făcute de NERDZ. Celelalte sunt făcute de utilizatorii săi și nu sunt verificate de NERDZ: înainte de a autoriza una, uită-te la permisiunile pe care le cere.",
     "APPS_LIST_EMPTY" : "Încă nu există aplicații în listă.",

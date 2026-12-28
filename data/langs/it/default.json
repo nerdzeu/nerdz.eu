@@ -5,6 +5,8 @@
     "ACCOUNT_DESCR" : "Modifica le tue prefenze per il tuo account Nerdz.",
     "ADVERTISEMENT" : "Pubblicità",
     "ALREADY_LOGGED" : "Hai già effettuato il login",
+    "APPS_DELETE_DESCR" : "Elimina l'applicazione per sempre: chi la usa viene scollegato e il suo nome torna libero. Ciò che è stato scritto usandola rimane. Per confermare, scrivi il nome dell'applicazione.",
+    "APPS_DELETE_NAME" : "non è il nome dell'applicazione",
     "APPS_LIST" : "Applicazioni",
     "APPS_LIST_DESCR" : "Applicazioni che usano NERDZ. Quelle segnate come ufficiali sono fatte da NERDZ. Le altre sono fatte dai suoi utenti e non sono controllate da NERDZ: prima di autorizzarne una, guarda i permessi che chiede.",
     "APPS_LIST_EMPTY" : "Ancora nessuna applicazione nella lista.",

@@ -55,6 +55,44 @@ class OAuth2Client
         return $errno == Db::NO_ERRNO ? $secret : null;
     }
 
+    // Whether the owner of a client (a row of oauth2_clients) can delete it: not an official one, nor
+    // the one the website itself uses.
+    public static function isDeletable(object $client): bool
+    {
+        return !$client->official && (int) $client->id !== intval(Config\STREAM_CLIENT_ID);
+    }
+
+    // Whether what the owner wrote, to confirm the deletion, is the name of a client (stored escaped).
+    public static function isNameOf(object $client, string $written): bool
+    {
+        return trim($written) === trim(html_entity_decode($client->name, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    }
+
+    // Deletes a client of the user, if it is deletable, and returns whether it did. Its codes, access
+    // tokens and push devices go with it (ON DELETE CASCADE); its refresh tokens are deleted here.
+    public function delete(int $owner): bool
+    {
+        $deleted = Db::query(
+            [
+                'WITH "tokens" AS (
+                    SELECT "refresh_token_id" FROM "oauth2_access" WHERE "client_id" = :id
+                ), "client" AS (
+                    DELETE FROM "oauth2_clients"
+                    WHERE "id" = :id AND "user_id" = :owner AND NOT "official" AND "id" <> :site
+                    RETURNING "id"
+                ), "refresh" AS (
+                    DELETE FROM "oauth2_refresh"
+                    WHERE "id" IN (SELECT "refresh_token_id" FROM "tokens") AND EXISTS (SELECT 1 FROM "client")
+                )
+                SELECT COUNT(*) AS "n" FROM "client"',
+                [':id' => $this->id, ':owner' => $owner, ':site' => intval(Config\STREAM_CLIENT_ID)],
+            ],
+            Db::FETCH_OBJ
+        );
+
+        return $deleted && $deleted->n > 0;
+    }
+
     // The applications in the public list (/applications.php), the official ones first, then by name:
     // the ones whose owners asked for it, and are not banned. official is set only in the database. name, description and username are escaped for HTML, as stored.
     /** @return list<object> */

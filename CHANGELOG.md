@@ -10,6 +10,18 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+## 1.10.0 - 2026-12-28
+
+### Italiano
+
+- Chi ha creato un'applicazione può eliminarla, da Preferenze > Applicazioni > Gestisci: chi la usa
+  viene scollegato, ciò che è stato scritto usandola rimane.
+
+### English
+
+- Who made an application can delete it, in Settings > Applications > Manage: who uses it is
+  disconnected, what was written with it stays.
+
 ## 1.9.0 - 2026-12-28
 
 ### Italiano

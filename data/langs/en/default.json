@@ -5,6 +5,8 @@
     "ACCOUNT_DESCR" : "Edit your preferences for your Nerdz account.",
     "ADVERTISEMENT" : "Advertisement",
     "ALREADY_LOGGED" : "You are already logged in",
+    "APPS_DELETE_DESCR" : "It deletes the application for good: who uses it is disconnected, and its name becomes free. What they wrote with it stays. To confirm, write the name of the application.",
+    "APPS_DELETE_NAME" : "that is not the name of the application",
     "APPS_LIST" : "Applications",
     "APPS_LIST_DESCR" : "Applications that use NERDZ. The ones marked as official are made by NERDZ. The others are made by its users and are not checked by NERDZ: before you authorize one, look at the permissions it asks for.",
     "APPS_LIST_EMPTY" : "No application in the list yet.",
