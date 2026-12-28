@@ -1732,7 +1732,7 @@ class User
         // database (a foreign key, a type) is the generic one, not a string to look up
         $key = $match ? trim($matches[1]) : 'ERROR';
 
-        return ['error', htmlspecialchars($this->lang($this->hasLang($key) ? $key : 'ERROR'), ENT_QUOTES, 'UTF-8').$otherInfo];
+        return ['error', $this->lang($this->hasLang($key) ? $key : 'ERROR').$otherInfo]; // lang() escapes it
     }
 
     public function setPush($id, $value)
