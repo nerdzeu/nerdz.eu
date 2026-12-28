@@ -70,7 +70,8 @@ class Utils
             $value = $url;
         }
 
-        return (str_starts_with($value, "http://") || str_starts_with($value, "https://")) &&
+        // the scheme is case insensitive: phones write Https://
+        return preg_match('#^https?://#i', $value) === 1 &&
             filter_var($value, FILTER_VALIDATE_URL) !== false;
     }
 
