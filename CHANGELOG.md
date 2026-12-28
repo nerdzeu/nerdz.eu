@@ -21,6 +21,8 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 - Aprire un post con un solo commento segna la notifica come letta.
 - Si può commentare "+1" dopo un "1".
 - Una riga vuota nella whitelist o nei membri di un progetto non dà più errore.
+- La notifica di un messaggio privato, o di una reazione a un messaggio privato, apre la
+  conversazione con chi l'ha inviata, non più solo la pagina dei messaggi.
 
 ### English
 
@@ -33,6 +35,8 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 - Opening a post with a single comment marks its notification as read.
 - "+1" can be commented after a "1".
 - An empty line in the whitelist or in the members of a project is no longer an error.
+- The notification of a private message, or of a reaction to one, opens the conversation with who
+  sent it, no longer just the page of the messages.
 
 ## 1.7.0 - 2026-12-27
 

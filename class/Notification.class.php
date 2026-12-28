@@ -866,7 +866,7 @@ class Notification
             'timestamp_n' => $o->time,
         ];
         if ($type == static::PM_REACTION) {
-            return $ret + ['pmid_n' => $o->pmid, 'to_n' => $from, 'to4link_n' => 'pm.php', 'link_n' => 'pm.php'];
+            return $ret + ['pmid_n' => $o->pmid, 'to_n' => $from, 'to4link_n' => Utils::pmLink($from), 'link_n' => Utils::pmLink($from)];
         }
         $ret['hpid_n'] = $o->hpid;
         $ret['pid_n'] = $o->pid;

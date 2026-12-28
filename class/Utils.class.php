@@ -215,6 +215,12 @@ class Utils
         return self::getLink($user).'.';
     }
 
+    // the private messages, with the conversation with $user open (pm.js of the templates)
+    public static function pmLink($user)
+    {
+        return 'pm.php?with='.self::getLink($user);
+    }
+
     public static function projectLink($name)
     {
         return self::getLink($name).':';

@@ -30,7 +30,9 @@ function pageOf(d) {
     var comments = /_comment$/.test(d.type) ? '#last' : '';
     switch (d.type) {
         case 'pm':
-            return '/pm.php';
+        case 'pm_reaction':
+            // the conversation with who wrote, or reacted
+            return '/pm.php' + (d.username ? '?with=' + link(d.username) : '');
         case 'user_comment':
         case 'user_post':
         case 'user_mention':
@@ -41,8 +43,6 @@ function pageOf(d) {
         case 'project_reaction':
         case 'project_votes':
             return '/' + link(d.project) + ':' + (d.pid || '') + message(d);
-        case 'pm_reaction':
-            return '/pm.php';
         case 'project_comment':
         case 'project_post':
         case 'project_mention':

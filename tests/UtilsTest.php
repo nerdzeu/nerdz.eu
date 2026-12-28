@@ -179,6 +179,7 @@ final class UtilsTest extends TestCase
         $this->assertSame('O%27Brien.', Utils::userLink('O&#039;Brien'));
         $this->assertSame('My+Project:', Utils::projectLink('My Project'));
         $this->assertSame('a%2Fb%3Fc:', Utils::projectLink('a/b?c'));
+        $this->assertSame('pm.php?with=O%27Brien', Utils::pmLink('O&#039;Brien'));
     }
 
     public function testStartsAndEndsWith(): void
