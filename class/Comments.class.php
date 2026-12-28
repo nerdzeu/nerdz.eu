@@ -283,7 +283,7 @@ class Comments extends Messages
             $expl = explode("\n\n", $user->message);
             $lastAppendedMessage = $expl[count($expl) - 1];
 
-            if (trim($lastAppendedMessage) == $message) {
+            if (trim($lastAppendedMessage) === $message) { // ===: "1" == "+1", they are numbers
                 return 'error: FLOOD';
             } //simulate Db response
 
