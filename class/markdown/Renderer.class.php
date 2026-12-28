@@ -147,7 +147,9 @@ final class Renderer implements NodeRendererInterface
             }
         }
         $src = self::e(Utils::getValidImageURL($node->getUrl()));
-        if (!$this->truncate) {
+        // in a link the image is not a link too: browsers close the first one, and leave it empty
+        for ($link = $node->parent(); $link !== null && !$link instanceof Link; $link = $link->parent());
+        if (!$this->truncate || $link !== null) {
             return '<img src="'.$src.'" alt="'.self::e($alt).'" style="max-width: 79%; max-height: 89%" onerror="N.imgErr(this)" />';
         }
 
