@@ -22,14 +22,13 @@ use NERDZ\Core\Config;
 use NERDZ\Core\User;
 use NERDZ\Core\Messages;
 use NERDZ\Core\Security;
+use NERDZ\Core\Utils;
 
 $user = new User();
 
-$l = "\x00\t\n\r\x0B \x7F\x81\x8D\x8F\x90\x9D\xA0\xAD";
-
 $userData = [];
-$userData['name'] = isset($_POST['name']) ? trim($_POST['name'], $l) : false;
-$userData['surname'] = isset($_POST['surname']) ? trim($_POST['surname'], $l) : false;
+$userData['name'] = isset($_POST['name']) ? Utils::trimText($_POST['name']) : false;
+$userData['surname'] = isset($_POST['surname']) ? Utils::trimText($_POST['surname']) : false;
 if ($user->isLogged()) {
     $updatedPassword = false;
     if (empty($_POST['password'])) {
@@ -54,11 +53,11 @@ if ($user->isLogged()) {
     }
 } else {
     $userData['password'] = $_POST['password'] ?? false;
-    $userData['username'] = isset($_POST['username']) ? trim($_POST['username'], $l) : false;
+    $userData['username'] = isset($_POST['username']) ? Utils::trimText($_POST['username']) : false;
 }
 
-$userData['timezone'] = isset($_POST['timezone']) ? trim($_POST['timezone'], $l) : false;
-$userData['email'] = isset($_POST['email']) ? trim($_POST['email'], $l) : false;
+$userData['timezone'] = isset($_POST['timezone']) ? Utils::trimText($_POST['timezone']) : false;
+$userData['email'] = isset($_POST['email']) ? Utils::trimText($_POST['email']) : false;
 $birth['birth_day'] = isset($_POST['birth_day'])    && is_numeric($_POST['birth_day'])   && $_POST['birth_day']  > 0 ? $_POST['birth_day'] : false;
 $birth['birth_month'] = isset($_POST['birth_month'])  && is_numeric($_POST['birth_month']) && $_POST['birth_month'] > 0 ? $_POST['birth_month'] : false;
 $birth['birth_year'] = isset($_POST['birth_year'])   && is_numeric($_POST['birth_year'])  && $_POST['birth_year'] > 0 ? $_POST['birth_year'] : false;

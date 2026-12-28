@@ -51,6 +51,16 @@ class Utils
         return $ret;
     }
 
+    /**
+     * $text without the spaces and the control characters around it, the invisible ones of
+     * Latin-1 too (U+0081…U+00AD). They are characters, not bytes: trim() with "\xA0" cuts in
+     * half a final "à", that is C3 A0 in UTF-8.
+     */
+    public static function trimText(string $text): string
+    {
+        return mb_trim($text, "\x00\t\n\r\x0B \x7F\u{81}\u{8D}\u{8F}\u{90}\u{9D}\u{A0}\u{AD}", 'UTF-8');
+    }
+
     public static function isValidURL($url)
     {
         // FILTER_VALIDATE_URL is not protocol agnostic
