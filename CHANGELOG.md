@@ -10,6 +10,8 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+## 1.7.1 - 2026-12-28
+
 ### Italiano
 
 - Chi ha un nome o un cognome che finisce con à, í o я può registrarsi e salvare le impostazioni.
