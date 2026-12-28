@@ -10,6 +10,24 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+## 1.8.0 - 2026-12-28
+
+### Italiano
+
+- La lista delle [applicazioni](https://www.nerdz.eu/applications.php) che usano NERDZ, fatte dai suoi
+  utenti: nome, descrizione, autore e permessi. Ci sono solo quelle che il loro autore sceglie di
+  mostrare, da Preferenze > Applicazioni.
+- API: ciò che non esiste (un post, un commento, un messaggio, un utente o un progetto) risponde 404,
+  non più 400.
+
+### English
+
+- The list of the [applications](https://www.nerdz.eu/applications.php) that use NERDZ, made by its
+  users: name, description, author and permissions. It has only the ones whose author chooses to show
+  them, in Settings > Applications.
+- API: what does not exist (a post, a comment, a message, a user or a project) answers 404, no longer
+  400.
+
 ## 1.7.1 - 2026-12-28
 
 ### Italiano
