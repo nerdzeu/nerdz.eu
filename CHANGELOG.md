@@ -10,6 +10,30 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+### Italiano
+
+- Chi ha un nome o un cognome che finisce con à, í o я può registrarsi e salvare le impostazioni.
+- I link con le lettere accentate (…/wiki/Perché) e quelli che iniziano con Https:// sono cliccabili.
+- Una menzione dentro un link mostra il nome, non più del codice HTML.
+- Nelle liste, l'immagine di una pagina condivisa porta alla pagina.
+- Chi è nella blacklist non compare più nelle anteprime delle notifiche, e i suoi post sulle bacheche
+  altrui non si aprono più neanche dal link diretto.
+- Aprire un post con un solo commento segna la notifica come letta.
+- Si può commentare "+1" dopo un "1".
+- Una riga vuota nella whitelist o nei membri di un progetto non dà più errore.
+
+### English
+
+- Who has a name or a surname that ends with à, í or я can register and save the settings.
+- The links with accented letters (…/wiki/Perché) and the ones that start with Https:// can be clicked.
+- A mention inside a link shows the name, no longer some HTML code.
+- In the lists, the image of a shared page leads to the page.
+- Who is in the blacklist no longer appears in the previews of the notifications, and their posts on
+  the boards of others don't open anymore, not even from the direct link.
+- Opening a post with a single comment marks its notification as read.
+- "+1" can be commented after a "1".
+- An empty line in the whitelist or in the members of a project is no longer an error.
+
 ## 1.7.0 - 2026-12-27
 
 ### Italiano
