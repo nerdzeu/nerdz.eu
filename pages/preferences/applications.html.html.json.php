@@ -86,11 +86,13 @@ switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
     case 'update':
         if (Db::NO_ERRNO != Db::query(
             [
-                'UPDATE "oauth2_clients" SET "description" = :desc, "redirect_uri" = :redirect_uri WHERE "id" = :id',
+                'UPDATE "oauth2_clients" SET "description" = :desc, "redirect_uri" = :redirect_uri, "listed" = :listed WHERE "id" = :id',
                 [
 
                     ':desc' => $appData['description'],
                     ':redirect_uri' => $appData['redirect_uri'],
+                    // in the public list (/applications.php): a checkbox, not sent when it is off
+                    ':listed' => isset($_POST['listed']) ? 'true' : 'false',
                     ':id' => $id,
                 ],
             ],

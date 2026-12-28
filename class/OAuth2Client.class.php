@@ -55,6 +55,38 @@ class OAuth2Client
         return $errno == Db::NO_ERRNO ? $secret : null;
     }
 
+    // The applications in the public list (/applications.php), by name: the ones whose owners asked for
+    // it, and are not banned. name, description and username are escaped for HTML, as stored.
+    /** @return list<object> */
+    public static function listed(): array
+    {
+        return Db::query(
+            'SELECT c."name", c."description", c."scope", u."username"
+            FROM "oauth2_clients" c JOIN "users" u ON u."counter" = c."user_id"
+            WHERE c."listed" AND NOT EXISTS (SELECT 1 FROM "ban" b WHERE b."user" = c."user_id")
+            ORDER BY LOWER(c."name")',
+            Db::FETCH_OBJ,
+            true
+        ) ?: [];
+    }
+
+    // The HTML of a description, stored escaped: with its lines, and its http(s) addresses as links.
+    public static function describe(string $description): string
+    {
+        $html = preg_replace_callback(
+            '#\bhttps?://(?:(?!&(?:quot|lt|gt|\#0?39);)[^\s<>"\'])+#iu',
+            function (array $m): string {
+                // the punctuation after an address is of the sentence; the one of an entity (&amp;) is not
+                $url = preg_replace('/(?:(?<!&amp)[;]|[.,:!?)\]])+$/', '', $m[0]);
+
+                return '<a href="'.$url.'" rel="nofollow noopener ugc">'.$url.'</a>'.substr($m[0], strlen((string) $url));
+            },
+            $description
+        );
+
+        return nl2br($html ?? $description);
+    }
+
     public function getObject()
     {
         return Db::query(

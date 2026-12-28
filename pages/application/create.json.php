@@ -117,8 +117,8 @@ if (!in_array($clientType, ['confidential', 'public'], true)) {
 
 $ret = Db::query(
     [
-        'INSERT INTO oauth2_clients ("name","secret", "description","scope","redirect_uri","user_id")
-        VALUES (:name, :secret, :description, :scope, :redirect_uri, :user_id)
+        'INSERT INTO oauth2_clients ("name","secret", "description","scope","redirect_uri","user_id","listed")
+        VALUES (:name, :secret, :description, :scope, :redirect_uri, :user_id, :listed)
         RETURNING oauth2_clients.*',
             [
                 ':name' => $appData['name'],
@@ -126,7 +126,8 @@ $ret = Db::query(
                 ':description' => $appData['description'],
                 ':redirect_uri' => $appData['redirect_uri'],
                 ':user_id' => $appData['user'],
-                ':scope' => $appData["scope"]
+                ':scope' => $appData["scope"],
+                ':listed' => isset($_POST['listed']) ? 'true' : 'false',
             ],
       ],
     Db::FETCH_OBJ
