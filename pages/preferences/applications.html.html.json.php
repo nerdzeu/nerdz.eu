@@ -54,6 +54,21 @@ if (strtolower((string) ($_GET['action'] ?? '')) === 'secret') {
     die(Utils::JSONResponse('ok', ['id' => $info->id, 'secret' => $secret]));
 }
 
+// deleted for good, once its owner writes its name: who uses it is disconnected
+if (strtolower((string) ($_GET['action'] ?? '')) === 'delete') {
+    if (!OAuth2Client::isDeletable($info)) {
+        die(Utils::JSONResponse('error', $user->lang('ERROR')));
+    }
+    $confirm = $_POST['confirm'] ?? '';
+    if (!is_string($confirm) || !OAuth2Client::isNameOf($info, $confirm)) {
+        die(Utils::JSONResponse('error', $user->lang('ERROR').': '.$user->lang('APPS_DELETE_NAME')));
+    }
+    if (!$client->delete((int) $_SESSION['id'])) {
+        die(Utils::JSONResponse('error', $user->lang('ERROR')));
+    }
+    die(Utils::JSONResponse('ok', $user->lang('DELETED')));
+}
+
 $appData = [];
 $appData["id"] = $id;
 

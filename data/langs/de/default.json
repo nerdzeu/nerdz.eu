@@ -5,6 +5,8 @@
     "ACCOUNT_DESCR" : "Ändere deine Einstellungen für dein Nerdz Account",
     "ADVERTISEMENT" : "Anzeige",
     "ALREADY_LOGGED" : "Du bist bereits eingeloggt",
+    "APPS_DELETE_DESCR" : "Löscht die Anwendung endgültig: Wer sie benutzt, wird getrennt, und ihr Name wird wieder frei. Was damit geschrieben wurde, bleibt. Schreibe zur Bestätigung den Namen der Anwendung.",
+    "APPS_DELETE_NAME" : "das ist nicht der Name der Anwendung",
     "APPS_LIST" : "Anwendungen",
     "APPS_LIST_DESCR" : "Anwendungen, die NERDZ verwenden. Die als offiziell markierten stammen von NERDZ. Die anderen sind von seinen Benutzern erstellt und nicht von NERDZ geprüft: Sieh dir vor dem Autorisieren die verlangten Berechtigungen an.",
     "APPS_LIST_EMPTY" : "Noch keine Anwendung in der Liste.",

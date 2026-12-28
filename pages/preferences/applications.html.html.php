@@ -45,6 +45,7 @@ $vals['public_b'] = $info->secret === '';
 $vals['redirecturi_n'] = htmlspecialchars($info->redirect_uri, ENT_QUOTES, 'UTF-8');
 $vals['description_n'] = $info->description;
 $vals['listed_b'] = (bool) $info->listed;
+$vals['deletable_b'] = OAuth2Client::isDeletable($info);
 $vals['scopes_a'] = explode(' ', $info->scope);
 $user->getTPL()->assign($vals);
 $user->getTPL()->draw('preferences/applications/manage');
