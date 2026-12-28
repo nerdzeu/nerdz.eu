@@ -151,6 +151,20 @@ final class Renderer implements NodeRendererInterface
         return Utils::isValidURL($url) && is_string(parse_url($url, PHP_URL_HOST)) ? $url : null;
     }
 
+    /** Whether $node is inside a link that link() writes as one: not [](javascript:…), its text only. */
+    private static function inLink(Node $node): bool
+    {
+        for ($parent = $node->parent(); $parent !== null; $parent = $parent->parent()) {
+            if ($parent instanceof Link) {
+                $url = trim($parent->getUrl());
+
+                return self::isMailOrPath($url) || self::siteUrl($url) !== null;
+            }
+        }
+
+        return false;
+    }
+
     private function image(Image $node): string
     {
         $alt = '';
@@ -161,8 +175,7 @@ final class Renderer implements NodeRendererInterface
         }
         $src = self::e(Utils::getValidImageURL(Utils::asciiHost($node->getUrl())));
         // in a link the image is not a link too: browsers close the first one, and leave it empty
-        for ($link = $node->parent(); $link !== null && !$link instanceof Link; $link = $link->parent());
-        if (!$this->truncate || $link !== null) {
+        if (!$this->truncate || self::inLink($node)) {
             return '<img src="'.$src.'" alt="'.self::e($alt).'" style="max-width: 79%; max-height: 89%" onerror="N.imgErr(this)" />';
         }
 

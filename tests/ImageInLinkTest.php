@@ -17,6 +17,15 @@ final class ImageInLinkTest extends TestCase
         $this->assertStringContainsString('<img ', $html);
     }
 
+    /** A link that is not written, for its address, leaves the image with its own */
+    public function testAnImageInAnInvalidLinkStillOpensInTheLists(): void
+    {
+        $html = Markdown::render('[![](https://example.com/a.png)](javascript:alert)', true);
+        $this->assertStringContainsString('class="img_frame"', $html);
+        $this->assertStringNotContainsString('javascript', $html);
+        $this->assertStringNotContainsString('img_frame', Markdown::render('[![](https://example.com/a.png)](/admin.)', true));
+    }
+
     public function testAnImageAloneStillOpensInTheLists(): void
     {
         $this->assertStringContainsString('class="img_frame"', Markdown::render('![](https://example.com/a.png)', true));
