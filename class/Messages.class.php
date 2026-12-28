@@ -622,6 +622,28 @@ class Messages
         return $o && ($this->user->isLogged() || !$o->private);
     }
 
+    /**
+     * Whether the author of the post $id (or of the comment, with $comment) is in the blacklist of
+     * the user of this session: the lists hide it, and who asks for it alone must not find it.
+     */
+    public function isFromBlacklisted($id, $project = false, $comment = false): bool
+    {
+        if (!is_numeric($id)) {
+            return false;
+        }
+
+        $o = Db::query(
+            [
+                'SELECT "from" FROM "'.($project ? 'groups_' : '').($comment ? 'comments' : 'posts').'"
+                WHERE "'.($comment ? 'hcid' : 'hpid').'" = :id',
+                [':id' => $id],
+            ],
+            Db::FETCH_OBJ
+        );
+
+        return $o && $this->user->hasInBlacklist($o->from);
+    }
+
     /** Whether the user of this session (or the guest) can read comment $hcid: if they can read its post. */
     public function canSeeComment($hcid, $project = false): bool
     {

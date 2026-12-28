@@ -300,7 +300,7 @@ if ($enter) {
         } elseif (!(
             $post = Db::query(
                 [
-                'SELECT "hpid" FROM "posts" WHERE "pid" = :pid AND "to" = :id',
+                'SELECT "hpid","from" FROM "posts" WHERE "pid" = :pid AND "to" = :id',
                 array_merge(
                     [':pid' => $pid],
                     $ida
@@ -308,7 +308,7 @@ if ($enter) {
             ],
                 Db::FETCH_OBJ
             )
-        )) {
+        ) || $user->hasInBlacklist($post->from)) { // fake post not found
             $user->getTPL()->draw('profile/postnotfound');
         } else {
             // required for singlepost

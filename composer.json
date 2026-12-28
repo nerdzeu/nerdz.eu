@@ -21,6 +21,7 @@
         "ext-pdo": "*",
         "ext-pdo_pgsql": "*",
         "ext-session": "*",
+        "ext-uri": "*",
         "voku/html-min": "dev-master",
         "matthiasmullie/minify": "dev-master",
         "guzzlehttp/guzzle": "^8.7",
