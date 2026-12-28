@@ -31,6 +31,7 @@ foreach (OAuth2Client::listed() as $o) {
     $vals['applications_a'][] = [
         'name_n' => $o->name,
         'description_n' => OAuth2Client::describe($o->description),
+        'official_b' => (bool) $o->official,
         'owner_n' => $o->username,
         'owner4link_n' => Utils::userLink($o->username),
         'scope_n' => str_replace(' ', ', ', (string) $o->scope),
