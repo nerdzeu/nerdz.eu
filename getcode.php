@@ -56,7 +56,7 @@ if ((isset($id) || isset($gid)) && isset($pid)) {
                 ],
             ],
         Db::FETCH_OBJ
-    )) || !$user->canSeePost($o->hpid, isset($gid))) {
+    )) || !$user->canSeePost($o->hpid, isset($gid)) || $user->isFromBlacklisted($o->hpid, isset($gid))) {
         die('Error');
     }
 } elseif (isset($pcid) || isset($gcid)) {
@@ -69,7 +69,7 @@ if ((isset($id) || isset($gid)) && isset($pid)) {
                 ],
             ],
         Db::FETCH_OBJ
-    )) || !$user->canSeeComment($new, !isset($pcid))) {
+    )) || !$user->canSeeComment($new, !isset($pcid)) || $user->isFromBlacklisted($new, !isset($pcid), true)) {
         die('error');
     }
 } else {

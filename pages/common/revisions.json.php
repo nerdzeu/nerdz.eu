@@ -47,7 +47,7 @@ if (!$user->isLogged()) {
 }
 
 $visible = isset($_POST['comment']) ? $message->canSeeComment($id, isset($prj)) : $message->canSeePost($id, isset($prj));
-if (!$visible) {
+if (!$visible || $message->isFromBlacklisted($id, isset($prj), isset($_POST['comment']))) {
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
 }
 
