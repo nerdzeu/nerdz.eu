@@ -21,6 +21,7 @@ namespace NERDZ\Core;
 
 require_once __DIR__.'/Autoload.class.php';
 require_once __DIR__.'/vendor/autoload.php';
+use Uri\WhatWg\Url;
 use voku\helper\HtmlMin;
 
 class Utils
@@ -51,6 +52,16 @@ class Utils
         return $ret;
     }
 
+    /**
+     * $text without the spaces and the control characters around it, the invisible ones of
+     * Latin-1 too (U+0081…U+00AD). They are characters, not bytes: trim() with "\xA0" cuts in
+     * half a final "à", that is C3 A0 in UTF-8.
+     */
+    public static function trimText(string $text): string
+    {
+        return mb_trim($text, "\x00\t\n\r\x0B \x7F\u{81}\u{8D}\u{8F}\u{90}\u{9D}\u{A0}\u{AD}", 'UTF-8');
+    }
+
     public static function isValidURL($url)
     {
         // FILTER_VALIDATE_URL is not protocol agnostic
@@ -60,8 +71,24 @@ class Utils
             $value = $url;
         }
 
-        return (str_starts_with($value, "http://") || str_starts_with($value, "https://")) &&
+        // the scheme is case insensitive: phones write Https://
+        return preg_match('#^https?://#i', $value) === 1 &&
             filter_var($value, FILTER_VALIDATE_URL) !== false;
+    }
+
+    /**
+     * $url with its host in ASCII, as browsers ask for it: https://città.it is https://xn--citt-3na.it.
+     * Any other address stays as it is.
+     */
+    public static function asciiHost(string $url): string
+    {
+        if (!preg_match('#^((?:https?:)?//)([^/?\#]*(?:%|[^\x00-\x7f])[^/?\#]*)(.*)$#is', $url, $m)) {
+            return $url;
+        }
+        $host = Url::parse('https://'.$m[2])?->getAsciiHost();
+
+        // with a user or a port it is left out: nobody writes them in a link with accents
+        return $host === null || preg_match('/[@:]/', rawurldecode($m[2])) ? $url : $m[1].$host.$m[3];
     }
 
     /**

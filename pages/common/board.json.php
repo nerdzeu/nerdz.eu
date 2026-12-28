@@ -81,7 +81,7 @@ switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
 
     case 'get':
 
-        if (empty($_POST['hpid']) || !$messages->canSeePost($_POST['hpid'], $prj) || !($message = Messages::getMessage($_POST['hpid'], $prj))) {
+        if (empty($_POST['hpid']) || !$messages->canSeePost($_POST['hpid'], $prj) || $messages->isFromBlacklisted($_POST['hpid'], $prj) || !($message = Messages::getMessage($_POST['hpid'], $prj))) {
             die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR').'2'));
         }
 

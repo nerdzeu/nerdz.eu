@@ -57,7 +57,7 @@ switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
         break;
 
     case 'get':
-        if (empty($_POST['hcid']) || !$comments->canSeeComment($_POST['hcid'], $prj) || !($message = Comments::getMessage($_POST['hcid'], $prj))) {
+        if (empty($_POST['hcid']) || !$comments->canSeeComment($_POST['hcid'], $prj) || $comments->isFromBlacklisted($_POST['hcid'], $prj, true) || !($message = Comments::getMessage($_POST['hcid'], $prj))) {
             die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
         }
 

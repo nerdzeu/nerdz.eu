@@ -77,7 +77,7 @@ switch (isset($_GET['action']) ? strtolower($_GET['action']) : '') {
 
         $oldmem = $project->getMembers($id);
 
-        $m = array_filter(array_unique(explode("\n", $_POST['members'])));
+        $m = array_filter(array_unique(array_map(trim(...), explode("\n", $_POST['members']))));
         $newmem = [];
         $userMap = [];
         foreach ($m as $v) {

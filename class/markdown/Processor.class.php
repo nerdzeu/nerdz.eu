@@ -42,7 +42,7 @@ final class Processor
             if ($node->kind === 'open' || $node->kind === 'close') {
                 $parents[spl_object_id($node->parent())] = $node->parent();
             } elseif (in_array($node->kind, ['hashtag', 'user', 'project'], true) && self::inLink($node)) {
-                $node->replaceWith(new Text($node->kind === 'hashtag' ? $node->text : $node->html));
+                $node->replaceWith(new Text($node->text));
             }
         }
         foreach ($parents as $parent) {
