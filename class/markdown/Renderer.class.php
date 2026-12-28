@@ -120,22 +120,35 @@ final class Renderer implements NodeRendererInterface
         if (trim($text) === '') {
             $text = self::e($written);
         }
-        // www.… is a site, as GFM links it in the text
-        $url = preg_match('#^www\.[^\s/]+\.[^\s]+$#i', $written) ? 'https://'.$written : $written;
-        if (preg_match('#^mailto:[^\s<>"]+$#i', $url) || preg_match('#^/(?![/\\\\])#', $url)) {
-            return '<a href="'.self::e($url).'">'.$text.'</a>';
+        if (self::isMailOrPath($written)) {
+            return '<a href="'.self::e($written).'">'.$text.'</a>';
         }
-        // an address with letters outside ASCII (…/wiki/Perché), percent-encoded as browsers do
-        $url = UrlEncoder::unescapeAndEncode($url);
-        if (!Utils::isValidURL($url) || ($host = parse_url($url, PHP_URL_HOST)) === null || $host === false) {
+        if (($url = self::siteUrl($written)) === null) {
             return $text;
         }
+        $host = (string) parse_url($url, PHP_URL_HOST);
         if (!Utils::isHostIn($host, System::getSafeCookieDomainName())) {
             $url = '/out.php?url='.urlencode($url).'&hmac='.Utils::getHMAC($url, Config\CAMO_KEY);
         }
         $title = $node->getTitle();
 
         return '<a href="'.self::e($url).'"'.($title !== null && $title !== '' ? ' title="'.self::e($title).'"' : '').' target="_blank" rel="nofollow noopener">'.$text.'</a>';
+    }
+
+    private static function isMailOrPath(string $url): bool
+    {
+        return preg_match('#^(?:mailto:[^\s<>"]+$|/(?![/\\\\]))#i', $url) === 1;
+    }
+
+    /** The address of a link to a site as browsers ask for it, or null if it is not one (http or https). */
+    private static function siteUrl(string $written): ?string
+    {
+        // www.… is a site, as GFM links it in the text
+        $url = preg_match('#^www\.[^\s/]+\.[^\s]+$#i', $written) ? 'https://'.$written : $written;
+        // with letters outside ASCII (…/wiki/Perché, città.it), encoded as browsers do
+        $url = Utils::asciiHost(UrlEncoder::unescapeAndEncode($url));
+
+        return Utils::isValidURL($url) && is_string(parse_url($url, PHP_URL_HOST)) ? $url : null;
     }
 
     private function image(Image $node): string
@@ -146,7 +159,7 @@ final class Renderer implements NodeRendererInterface
                 $alt .= $child->getLiteral();
             }
         }
-        $src = self::e(Utils::getValidImageURL($node->getUrl()));
+        $src = self::e(Utils::getValidImageURL(Utils::asciiHost($node->getUrl())));
         // in a link the image is not a link too: browsers close the first one, and leave it empty
         for ($link = $node->parent(); $link !== null && !$link instanceof Link; $link = $link->parent());
         if (!$this->truncate || $link !== null) {

@@ -21,6 +21,7 @@ namespace NERDZ\Core;
 
 require_once __DIR__.'/Autoload.class.php';
 require_once __DIR__.'/vendor/autoload.php';
+use Uri\WhatWg\Url;
 use voku\helper\HtmlMin;
 
 class Utils
@@ -73,6 +74,21 @@ class Utils
         // the scheme is case insensitive: phones write Https://
         return preg_match('#^https?://#i', $value) === 1 &&
             filter_var($value, FILTER_VALIDATE_URL) !== false;
+    }
+
+    /**
+     * $url with its host in ASCII, as browsers ask for it: https://città.it is https://xn--citt-3na.it.
+     * Any other address stays as it is.
+     */
+    public static function asciiHost(string $url): string
+    {
+        if (!preg_match('#^((?:https?:)?//)([^/?\#]*(?:%|[^\x00-\x7f])[^/?\#]*)(.*)$#is', $url, $m)) {
+            return $url;
+        }
+        $host = Url::parse('https://'.$m[2])?->getAsciiHost();
+
+        // with a user or a port it is left out: nobody writes them in a link with accents
+        return $host === null || preg_match('/[@:]/', rawurldecode($m[2])) ? $url : $m[1].$host.$m[3];
     }
 
     /**
