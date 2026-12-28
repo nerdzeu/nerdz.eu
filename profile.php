@@ -43,7 +43,7 @@ if ($id) {
         if ($pid && !$user->hasInBlacklist($id)) {
             // fake post not found
 
-            if ((!$user->isLogged() && $info->private) || !($post = Db::query(['SELECT "message" FROM "posts" WHERE "pid" = :pid AND "to" = :id', [':pid' => $pid, ':id' => $id]], Db::FETCH_OBJ))) {
+            if ((!$user->isLogged() && $info->private) || !($post = Db::query(['SELECT "message","from" FROM "posts" WHERE "pid" = :pid AND "to" = :id', [':pid' => $pid, ':id' => $id]], Db::FETCH_OBJ)) || $user->hasInBlacklist($post->from)) {
                 $post = new stdClass();
                 $post->message = '';
             }
