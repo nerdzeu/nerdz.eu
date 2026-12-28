@@ -931,7 +931,8 @@ class Notification
     // a mention comes from the post or from one of its comments: the newest one that names the user
     private function mentionPreview($table, $mention, $post)
     {
-        $me = '[user]'.User::getUsername($_SESSION['id']).'[/user]';
+        // the names are stored escaped, the messages as written: L'Altissimo is L&#039;Altissimo there
+        $me = '[user]'.html_entity_decode((string) User::getUsername($_SESSION['id']), ENT_QUOTES, 'UTF-8').'[/user]';
         $c = Db::query(
             [
                 'SELECT "message" FROM "'.($table == 'posts' ? 'comments' : 'groups_comments').'"
