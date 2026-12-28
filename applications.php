@@ -26,7 +26,7 @@ ob_start(\NERDZ\Core\Utils::minifyHTML(...));
     <!DOCTYPE html>
     <html lang="<?php echo $user->getBoardLanguage();?>">
     <head>
-    <meta name="description" content="The applications for NERDZ made by its users" />
+    <meta name="description" content="The applications for NERDZ: the official ones, and the ones made by its users" />
     <title><?=$user->lang('APPS_LIST');?> - <?=NERDZ\Core\Utils::getSiteName(); ?></title>
 <?php
 $headers = $tplcfg->getTemplateVars('applications');

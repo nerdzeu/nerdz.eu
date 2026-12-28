@@ -55,16 +55,16 @@ class OAuth2Client
         return $errno == Db::NO_ERRNO ? $secret : null;
     }
 
-    // The applications in the public list (/applications.php), by name: the ones whose owners asked for
-    // it, and are not banned. name, description and username are escaped for HTML, as stored.
+    // The applications in the public list (/applications.php), the official ones first, then by name:
+    // the ones whose owners asked for it, and are not banned. official is set only in the database. name, description and username are escaped for HTML, as stored.
     /** @return list<object> */
     public static function listed(): array
     {
         return Db::query(
-            'SELECT c."name", c."description", c."scope", u."username"
+            'SELECT c."name", c."description", c."scope", c."official", u."username"
             FROM "oauth2_clients" c JOIN "users" u ON u."counter" = c."user_id"
             WHERE c."listed" AND NOT EXISTS (SELECT 1 FROM "ban" b WHERE b."user" = c."user_id")
-            ORDER BY LOWER(c."name")',
+            ORDER BY c."official" DESC, LOWER(c."name")',
             Db::FETCH_OBJ,
             true
         ) ?: [];

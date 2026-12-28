@@ -10,6 +10,20 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+## 1.9.0 - 2026-12-28
+
+### Italiano
+
+- Le applicazioni ufficiali di NERDZ hanno l'etichetta "Ufficiale" nella lista delle
+  [applicazioni](https://www.nerdz.eu/applications.php), dove sono le prime, e nella pagina in cui
+  si autorizzano: un'applicazione che ne ha solo il nome si riconosce.
+
+### English
+
+- The official applications of NERDZ have an "Official" badge in the list of the
+  [applications](https://www.nerdz.eu/applications.php), where they come first, and in the page that
+  authorizes them: an application that only takes their name can be told apart.
+
 ## 1.8.0 - 2026-12-28
 
 ### Italiano
