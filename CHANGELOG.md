@@ -10,6 +10,16 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+### Italiano
+
+- La notifica di un messaggio privato, o di una reazione a un messaggio privato, apre la
+  conversazione con chi l'ha inviata, non più solo la pagina dei messaggi.
+
+### English
+
+- The notification of a private message, or of a reaction to one, opens the conversation with who
+  sent it, no longer just the page of the messages.
+
 ## 1.7.0 - 2026-12-27
 
 ### Italiano

@@ -44,7 +44,7 @@ if (isset($_POST['kind']) && $_POST['kind'] === 'pm') {
         $ret[] = [
             'title' => $text($pm['username']),
             'body' => $text($pm['preview']),
-            'url' => '/pm.php',
+            'url' => '/'.Utils::pmLink($pm['username']),
             'tag' => (string) $pm['from'],
             'time' => $pm['time'],
         ];
