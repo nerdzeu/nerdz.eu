@@ -29,6 +29,7 @@ use League\CommonMark\Node\Node;
 use League\CommonMark\Node\StringContainerInterface;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
 use League\CommonMark\Renderer\NodeRendererInterface;
+use League\CommonMark\Util\UrlEncoder;
 use NERDZ\Core\Config;
 use NERDZ\Core\Markdown;
 use NERDZ\Core\System;
@@ -124,6 +125,8 @@ final class Renderer implements NodeRendererInterface
         if (preg_match('#^mailto:[^\s<>"]+$#i', $url) || preg_match('#^/(?![/\\\\])#', $url)) {
             return '<a href="'.self::e($url).'">'.$text.'</a>';
         }
+        // an address with letters outside ASCII (…/wiki/Perché), percent-encoded as browsers do
+        $url = UrlEncoder::unescapeAndEncode($url);
         if (!Utils::isValidURL($url) || ($host = parse_url($url, PHP_URL_HOST)) === null || $host === false) {
             return $text;
         }
