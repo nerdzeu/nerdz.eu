@@ -203,7 +203,7 @@ if (isset($userData["interests"])) {
 if (isset($_POST['whitelist'])) {
     $oldlist = $user->getWhitelist($_SESSION['id']);
 
-    $m = array_filter(array_unique(explode("\n", $_POST['whitelist'])));
+    $m = array_filter(array_unique(array_map(trim(...), explode("\n", $_POST['whitelist']))));
     $newlist = [];
     foreach ($m as $v) {
         $uid = $user->getId(trim($v));
