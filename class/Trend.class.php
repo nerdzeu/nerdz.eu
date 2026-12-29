@@ -56,28 +56,50 @@ class Trend
         return $ret;
     }
 
-    public function getPopular()
+    /**
+     * The hashtags people talk about now, the best first: there can be none.
+     * The formula is in the function trends of the database (nerdz-api, 028_trends.sql).
+     *
+     * @return list<array{trend_n: string, trend4link_n: string}>
+     */
+    public function getTrending(): array
     {
-        $ret = [];
-        if (!($trends = Db::query(
-            'select count(*) as cc, lower(tag) as tag
-                        from posts_classification
-                        group by lower(tag)
-                        order by cc desc limit 10',
-            Db::FETCH_OBJ,
-            true
-        ))) {
-            return $ret;
+        return self::hashtags('SELECT tag FROM trends(10)');
+    }
+
+    /**
+     * The hashtags the user $id uses the most, in the posts and in the comments.
+     *
+     * @param bool $guest who looks at them is not logged in: without the ones of the private boards and projects
+     *
+     * @return list<array{trend_n: string, trend4link_n: string}>
+     */
+    public static function ofUser(int $id, bool $guest): array
+    {
+        return self::hashtags(
+            'SELECT tag FROM user_hashtags(:id, '.($guest ? 'true' : 'false').', 10)',
+            [':id' => $id]
+        );
+    }
+
+    /**
+     * @param array<string, int> $params
+     *
+     * @return list<array{trend_n: string, trend4link_n: string}>
+     */
+    private static function hashtags(string $query, array $params = []): array
+    {
+        $result = Db::query([$query, $params], Db::FETCH_STMT);
+        if (!$result) {
+            return [];
         }
 
-        $c = 0;
-        foreach ($trends as $t) {
-            $ret[$c]['trend_n'] = $t->tag;
-            $ret[$c]['trend4link_n'] = urlencode($t->tag);
-            $ret[$c]['posts_n'] = $t->cc;
-            ++$c;
-        }
+        /** @var list<string> $tags */
+        $tags = $result->fetchAll(\PDO::FETCH_COLUMN);
 
-        return $ret;
+        return array_map(
+            static fn (string $tag): array => ['trend_n' => $tag, 'trend4link_n' => urlencode($tag)],
+            $tags
+        );
     }
 }
