@@ -10,6 +10,20 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+### Italiano
+
+- Le tendenze sono quelle del momento: al posto degli hashtag più usati di sempre, quelli di cui si
+  parla adesso. Contano gli usi e i commenti, sempre meno col passare dei giorni, quante persone ne
+  parlano e i voti dei post.
+- Nel profilo ci sono gli hashtag più usati dall'utente.
+
+### English
+
+- The trends are the ones of the moment: in place of the most used hashtags ever, the ones people
+  talk about now. The uses and the comments count, less and less as the days pass, with how many
+  people talk about it and the votes of the posts.
+- The profile shows the hashtags the user uses the most.
+
 ## 1.10.0 - 2026-12-28
 
 ### Italiano

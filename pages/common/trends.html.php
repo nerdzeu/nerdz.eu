@@ -27,19 +27,19 @@ if (!isset($user)) {
 
 $func = function () use ($user) {
     $vals = [];
-    $cache = 'trends'.Config\SITE_HOST;
+    $cache = 'trending'.Config\SITE_HOST;
     if (!($trends = Utils::apcu_get($cache))) {
         $trends = Utils::apcu_set($cache, function () {
             $trend = new Trend();
             $ret = [];
-            $ret['popular'] = $trend->getPopular();
+            $ret['trending'] = $trend->getTrending();
             $ret['newest'] = $trend->getNewest();
 
             return $ret;
         }, 300);
     }
 
-    $vals['popular_a'] = $trends['popular'];
+    $vals['trending_a'] = $trends['trending'];
     $vals['newest_a'] = $trends['newest'];
     $user->getTPL()->assign($vals);
 };

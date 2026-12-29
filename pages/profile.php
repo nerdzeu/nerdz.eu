@@ -23,6 +23,7 @@ use NERDZ\Core\System;
 use NERDZ\Core\Db;
 use NERDZ\Core\Messages;
 use NERDZ\Core\Rank;
+use NERDZ\Core\Trend;
 use NERDZ\Core\Utils;
 
 /**
@@ -206,6 +207,7 @@ if ($enter) {
     }
 
     $vals['interests_a'] = $user->getInterests($info->counter);
+    $vals['hashtags_a'] = Trend::ofUser((int) $info->counter, !$vals['logged_b']);
 
     // the invisible projects only for who is in them
     $listed = \NERDZ\Core\Project::listed($user->isLogged() ? (int) $_SESSION['id'] : 0);
