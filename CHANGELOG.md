@@ -10,12 +10,18 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
 
 ## Unreleased
 
+## 1.11.0 - 2026-12-30
+
 ### Italiano
 
 - Le tendenze sono quelle del momento: al posto degli hashtag più usati di sempre, quelli di cui si
   parla adesso. Contano gli usi e i commenti, sempre meno col passare dei giorni, quante persone ne
   parlano e i voti dei post.
 - Nel profilo ci sono gli hashtag più usati dall'utente.
+- Le versioni precedenti di un post o di un commento modificato mostrano le anteprime delle immagini
+  e dei video, come l'ultima: prima erano sempre espansi.
+- Un post modificato in una lista mantiene le anteprime delle immagini e dei video: prima restavano
+  espansi fino al ricaricamento della pagina.
 
 ### English
 
@@ -23,6 +29,10 @@ for fixes) and leaves Unreleased empty. Merged into master, a version is tagged 
   talk about now. The uses and the comments count, less and less as the days pass, with how many
   people talk about it and the votes of the posts.
 - The profile shows the hashtags the user uses the most.
+- The earlier versions of an edited post or comment show the previews of the images and of the
+  videos, like the latest one: they were always expanded.
+- A post edited in a list keeps the previews of its images and videos: they stayed expanded until the
+  page was loaded again.
 
 ## 1.10.0 - 2026-12-28
 
