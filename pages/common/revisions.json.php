@@ -51,6 +51,10 @@ if (!$visible || $message->isFromBlacklisted($id, isset($prj), isset($_POST['com
     die(NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));
 }
 
+// as the current version is shown: thumbnails for the images and the videos of the comments and of
+// the posts in a list, not of the post on its own page
+$truncate = isset($_POST['comment']) || !empty($_POST['truncate']);
+
 $rev = $message->getRevision($id, $revNo, isset($prj));
 
 die(is_object($rev) ?
@@ -58,7 +62,7 @@ die(is_object($rev) ?
         [
             'date' => $user->getDate($rev->time),
             'time' => $user->getTime($rev->time),
-            'message' => $message->render($rev->message),
+            'message' => $message->render($rev->message, $truncate),
         ]
     ) :
         NERDZ\Core\Utils::JSONResponse('error', $user->lang('ERROR')));

@@ -37,7 +37,8 @@ $messages = new Messages();
 if (!$messages->canSeePost($hpid, $prj) || $messages->isFromBlacklisted($hpid, $prj)) {
     die($user->lang('ERROR'));
 }
-$user->getTPL()->assign($messages->getPost($hpid, ['project' => $prj]));
+// a post of a list, drawn again after an edit, keeps the thumbnails; on its own page it is in full
+$user->getTPL()->assign($messages->getPost($hpid, ['project' => $prj, 'truncate' => !empty($_POST['truncate'])]));
 
 if (isset($draw)) {
     $user->getTPL()->draw(($prj ? 'project' : 'profile').'/post');

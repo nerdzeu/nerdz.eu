@@ -178,6 +178,15 @@ function N() /* THE FATHER of God (class/object/function)*/
     };
 
     /**
+     * isPostPage
+     * Description: returns true on the page of a single post (/user.12, /project:12), which shows
+     *              its images and videos in full. The lists show thumbnails.
+     */
+    this.isPostPage = function() {
+        return /[.:]\d+$/.test (window.location.pathname) || /[?&]pid=\d/.test (window.location.search);
+    };
+
+    /**
      * isLoggedIn
      * Description: returns true if the user is logged in.
      */
@@ -664,7 +673,7 @@ N.json.profile = function()
      */
     this.getRevision = function(jObj, done)
     {
-        this.post('revisions.json.php', jObj, function(d) {
+        this.post('revisions.json.php', $.extend({ truncate: N.isPostPage() ? 0 : 1 }, jObj), function(d) {
             done(d);
         });
     };
@@ -981,7 +990,7 @@ N.json.project = function()
      */
     this.getRevision = function(jObj, done)
     {
-        this.post('revisions.json.php',jObj, function(d) {
+        this.post('revisions.json.php', $.extend({ truncate: N.isPostPage() ? 0 : 1 }, jObj), function(d) {
             done(d);
         });
     };
@@ -1269,7 +1278,7 @@ N.html.profile = function()
     */
     this.getPost = function(jObj,done)
     {
-        this.post(pp + 'board.html.php?action=get',jObj,function(d) {
+        this.post(pp + 'board.html.php?action=get', $.extend({ truncate: N.isPostPage() ? 0 : 1 }, jObj), function(d) {
             done(d);
         });
     };
@@ -1375,7 +1384,7 @@ N.html.project = function()
     */
     this.getPost = function(jObj,done)
     {
-        this.post(pp + 'board.html.php?action=get',jObj,function(d) {
+        this.post(pp + 'board.html.php?action=get', $.extend({ truncate: N.isPostPage() ? 0 : 1 }, jObj), function(d) {
             done(d);
         });
     };
